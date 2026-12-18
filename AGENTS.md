@@ -22,3 +22,16 @@ review separate from DeepTech packaging, identity, and distribution changes.
   entry once the local patch is removed and the result verified.
 - Keep fork-specific files and changes out of upstream contributions.
   Never record signing secrets or credentials in the registry.
+
+## Disabling upstream GitHub Actions workflows
+
+- **Partially disabled (DS-008).** Keep the file in `.github/workflows/`.
+  Comment out unused triggers, jobs or steps and mark them with the DS number.
+  For a manual-only job in a shared workflow, use a `workflow_dispatch`
+  condition so other jobs can still run automatically.
+- **Fully disabled (DS-009).** Move the entire file to
+  `.github/disabled-workflows/` with its original filename. Avoid leaving
+  an empty or fully commented file in `.github/workflows/`.
+- Record either change in [DOWNSTREAM.md](DOWNSTREAM.md). After upstream
+  merges, verify that disabled workflows stay outside the active directory
+  and that active workflows retain the intended triggers and job conditions.

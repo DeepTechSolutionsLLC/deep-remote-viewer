@@ -9,6 +9,16 @@ out of upstream contributions. Never put credentials here.
 only to the checks listed below. **Released** requires publication. Keep retired
 entries and link the replacement when an upstream change supersedes a patch.
 
+## GitHub Actions conventions
+
+Follow the [workflow rules in AGENTS.md](AGENTS.md#disabling-upstream-github-actions-workflows)
+when changing a workflow or merging upstream changes.
+
+| Scope | Where the workflow belongs | Example |
+|---|---|---|
+| Partially disabled | Keep it in `.github/workflows/`. Mark commented blocks with the DS number or gate a manual job with `workflow_dispatch`. | [DS-008](#ds-008--macos-only-releases-and-manual-windows-and-linux-builds) |
+| Fully disabled | Move it to `.github/disabled-workflows/` and preserve the filename. | [DS-009](#ds-009--keep-external-pull-requests-open-for-review) |
+
 ## Audit index · 2026-12-19
 
 All 17 items are implemented locally. No downstream release or cask has been published.

@@ -121,7 +121,7 @@ bool tr_panel_autostart_set_enabled(bool enable) {
     fprintf(fp,
             "[Desktop Entry]\n"
             "Type=Application\n"
-            "Name=TailRemote\n"
+            "Name=DeepTailRemote\n"
             "Exec=tailremote up\n"
             "X-GNOME-Autostart-enabled=true\n");
     fclose(fp);
@@ -465,7 +465,7 @@ void tr_panel_populate_preview_state(tr_panel_state_t *st) {
         st->update_available = true;
         snprintf(st->update_latest, sizeof(st->update_latest), "%s", preview_upd);
         snprintf(st->update_release_url, sizeof(st->update_release_url),
-                 "https://github.com/LewisOrton/tailremote/releases/tag/v%s", preview_upd);
+                 "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/tag/v%s", preview_upd);
     }
 
     st->share_tab = TR_TAB_TAILSCALE;

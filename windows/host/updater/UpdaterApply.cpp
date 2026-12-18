@@ -18,7 +18,7 @@ namespace {
 
 bool httpDownloadToFile(const std::wstring& url, const std::wstring& dest, std::string& error,
                         const std::function<void(uint64_t, uint64_t)>& onProgress = nullptr) {
-    return tv::http::downloadFile(url, dest, error, L"TailRemote-Updater/1.0",
+    return tv::http::downloadFile(url, dest, error, L"DeepTailRemote-Updater/1.0",
                                   512ULL * 1024ULL * 1024ULL, 10000, 15000, onProgress);
 }
 
@@ -60,7 +60,7 @@ bool extractZipWithTar(const std::wstring& zipPath, const std::wstring& destDir,
 
 std::wstring locateExtractedRoot(const std::wstring& stageDir) {
     if (fs::exists(fs::join(stageDir, L"TailRemote.exe"))) return stageDir;
-    auto nested = fs::join(stageDir, L"TailRemote");
+    auto nested = fs::join(stageDir, L"DeepTailRemote");
     if (fs::exists(fs::join(nested, L"TailRemote.exe"))) return nested;
     std::wstring found;
     fs::forEachDirEntry(stageDir, [&](const fs::DirEntry& entry) {
@@ -295,8 +295,8 @@ ApplyResult downloadAndApplyUpdate(const UpdateInfo& info,
 
     const auto updateDir = tempUpdateDir();
     const std::wstring filename = info.isSetup
-        ? (L"TailRemote-" + i18n::toWide(info.version) + L"-setup.exe")
-        : (L"TailRemote-" + i18n::toWide(info.version) + L"-portable.zip");
+        ? (L"DeepTailRemote-" + i18n::toWide(info.version) + L"-setup.exe")
+        : (L"DeepTailRemote-" + i18n::toWide(info.version) + L"-portable.zip");
     const auto downloadPath = fs::join(updateDir, filename);
 
     if (onStage) onStage(ApplyStage::Downloading);

@@ -91,12 +91,12 @@ HttpResult localApi(const wchar_t* method, const wchar_t* path, const std::strin
 
 void printHelp() {
     std::fputs(
-        "TailRemote - Remote desktop over Tailscale\n"
+        "DeepTailRemote - Remote desktop over Tailscale\n"
         "\n"
         "Usage:\n"
-        "  tailremote                         Open the TailRemote desktop window\n"
+        "  tailremote                         Open the DeepTailRemote desktop window\n"
         "  tailremote start [--headless]      Launch host in background and wait until ready\n"
-        "  tailremote stop                    Stop the running TailRemote host\n"
+        "  tailremote stop                    Stop the running DeepTailRemote host\n"
         "  tailremote status                  Show host status, URL, displays, and online peers\n"
         "  tailremote url                     Print this device's HTTPS remote desktop URL\n"
         "  tailremote update                  Check for updates and install if available\n"
@@ -109,7 +109,7 @@ void printHelp() {
         "  tailremote wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC\n"
         "  tailremote --help                  Show this help message\n"
         "\n"
-        "Troubleshooting & agent guide: https://tailremote.com/SKILL.md\n",
+        "Troubleshooting & agent guide: https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md\n",
         stdout);
     std::fflush(stdout);
 }
@@ -117,7 +117,7 @@ void printHelp() {
 int runUrl() {
     auto status = fetchStatus();
     if (!status) {
-        return fail("TailRemote is not running. Run `tailremote start` first.");
+        return fail("DeepTailRemote is not running. Run `tailremote start` first.");
     }
     auto url = status->root().str("url");
     if (url.empty()) {
@@ -133,11 +133,11 @@ int runUpdate() {
     auto checkRes = localApi(L"POST", L"/api/update/check", R"({"manual":true})", 15000);
     if (checkRes.status == 0) {
         if (isHostNotRunningError(checkRes.winHttpError)) {
-            return fail("TailRemote is not running. Run `tailremote start` first.");
+            return fail("DeepTailRemote is not running. Run `tailremote start` first.");
         }
         return fail(checkRes.winHttpError == ERROR_WINHTTP_TIMEOUT
-                        ? "Timed out waiting for TailRemote host to check for updates."
-                        : ("Could not communicate with TailRemote host (WinHTTP error " +
+                        ? "Timed out waiting for DeepTailRemote host to check for updates."
+                        : ("Could not communicate with DeepTailRemote host (WinHTTP error " +
                            std::to_string(checkRes.winHttpError) + ")."));
     }
     auto checkDoc = JsonDoc::parse(checkRes.body);
@@ -168,11 +168,11 @@ int runUpdate() {
     auto installRes = localApi(L"POST", L"/api/update/install", {}, 15000);
     if (installRes.status == 0) {
         if (isHostNotRunningError(installRes.winHttpError)) {
-            return fail("TailRemote is not running. Run `tailremote start` first.");
+            return fail("DeepTailRemote is not running. Run `tailremote start` first.");
         }
         return fail(installRes.winHttpError == ERROR_WINHTTP_TIMEOUT
-                        ? "Timed out waiting for TailRemote host to start update."
-                        : ("Could not communicate with TailRemote host (WinHTTP error " +
+                        ? "Timed out waiting for DeepTailRemote host to start update."
+                        : ("Could not communicate with DeepTailRemote host (WinHTTP error " +
                            std::to_string(installRes.winHttpError) + ")."));
     }
     auto installDoc = JsonDoc::parse(installRes.body);
@@ -232,8 +232,8 @@ int runDirect(const std::vector<std::string>& args) {
     if (res.status == 0) {
         if (!isHostNotRunningError(res.winHttpError)) {
             return fail(res.winHttpError == ERROR_WINHTTP_TIMEOUT
-                            ? "Timed out waiting for TailRemote host to update Direct Network settings."
-                            : ("Could not communicate with TailRemote host (WinHTTP error " +
+                            ? "Timed out waiting for DeepTailRemote host to update Direct Network settings."
+                            : ("Could not communicate with DeepTailRemote host (WinHTTP error " +
                                std::to_string(res.winHttpError) + ")."));
         }
         DirectConfig cfg = loadDirectConfig();
@@ -294,7 +294,7 @@ int runDisplay(const std::vector<std::string>& args) {
     if (action == "remove") {
         auto res = localApi(L"DELETE", L"/api/displays/virtual", {}, 15000);
         if (res.status == 0) {
-            return fail("TailRemote is not running. Run `tailremote start` first.");
+            return fail("DeepTailRemote is not running. Run `tailremote start` first.");
         }
         auto parsed = JsonDoc::parse(res.body);
         if (res.status != 200) {
@@ -329,7 +329,7 @@ int runDisplay(const std::vector<std::string>& args) {
     payloadDoc.root().set("width", width).set("height", height).set("hiDPI", hiDPI);
     auto res = localApi(L"POST", L"/api/displays", payloadDoc.dump(), 15000);
     if (res.status == 0) {
-        return fail("TailRemote is not running. Run `tailremote start` first.");
+        return fail("DeepTailRemote is not running. Run `tailremote start` first.");
     }
     auto parsed = JsonDoc::parse(res.body);
     if (res.status != 200 || !parsed.isObject()) {

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('x64')][string]$Architecture='x64',
-    [string]$Version='2.0.0',
+    [string]$Version='2.2.0',
     [string]$Cache=(Join-Path $env:LOCALAPPDATA 'TailRemoteBuild'),
     [string]$OutputDir=(Join-Path (Split-Path $PSScriptRoot -Parent) 'dist'),
     [string]$SignThumbprint=$env:SIGN_THUMBPRINT,
@@ -61,8 +61,8 @@ if ($expectedVer -match '^(\d+\.\d+\.\d+)') {
 }
 
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
-$stage=Join-Path ([System.IO.Path]::GetTempPath()) ("TailRemote-stage-" + [System.Guid]::NewGuid().ToString('N'))
-$bundle=Join-Path $stage 'TailRemote'
+$stage=Join-Path ([System.IO.Path]::GetTempPath()) ("DeepTailRemote-stage-" + [System.Guid]::NewGuid().ToString('N'))
+$bundle=Join-Path $stage 'DeepTailRemote'
 New-Item -ItemType Directory -Force $bundle | Out-Null
 try {
     $required=@('TailRemote.exe','tailremote.com')
@@ -108,7 +108,7 @@ try {
         $src=Join-Path $root $doc
         if(Test-Path -LiteralPath $src){ Copy-Item -LiteralPath $src -Destination $bundle -Force }
     }
-    $zipPath=Join-Path (Resolve-Path $OutputDir).Path "TailRemote-$Version-windows-$Architecture.zip"
+    $zipPath=Join-Path (Resolve-Path $OutputDir).Path "DeepTailRemote-$Version-windows-$Architecture.zip"
     if(Test-Path -LiteralPath $zipPath){ Remove-Item -LiteralPath $zipPath -Force }
     if ($pythonExe) {
         $zipScript = @'
@@ -184,7 +184,7 @@ else:
 
     $setupSrc=Join-Path $out 'TailRemote.Setup.exe'
     if(Test-Path -LiteralPath $setupSrc){
-        $setupPath=Join-Path (Resolve-Path $OutputDir).Path "TailRemote-$Version-windows-$Architecture-setup.exe"
+        $setupPath=Join-Path (Resolve-Path $OutputDir).Path "DeepTailRemote-$Version-windows-$Architecture-setup.exe"
         $setupStage=Join-Path $stage 'setup.exe'
         Copy-Item -LiteralPath $setupSrc -Destination $setupStage -Force
         if (-not ('TailRemoteResEmbed' -as [type])) {

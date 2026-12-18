@@ -2,9 +2,11 @@
 
 <br />
 
-<img src="../assets/logo.png" width="88" height="88" alt="TailRemote" />
+<img src="../assets/logo.png" width="88" height="88" alt="DeepTailRemote" />
 
-# TailRemote
+# DeepTailRemote
+
+[DeepTech](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) · [DOWNSTREAM.md](../../DOWNSTREAM.md) · [Upstream TailRemote](https://github.com/LewisOrton/tailremote)
 
 **最速のリモートデスクトップ。0.5 MB ネイティブホスト（macOS · Windows · Omarchy）、Tailscale・LAN 対応。**
 
@@ -29,7 +31,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/hero-light.svg" />
-  <img src="../assets/hero-dark.svg" width="900" alt="TailRemote: 0.5 MB 未満の macOS・Windows・Omarchy (Arch Linux · Hyprland) ネイティブホストから最大 120fps ハードウェア HEVC を P2P WebRTC で任意のブラウザへ配信" />
+  <img src="../assets/hero-dark.svg" width="900" alt="DeepTailRemote: 0.5 MB 未満の macOS・Windows・Omarchy (Arch Linux · Hyprland) ネイティブホストから最大 120fps ハードウェア HEVC を P2P WebRTC で任意のブラウザへ配信" />
 </picture>
 
 </div>
@@ -47,20 +49,20 @@
 AI エージェントにインストールを任せる：
 
 ```text
-https://tailremote.com/SKILL.md を読んで、このマシンに TailRemote をインストールしてください。
+https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md を読んで、このマシンに DeepTailRemote をインストールしてください。
 ```
 
 従来の手順で手動インストールする場合：
 
 | プラットフォーム | 要件 | 直接ダウンロード |
 | :--- | :--- | :--- |
-| **macOS** | macOS 13.0+ (Apple Silicon) | [TailRemote-arm64.dmg](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-arm64.dmg) (0.52 MB) · [R2 ミラー](https://dl.tailremote.com/releases/latest/TailRemote-arm64.dmg) |
-| **Windows** | Windows 10 / 11 (x64) | [TailRemote-windows-x64-setup.exe](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64-setup.exe) (0.49 MB) · [ポータブル .zip](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64.zip) · [R2 ミラー](https://dl.tailremote.com/releases/latest/TailRemote-windows-x64-setup.exe) |
-| **Omarchy** | Arch Linux · Hyprland (x86_64) | [Arch `.pkg.tar.zst`](https://github.com/LewisOrton/tailremote/releases/latest) (262 KB) · `pacman -U tailremote-*.pkg.tar.zst` |
+| **macOS** | macOS 13.0+ (Apple Silicon) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
+| **Windows** | Windows 10 / 11 (x64) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
+| **Omarchy** | Arch Linux · Hyprland (x86_64) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
 
-1. **ホストを導入** - macOS では **TailRemote.app** を `/Applications` にドラッグして**画面収録**と**アクセシビリティ**を許可します。Windows では単一ファイルインストーラを実行します（詳細は [windows/README.md](../../windows/README.md)）。Omarchy（Arch Linux · Hyprland）では `sudo pacman -U tailremote-*.pkg.tar.zst` で `.pkg.tar.zst` パッケージをインストールし、`systemctl --user enable --now tailremote-host.service` でユーザーサービスを有効化します。
-2. **HTTPS 証明書を有効化** - [Tailscale 管理コンソール](https://login.tailscale.com/admin/dns) で HTTPS 証明書を有効にするか、TailRemote を **LAN / VPN** モードへ切り替えます（ローカル LAN、Headscale、NetBird、ZeroTier、カスタム WireGuard 対応）。
-3. **接続** - 任意のブラウザで `https://<your-machine>.ts.net:7443` を開くか、TailRemote ウィンドウの QR コードを読み取ります。TailRemote ビューアアプリは不要です（Tailscale モードでは閲覧端末が tailnet に接続済みである必要があり、LAN / VPN モードではそのまま開けます）。
+1. **ホストを導入** - macOS では **DeepTailRemote.app** を `/Applications` にドラッグして**画面収録**と**アクセシビリティ**を許可します。Windows では単一ファイルインストーラを実行します（詳細は [windows/README.md](../../windows/README.md)）。Omarchy（Arch Linux · Hyprland）では `sudo pacman -U tailremote-*.pkg.tar.zst` で `.pkg.tar.zst` パッケージをインストールし、`systemctl --user enable --now tailremote-host.service` でユーザーサービスを有効化します。
+2. **HTTPS 証明書を有効化** - [Tailscale 管理コンソール](https://login.tailscale.com/admin/dns) で HTTPS 証明書を有効にするか、DeepTailRemote を **LAN / VPN** モードへ切り替えます（ローカル LAN、Headscale、NetBird、ZeroTier、カスタム WireGuard 対応）。
+3. **接続** - 任意のブラウザで `https://<your-machine>.ts.net:7443` を開くか、DeepTailRemote ウィンドウの QR コードを読み取ります。DeepTailRemote ビューアアプリは不要です（Tailscale モードでは閲覧端末が tailnet に接続済みである必要があり、LAN / VPN モードではそのまま開けます）。
 
 > **厳格な Tailscale ACL / ファイアウォール環境:** Web UI は `tcp:7443` を、WebRTC メディアは動的な P2P UDP（`udp:*`）を使用します。ICE が `checking` で止まらないよう、ビューアからホストへの両方の通信を許可してください。
 
@@ -68,7 +70,7 @@ https://tailremote.com/SKILL.md を読んで、このマシンに TailRemote を
 
 ## 比較
 
-| | **TailRemote** | TeamViewer / AnyDesk | RustDesk | Parsec | Moonlight + Sunshine |
+| | **DeepTailRemote** | TeamViewer / AnyDesk | RustDesk | Parsec | Moonlight + Sunshine |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **ブラウザ操作（クライアント不要）** | **対応（任意ブラウザ）** | Web（アカウント / クラウド必須） | Web（Pro / プレビュー） | 非対応 | 非対応 |
 | **ホスト容量** | **0.52 MB** macOS / **0.49 MB** Win / **262 KB** Omarchy | ~100-200 MB+ | ~20-40 MB | ~25-70 MB | ~40-100+ MB |
@@ -89,13 +91,13 @@ https://tailremote.com/SKILL.md を読んで、このマシンに TailRemote を
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/arch-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/arch-light.svg" />
-  <img src="../assets/arch-dark.svg" width="900" alt="TailRemote ゼロリレー P2P アーキテクチャ：任意のブラウザから Tailscale WireGuard または LAN 経由で macOS・Windows・Omarchy ホストへ WebRTC DTLS/SRTP で直接接続" />
+  <img src="../assets/arch-dark.svg" width="900" alt="DeepTailRemote ゼロリレー P2P アーキテクチャ：任意のブラウザから Tailscale WireGuard または LAN 経由で macOS・Windows・Omarchy ホストへ WebRTC DTLS/SRTP で直接接続" />
 </picture>
 <br /><br />
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/stack-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/stack-light.svg" />
-  <img src="../assets/stack-dark.svg" width="900" alt="TailRemote ゼロフレームワーク・ネイティブ構成：ScreenCaptureKit・DXGI・Hyprland キャプチャ、VideoToolbox・NVENC/AMF/QSV・VA-API ハードウェア HEVC、独自 TailRTC を採用（Electron / Qt 不使用）" />
+  <img src="../assets/stack-dark.svg" width="900" alt="DeepTailRemote ゼロフレームワーク・ネイティブ構成：ScreenCaptureKit・DXGI・Hyprland キャプチャ、VideoToolbox・NVENC/AMF/QSV・VA-API ハードウェア HEVC、独自 TailRTC を採用（Electron / Qt 不使用）" />
 </picture>
 </div>
 
@@ -127,8 +129,9 @@ tailremote stop                                            # ホストを停止 
 
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
-./macos/install.sh
-open ~/Applications/TailRemote.app
+./tailrtc/scripts/build_mbedtls_min.sh
+CONFIGURATION=debug ./macos/install.sh
+open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
 .\windows\build.ps1 -Architecture x64

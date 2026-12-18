@@ -19,14 +19,14 @@ extension UpdaterMenuTests {
         let fm = FileManager.default
         let realAppsDir = fixtureRoot.appendingPathComponent("RealApps", isDirectory: true)
         let realApp = try createAppBundle(
-            at: realAppsDir.appendingPathComponent("TailRemote.app", isDirectory: true),
+            at: realAppsDir.appendingPathComponent("DeepTailRemote.app", isDirectory: true),
             version: "2.0.0"
         )
         let realExec = realApp.appendingPathComponent("Contents/MacOS/TailRemote")
         let brewBin = fixtureRoot.appendingPathComponent("homebrew/bin", isDirectory: true)
         try fm.createDirectory(at: brewBin, withIntermediateDirectories: true)
 
-        // Direct symlink from homebrew/bin/tailremote -> RealApps/TailRemote.app/Contents/MacOS/TailRemote
+        // Direct symlink from homebrew/bin/tailremote -> RealApps/DeepTailRemote.app/Contents/MacOS/TailRemote
         let directLink = brewBin.appendingPathComponent("tailremote")
         try fm.createSymbolicLink(at: directLink, withDestinationURL: realExec)
 
@@ -37,7 +37,7 @@ extension UpdaterMenuTests {
         // Symlinked .app parent directory
         let linkedAppsDir = fixtureRoot.appendingPathComponent("LinkedApps", isDirectory: true)
         try fm.createSymbolicLink(at: linkedAppsDir, withDestinationURL: realAppsDir)
-        let viaLinkedApp = linkedAppsDir.appendingPathComponent("TailRemote.app/Contents/MacOS/TailRemote")
+        let viaLinkedApp = linkedAppsDir.appendingPathComponent("DeepTailRemote.app/Contents/MacOS/TailRemote")
 
         let expectedCanonicalApp = try XCTUnwrap(InstalledAppBundle.resolve(executableURL: realExec))
         for candidate in [directLink, chainedLink, viaLinkedApp] {
@@ -102,12 +102,12 @@ extension UpdaterMenuTests {
         let fakeRelease = UpdateRelease(
             version: "99.0.0",
             notes: "",
-            urls: [URL(string: "https://updates.tailremote.com/downloads/TailRemote-99.0.0.zip")!],
+            urls: [URL(string: "https://example.test/DeepTailRemote-99.0.0.zip")!],
             sha256: String(repeating: "a", count: 64)
         )
         standaloneUpdater.install(release: fakeRelease)
         if case .error = standaloneUpdater.state {} else {
-            XCTFail("Expected .error when installing outside valid TailRemote.app, got \(standaloneUpdater.state)")
+            XCTFail("Expected .error when installing outside valid DeepTailRemote.app, got \(standaloneUpdater.state)")
         }
         XCTAssertFalse(networkHit.value)
         XCTAssertEqual(try String(contentsOf: brewSentinel, encoding: .utf8), "brew-sentinel")
@@ -159,7 +159,7 @@ extension UpdaterMenuTests {
         let symlinkedApp = fixtureRoot.appendingPathComponent("Symlinked.app")
         try fm.createSymbolicLink(
             at: symlinkedApp,
-            withDestinationURL: fixtureRoot.appendingPathComponent("Applications/TailRemote.app")
+            withDestinationURL: fixtureRoot.appendingPathComponent("Applications/DeepTailRemote.app")
         )
         XCTAssertNil(InstalledAppBundle.validate(appBundleURL: symlinkedApp))
     }
@@ -176,8 +176,8 @@ extension UpdaterMenuTests {
         try Data("brew-ok".utf8).write(to: brewSentinel)
         try Data("git-ok".utf8).write(to: gitSentinel)
 
-        let stage1 = fixtureRoot.appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
-        let newApp1 = try createAppBundle(at: stage1.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.1.0")
+        let stage1 = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+        let newApp1 = try createAppBundle(at: stage1.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.1.0")
         let proc1 = try AppUpdater.launchSwapHelper(
             newAppURL: newApp1,
             targetAppURL: brewBin,
@@ -198,10 +198,10 @@ extension UpdaterMenuTests {
             at: fixtureRoot.appendingPathComponent("swap-symlink/Real.app", isDirectory: true),
             version: "2.0.0"
         )
-        let symlinkTarget = fixtureRoot.appendingPathComponent("swap-symlink/TailRemote.app")
+        let symlinkTarget = fixtureRoot.appendingPathComponent("swap-symlink/DeepTailRemote.app")
         try fm.createSymbolicLink(at: symlinkTarget, withDestinationURL: realTarget)
-        let stage2 = fixtureRoot.appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
-        let newApp2 = try createAppBundle(at: stage2.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.1.0")
+        let stage2 = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+        let newApp2 = try createAppBundle(at: stage2.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.1.0")
         let proc2 = try AppUpdater.launchSwapHelper(
             newAppURL: newApp2,
             targetAppURL: symlinkTarget,
@@ -220,8 +220,8 @@ extension UpdaterMenuTests {
             version: "2.0.0",
             bundleID: "com.example.not-tailremote"
         )
-        let stage3 = fixtureRoot.appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
-        let newApp3 = try createAppBundle(at: stage3.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.1.0")
+        let stage3 = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+        let newApp3 = try createAppBundle(at: stage3.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.1.0")
         let proc3 = try AppUpdater.launchSwapHelper(
             newAppURL: newApp3,
             targetAppURL: otherApp,
@@ -235,13 +235,38 @@ extension UpdaterMenuTests {
         XCTAssertFalse(fm.fileExists(atPath: stage3.path))
     }
 
+    func testDownstreamUpdateRejectsUpstreamBundle() throws {
+        let target = try createAppBundle(
+            at: fixtureRoot.appendingPathComponent("DeepTailRemote.app"),
+            version: "2.0.0",
+            bundleID: "solutions.deeptech.tailremote"
+        )
+        let stage = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)")
+        let upstream = try createAppBundle(
+            at: stage.appendingPathComponent("DeepTailRemote.app"),
+            version: "2.1.0",
+            bundleID: "com.reddawn.tailremote"
+        )
+        XCTAssertNil(InstalledAppBundle.validate(appBundleURL: upstream))
+        let helper = try AppUpdater.launchSwapHelper(
+            newAppURL: upstream,
+            targetAppURL: target,
+            stageDir: stage,
+            pid: exitedPID(),
+            relaunchExecutable: "/usr/bin/true"
+        )
+        helper.waitUntilExit()
+        XCTAssertNotEqual(helper.terminationStatus, 0)
+        XCTAssertEqual(InstalledAppBundle.validate(appBundleURL: target)?.version, "2.0.0")
+    }
+
     func testSwapHelperReplacesValidAppAndRollsBackOnRelaunchFailure() throws {
         let fm = FileManager.default
         let deadPID = try exitedPID()
 
         // Successful replacement preserving sibling homebrew/bin and CLI symlink
         let appsDir = fixtureRoot.appendingPathComponent("swap-ok/Applications", isDirectory: true)
-        let targetApp = try createAppBundle(at: appsDir.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.0.0")
+        let targetApp = try createAppBundle(at: appsDir.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.0.0")
         let brewBin = fixtureRoot.appendingPathComponent("swap-ok/homebrew/bin", isDirectory: true)
         try fm.createDirectory(at: brewBin, withIntermediateDirectories: true)
         let brewSentinel = brewBin.appendingPathComponent("brew")
@@ -249,8 +274,8 @@ extension UpdaterMenuTests {
         let cliSymlink = brewBin.appendingPathComponent("tailremote")
         try fm.createSymbolicLink(at: cliSymlink, withDestinationURL: targetApp.appendingPathComponent("Contents/MacOS/TailRemote"))
 
-        let stageSuccess = fixtureRoot.appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
-        let newAppSuccess = try createAppBundle(at: stageSuccess.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.1.0")
+        let stageSuccess = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+        let newAppSuccess = try createAppBundle(at: stageSuccess.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.1.0")
 
         let okProc = try AppUpdater.launchSwapHelper(
             newAppURL: newAppSuccess,
@@ -270,9 +295,9 @@ extension UpdaterMenuTests {
 
         // Rollback when relaunch fails (/usr/bin/false)
         let rollbackDir = fixtureRoot.appendingPathComponent("swap-rollback/Applications", isDirectory: true)
-        let rollbackTarget = try createAppBundle(at: rollbackDir.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.0.0")
-        let stageFail = fixtureRoot.appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
-        let newAppFail = try createAppBundle(at: stageFail.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.1.0")
+        let rollbackTarget = try createAppBundle(at: rollbackDir.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.0.0")
+        let stageFail = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+        let newAppFail = try createAppBundle(at: stageFail.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.1.0")
 
         let failProc = try AppUpdater.launchSwapHelper(
             newAppURL: newAppFail,
@@ -290,9 +315,9 @@ extension UpdaterMenuTests {
 
         // Failed copy onto target volume must leave target untouched, clean up partial staging, and relaunch intact target
         let copyFailDir = fixtureRoot.appendingPathComponent("swap-copyfail/Applications", isDirectory: true)
-        let copyFailTarget = try createAppBundle(at: copyFailDir.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.0.0")
-        let stageCopyFail = fixtureRoot.appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
-        let newAppCopyFail = try createAppBundle(at: stageCopyFail.appendingPathComponent("TailRemote.app", isDirectory: true), version: "2.1.0")
+        let copyFailTarget = try createAppBundle(at: copyFailDir.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.0.0")
+        let stageCopyFail = fixtureRoot.appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+        let newAppCopyFail = try createAppBundle(at: stageCopyFail.appendingPathComponent("DeepTailRemote.app", isDirectory: true), version: "2.1.0")
         let unreadableFile = newAppCopyFail.appendingPathComponent("Contents/unreadable.bin")
         try Data("secret".utf8).write(to: unreadableFile)
         try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: unreadableFile.path)
@@ -322,7 +347,7 @@ extension UpdaterMenuTests {
     func testVerifyAndStageUpdateAcceptsSignedNewerAppAndRejectsInvalidArchive() throws {
         let fm = FileManager.default
         let installedAppURL = try createAppBundle(
-            at: fixtureRoot.appendingPathComponent("archive-test/Installed/TailRemote.app", isDirectory: true),
+            at: fixtureRoot.appendingPathComponent("archive-test/Installed/DeepTailRemote.app", isDirectory: true),
             version: "2.0.0",
             adHocSign: true
         )
@@ -330,7 +355,7 @@ extension UpdaterMenuTests {
 
         // Valid ad-hoc signed 2.1.0 archive
         let validApp = try createAppBundle(
-            at: fixtureRoot.appendingPathComponent("archive-test/ValidSrc/TailRemote.app", isDirectory: true),
+            at: fixtureRoot.appendingPathComponent("archive-test/ValidSrc/DeepTailRemote.app", isDirectory: true),
             version: "2.1.0",
             adHocSign: true
         )
@@ -343,7 +368,7 @@ extension UpdaterMenuTests {
 
         // Wrong bundle ID archive must be rejected
         let wrongIDApp = try createAppBundle(
-            at: fixtureRoot.appendingPathComponent("archive-test/WrongIDSrc/TailRemote.app", isDirectory: true),
+            at: fixtureRoot.appendingPathComponent("archive-test/WrongIDSrc/DeepTailRemote.app", isDirectory: true),
             version: "2.1.0",
             bundleID: "com.example.imposter",
             adHocSign: true
@@ -356,13 +381,13 @@ extension UpdaterMenuTests {
         // Symlinked .app inside archive must be rejected
         let symlinkSrcDir = fixtureRoot.appendingPathComponent("archive-test/SymlinkSrc", isDirectory: true)
         try fm.createDirectory(at: symlinkSrcDir, withIntermediateDirectories: true)
-        let symlinkedApp = symlinkSrcDir.appendingPathComponent("TailRemote.app")
+        let symlinkedApp = symlinkSrcDir.appendingPathComponent("DeepTailRemote.app")
         try fm.createSymbolicLink(at: symlinkedApp, withDestinationURL: validApp)
         let symlinkZip = fixtureRoot.appendingPathComponent("archive-test/symlink.zip")
         let zipProc = Process()
         zipProc.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
         zipProc.currentDirectoryURL = symlinkSrcDir
-        zipProc.arguments = ["-y", symlinkZip.path, "TailRemote.app"]
+        zipProc.arguments = ["-y", symlinkZip.path, "DeepTailRemote.app"]
         try zipProc.run()
         zipProc.waitUntilExit()
         XCTAssertEqual(zipProc.terminationStatus, 0, "Expected zip -y to preserve symlink entry")

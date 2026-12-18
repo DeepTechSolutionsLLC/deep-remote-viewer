@@ -307,7 +307,7 @@ int emitStatus(const JsonDoc& statusDoc, bool includePeers) {
         }
     }
     if (!actions.empty() || !hints.empty()) {
-        std::fputs("\nHelp:     https://tailremote.com/SKILL.md\n", stdout);
+        std::fputs("\nHelp:     https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md\n", stdout);
     }
     std::fflush(stdout);
     return 0;
@@ -328,7 +328,7 @@ int runStatus() {
                 std::fprintf(stderr, "  - %s\n", line.c_str());
             }
         }
-        std::fputs("\nAction required:\n  - TailRemote is not running. Run `tailremote start`.\n", stderr);
+        std::fputs("\nAction required:\n  - DeepTailRemote is not running. Run `tailremote start`.\n", stderr);
         std::fflush(stderr);
         return 1;
     }

@@ -57,7 +57,7 @@ struct MediaTransportSessionSnapshot {
     let fps: Double?
 }
 
-/// Minimal zero-overhead transport session boundary between TailRemote's session/capture/UI
+/// Minimal zero-overhead transport session boundary between DeepTailRemote's session/capture/UI
 /// orchestration and the underlying WebRTC transport engine.
 protocol MediaTransportSession: AnyObject {
     @MainActor var hasAudio: Bool { get }

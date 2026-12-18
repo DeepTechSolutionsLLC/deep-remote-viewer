@@ -79,7 +79,7 @@ SemVer parseSemVer(std::string s) {
 
 bool httpGetToString(const std::wstring& url, std::string& body, std::string& error,
                      int connectTimeoutMs = 10000, int recvTimeoutMs = 15000) {
-    return tv::http::getString(url, body, error, L"TailRemote-Updater/1.0",
+    return tv::http::getString(url, body, error, L"DeepTailRemote-Updater/1.0",
                                L"Accept: application/json\r\nCache-Control: no-cache\r\n",
                                2 * 1024 * 1024, connectTimeoutMs, recvTimeoutMs);
 }

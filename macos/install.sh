@@ -2,13 +2,13 @@
 set -eu
 cd "$(dirname "$0")"
 ./build.sh
-app="$HOME/Applications/TailRemote.app"
+app="$HOME/Applications/DeepTailRemote.app"
 mkdir -p "$HOME/Applications"
-if [[ -e "$app" ]] && [[ "$(defaults read "$app/Contents/Info" CFBundleIdentifier)" != com.reddawn.tailremote ]]; then
+if [[ -e "$app" ]] && [[ "$(defaults read "$app/Contents/Info" CFBundleIdentifier)" != solutions.deeptech.tailremote ]]; then
     echo "Another app occupies $app." >&2
     exit 1
 fi
-rsync -a --delete .build/TailRemote.app/ "$app/"
+rsync -a --delete .build/DeepTailRemote.app/ "$app/"
 codesign --verify --deep --strict "$app"
 
 cli_target="$app/Contents/MacOS/TailRemote"

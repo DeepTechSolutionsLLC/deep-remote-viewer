@@ -2,9 +2,11 @@
 
 <br />
 
-<img src="../assets/logo.png" width="88" height="88" alt="TailRemote" />
+<img src="../assets/logo.png" width="88" height="88" alt="DeepTailRemote" />
 
-# TailRemote
+# DeepTailRemote
+
+[DeepTech](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) · [DOWNSTREAM.md](../../DOWNSTREAM.md) · [Upstream TailRemote](https://github.com/LewisOrton/tailremote)
 
 **最快的远程桌面。0.5 MB 原生宿主（macOS · Windows · Omarchy），支持 Tailscale 与局域网直连。**
 
@@ -29,7 +31,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/hero-light.svg" />
-  <img src="../assets/hero-dark.svg" width="900" alt="TailRemote: 小于 0.5 MB 的 macOS、Windows 与 Omarchy (Arch Linux · Hyprland) 原生被控端，通过 P2P WebRTC 向任意浏览器串流 120fps 硬件 HEVC" />
+  <img src="../assets/hero-dark.svg" width="900" alt="DeepTailRemote: 小于 0.5 MB 的 macOS、Windows 与 Omarchy (Arch Linux · Hyprland) 原生被控端，通过 P2P WebRTC 向任意浏览器串流 120fps 硬件 HEVC" />
 </picture>
 
 </div>
@@ -47,20 +49,20 @@
 让你的 Agent 自动安装：
 
 ```text
-请阅读 https://tailremote.com/SKILL.zh.md 并在这台电脑上安装 TailRemote。
+请阅读 https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md 并在这台电脑上安装 DeepTailRemote。
 ```
 
 或者，如果你更习惯传统方式：
 
 | 平台 | 系统要求 | 直接下载 |
 | :--- | :--- | :--- |
-| **macOS** | macOS 13.0+ (Apple Silicon) | [TailRemote-arm64.dmg](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-arm64.dmg) (0.52 MB) · [R2 镜像](https://dl.tailremote.com/releases/latest/TailRemote-arm64.dmg) |
-| **Windows** | Windows 10 / 11 (x64) | [TailRemote-windows-x64-setup.exe](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64-setup.exe) (0.49 MB) · [便携版 .zip](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64.zip) · [R2 镜像](https://dl.tailremote.com/releases/latest/TailRemote-windows-x64-setup.exe) |
-| **Omarchy** | Arch Linux · Hyprland (x86_64) | [Arch `.pkg.tar.zst`](https://github.com/LewisOrton/tailremote/releases/latest) (262 KB) · `pacman -U tailremote-*.pkg.tar.zst` |
+| **macOS** | macOS 13.0+ (Apple Silicon) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
+| **Windows** | Windows 10 / 11 (x64) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
+| **Omarchy** | Arch Linux · Hyprland (x86_64) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
 
-1. **安装被控端**：macOS 将 **TailRemote.app** 拖入 `/Applications` 并授予**屏幕录制**与**辅助功能**权限；Windows 运行单文件安装程序（详见 [windows/README.md](../../windows/README.md)）；Omarchy（Arch Linux · Hyprland）使用 `sudo pacman -U tailremote-*.pkg.tar.zst` 安装 `.pkg.tar.zst` 包，并运行 `systemctl --user enable --now tailremote-host.service` 启用用户服务。
+1. **安装被控端**：macOS 将 **DeepTailRemote.app** 拖入 `/Applications` 并授予**屏幕录制**与**辅助功能**权限；Windows 运行单文件安装程序（详见 [windows/README.md](../../windows/README.md)）；Omarchy（Arch Linux · Hyprland）使用 `sudo pacman -U tailremote-*.pkg.tar.zst` 安装 `.pkg.tar.zst` 包，并运行 `systemctl --user enable --now tailremote-host.service` 启用用户服务。
 2. **开启 HTTPS 证书**：在 [Tailscale 控制台](https://login.tailscale.com/admin/dns) 开启 HTTPS 证书；或切换为**局域网 / VPN** 模式，兼容本地局域网、Headscale、NetBird、ZeroTier 或自建 WireGuard。
-3. **打开即连**：在任意浏览器访问 `https://<你的主机名>.ts.net:7443`，或直接扫描 TailRemote 窗口中的二维码；无需安装 TailRemote 控制端（Tailscale 模式需控制设备已接入 tailnet，局域网 / VPN 模式直接打开）。
+3. **打开即连**：在任意浏览器访问 `https://<你的主机名>.ts.net:7443`，或直接扫描 DeepTailRemote 窗口中的二维码；无需安装 DeepTailRemote 控制端（Tailscale 模式需控制设备已接入 tailnet，局域网 / VPN 模式直接打开）。
 
 > **严格的 Tailscale 权限 / 防火墙：** Web 界面使用 `tcp:7443`，WebRTC 媒体使用临时点对点 UDP（`udp:*`）。请同时放行控制端到被控端的这两个通道，避免 ICE 卡在 `checking`。
 
@@ -68,7 +70,7 @@
 
 ## 对比
 
-| | **TailRemote** | TeamViewer / AnyDesk | RustDesk | Parsec | Moonlight + Sunshine |
+| | **DeepTailRemote** | TeamViewer / AnyDesk | RustDesk | Parsec | Moonlight + Sunshine |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **免装控制端（浏览器远控）** | **支持（任意浏览器）** | 网页端（需账号 / 云端） | 网页端（Pro / 预览） | 不支持 | 不支持 |
 | **被控端安装包体积** | **0.52 MB** macOS / **0.49 MB** Win / **262 KB** Omarchy | ~100-200 MB+ | ~20-40 MB | ~25-70 MB | ~40-100+ MB |
@@ -89,13 +91,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/arch-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/arch-light.svg" />
-  <img src="../assets/arch-dark.svg" width="900" alt="TailRemote 零中转 P2P 架构：任意浏览器通过 Tailscale WireGuard 或局域网以 WebRTC DTLS/SRTP 直连 macOS、Windows 或 Omarchy 被控端，无需云端中转服务器" />
+  <img src="../assets/arch-dark.svg" width="900" alt="DeepTailRemote 零中转 P2P 架构：任意浏览器通过 Tailscale WireGuard 或局域网以 WebRTC DTLS/SRTP 直连 macOS、Windows 或 Omarchy 被控端，无需云端中转服务器" />
 </picture>
 <br /><br />
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/stack-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/stack-light.svg" />
-  <img src="../assets/stack-dark.svg" width="900" alt="TailRemote 无框架原生软件架构：采用 ScreenCaptureKit、DXGI 与 Hyprland 抓屏，VideoToolbox、NVENC/AMF/QSV 与 VA-API 硬件 HEVC 编码及自研 TailRTC，不依赖 Electron 或 Qt" />
+  <img src="../assets/stack-dark.svg" width="900" alt="DeepTailRemote 无框架原生软件架构：采用 ScreenCaptureKit、DXGI 与 Hyprland 抓屏，VideoToolbox、NVENC/AMF/QSV 与 VA-API 硬件 HEVC 编码及自研 TailRTC，不依赖 Electron 或 Qt" />
 </picture>
 </div>
 
@@ -127,8 +129,9 @@ tailremote stop                                            # 停止被控端 (Om
 
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
-./macos/install.sh
-open ~/Applications/TailRemote.app
+./tailrtc/scripts/build_mbedtls_min.sh
+CONFIGURATION=debug ./macos/install.sh
+open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
 .\windows\build.ps1 -Architecture x64

@@ -2,9 +2,11 @@
 
 <br />
 
-<img src="../assets/logo.png" width="88" height="88" alt="TailRemote" />
+<img src="../assets/logo.png" width="88" height="88" alt="DeepTailRemote" />
 
-# TailRemote
+# DeepTailRemote
+
+[DeepTech](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) · [DOWNSTREAM.md](../../DOWNSTREAM.md) · [Upstream TailRemote](https://github.com/LewisOrton/tailremote)
 
 **El escritorio remoto más rápido. Host nativo de 0,5 MB (macOS · Windows · Omarchy) por Tailscale y LAN.**
 
@@ -29,7 +31,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/hero-light.svg" />
-  <img src="../assets/hero-dark.svg" width="900" alt="TailRemote: host nativo de menos de 0,5 MB para macOS, Windows y Omarchy (Arch Linux · Hyprland) transmitiendo HEVC por hardware a 120fps por WebRTC P2P a cualquier navegador" />
+  <img src="../assets/hero-dark.svg" width="900" alt="DeepTailRemote: host nativo de menos de 0,5 MB para macOS, Windows y Omarchy (Arch Linux · Hyprland) transmitiendo HEVC por hardware a 120fps por WebRTC P2P a cualquier navegador" />
 </picture>
 
 </div>
@@ -47,20 +49,20 @@
 Pídele a tu agente que lo instale:
 
 ```text
-Lee https://tailremote.com/SKILL.md e instala TailRemote en este equipo.
+Lee https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md e instala DeepTailRemote en este equipo.
 ```
 
 O, si prefieres el método tradicional:
 
 | Plataforma | Requisitos | Descarga directa |
 | :--- | :--- | :--- |
-| **macOS** | macOS 13.0+ (Apple Silicon) | [TailRemote-arm64.dmg](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-arm64.dmg) (0,52 MB) · [Réplica R2](https://dl.tailremote.com/releases/latest/TailRemote-arm64.dmg) |
-| **Windows** | Windows 10 / 11 (x64) | [TailRemote-windows-x64-setup.exe](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64-setup.exe) (0,49 MB) · [Portable .zip](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64.zip) · [Réplica R2](https://dl.tailremote.com/releases/latest/TailRemote-windows-x64-setup.exe) |
-| **Omarchy** | Arch Linux · Hyprland (x86_64) | [Arch `.pkg.tar.zst`](https://github.com/LewisOrton/tailremote/releases/latest) (262 KB) · `pacman -U tailremote-*.pkg.tar.zst` |
+| **macOS** | macOS 13.0+ (Apple Silicon) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
+| **Windows** | Windows 10 / 11 (x64) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
+| **Omarchy** | Arch Linux · Hyprland (x86_64) | [DeepTailRemote ↗](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) |
 
-1. **Instala el host** en el equipo que quieres controlar - en macOS, arrastra **TailRemote.app** a `/Applications` y concede permisos de **Grabación de pantalla** y **Accesibilidad**; en Windows, ejecuta el instalador de archivo único (ver [windows/README.md](../../windows/README.md)); en Omarchy (Arch Linux · Hyprland), instala el paquete `.pkg.tar.zst` con `sudo pacman -U tailremote-*.pkg.tar.zst` y activa el servicio de usuario con `systemctl --user enable --now tailremote-host.service`.
-2. **Activa HTTPS Certificates** en tu [Consola de Tailscale](https://login.tailscale.com/admin/dns) - o cambia TailRemote al modo **LAN / VPN** para redes locales, Headscale, NetBird, ZeroTier o WireGuard propio.
-3. **Conéctate** abriendo `https://<your-machine>.ts.net:7443` en cualquier navegador o escaneando el código QR en TailRemote - sin instalar visor de TailRemote (en modo Tailscale, el dispositivo debe estar en tu tailnet; en modo LAN / VPN, abre el enlace directamente).
+1. **Instala el host** en el equipo que quieres controlar - en macOS, arrastra **DeepTailRemote.app** a `/Applications` y concede permisos de **Grabación de pantalla** y **Accesibilidad**; en Windows, ejecuta el instalador de archivo único (ver [windows/README.md](../../windows/README.md)); en Omarchy (Arch Linux · Hyprland), instala el paquete `.pkg.tar.zst` con `sudo pacman -U tailremote-*.pkg.tar.zst` y activa el servicio de usuario con `systemctl --user enable --now tailremote-host.service`.
+2. **Activa HTTPS Certificates** en tu [Consola de Tailscale](https://login.tailscale.com/admin/dns) - o cambia DeepTailRemote al modo **LAN / VPN** para redes locales, Headscale, NetBird, ZeroTier o WireGuard propio.
+3. **Conéctate** abriendo `https://<your-machine>.ts.net:7443` en cualquier navegador o escaneando el código QR en DeepTailRemote - sin instalar visor de DeepTailRemote (en modo Tailscale, el dispositivo debe estar en tu tailnet; en modo LAN / VPN, abre el enlace directamente).
 
 > **Grants de Tailscale / firewalls restrictivos:** la interfaz web usa `tcp:7443`, mientras que el flujo WebRTC usa UDP efímero punto a punto (`udp:*`). Permite ambos desde el visor hacia el host para que ICE no se quede en `checking`.
 
@@ -68,7 +70,7 @@ O, si prefieres el método tradicional:
 
 ## Comparativa
 
-| | **TailRemote** | TeamViewer / AnyDesk | RustDesk | Parsec | Moonlight + Sunshine |
+| | **DeepTailRemote** | TeamViewer / AnyDesk | RustDesk | Parsec | Moonlight + Sunshine |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Visor en navegador (sin instalar app)** | **Sí (cualquier navegador)** | Web (cuenta / nube) | Web (Pro / vista previa) | No | No |
 | **Tamaño del paquete host** | **0,52 MB** macOS / **0,49 MB** Win / **262 KB** Omarchy | ~100-200 MB+ | ~20-40 MB | ~25-70 MB | ~40-100+ MB |
@@ -89,13 +91,13 @@ O, si prefieres el método tradicional:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/arch-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/arch-light.svg" />
-  <img src="../assets/arch-dark.svg" width="900" alt="Arquitectura P2P sin servidores intermedios de TailRemote: cualquier navegador se conecta directamente al host macOS, Windows u Omarchy por WebRTC DTLS/SRTP sobre Tailscale WireGuard o LAN" />
+  <img src="../assets/arch-dark.svg" width="900" alt="Arquitectura P2P sin servidores intermedios de DeepTailRemote: cualquier navegador se conecta directamente al host macOS, Windows u Omarchy por WebRTC DTLS/SRTP sobre Tailscale WireGuard o LAN" />
 </picture>
 <br /><br />
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/stack-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/stack-light.svg" />
-  <img src="../assets/stack-dark.svg" width="900" alt="Arquitectura nativa sin frameworks de TailRemote: captura con ScreenCaptureKit, DXGI y Hyprland; HEVC por hardware con VideoToolbox, NVENC/AMF/QSV y VA-API; y TailRTC propio sin Electron ni Qt" />
+  <img src="../assets/stack-dark.svg" width="900" alt="Arquitectura nativa sin frameworks de DeepTailRemote: captura con ScreenCaptureKit, DXGI y Hyprland; HEVC por hardware con VideoToolbox, NVENC/AMF/QSV y VA-API; y TailRTC propio sin Electron ni Qt" />
 </picture>
 </div>
 
@@ -127,8 +129,9 @@ tailremote stop                                            # Detiene el host (Om
 
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
-./macos/install.sh
-open ~/Applications/TailRemote.app
+./tailrtc/scripts/build_mbedtls_min.sh
+CONFIGURATION=debug ./macos/install.sh
+open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
 .\windows\build.ps1 -Architecture x64

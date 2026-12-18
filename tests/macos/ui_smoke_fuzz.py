@@ -107,8 +107,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run macOS Release GUI smoke (L1) and seeded UI fuzzer (L2).")
     parser.add_argument(
         "--app",
-        default="macos/.build/TailRemote.app",
-        help="Path to Release TailRemote.app bundle",
+        default="macos/.build/DeepTailRemote.app",
+        help="Path to Release DeepTailRemote.app bundle",
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Deterministic 64-bit PRNG seed for L2")
     parser.add_argument("--steps", type=int, default=DEFAULT_STEPS, help="Number of UI fuzz actions for L2")
@@ -174,7 +174,7 @@ def main() -> int:
     after_crashes = list_crash_reports()
     new_crashes = sorted(after_crashes - before_crashes)
     if new_crashes:
-        sys.stderr.write("FAIL: new TailRemote crash reports detected:\n")
+        sys.stderr.write("FAIL: new DeepTailRemote crash reports detected:\n")
         for p in new_crashes:
             sys.stderr.write(f"  - {p}\n")
         return 1

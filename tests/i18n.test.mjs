@@ -157,7 +157,8 @@ test('non-English cache hit applies synchronously with zero fetch', async () => 
   const baseMod = await import(`${I18N_MODULE_URL}?case=${++caseSeq}`);
   storage.setItem(
     `tailremote.i18n.ja.${baseMod.I18N_VERSION}`,
-    JSON.stringify({ 'conn.connect': '接続', 'stage.aria': 'リモートデスクトップ' }),
+    JSON.stringify({ 'conn.connect': '接続', 'stage.aria': 'リモートデスクトップ',
+      'conn.sameDevice': 'TailRemote メニュー', 'sas.requiresUnlock': 'DeepTailRemote 設定' }),
   );
 
   await withEnv(
@@ -173,6 +174,8 @@ test('non-English cache hit applies synchronously with zero fetch', async () => 
       const pending = mod.initLanguage();
       assert.equal(dom.doc.documentElement.lang, 'ja');
       assert.equal(dom.elConnect.textContent, '接続');
+      assert.equal(mod.t('conn.sameDevice'), 'DeepTailRemote メニュー');
+      assert.equal(mod.t('sas.requiresUnlock'), 'DeepTailRemote 設定');
       assert.equal(dom.elStage.attrs['aria-label'], 'リモートデスクトップ');
       assert.equal(dom.elPin.title, 'Pin toolbar (keep visible)');
       assert.equal(await pending, true);

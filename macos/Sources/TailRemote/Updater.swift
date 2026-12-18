@@ -86,7 +86,7 @@ final class AppUpdater {
     private func requireInstalledApp() throws -> InstalledAppBundle {
         guard let installed = resolveInstalledApp() else {
             throw NSError(domain: "TailRemoteUpdater", code: 10, userInfo: [
-                NSLocalizedDescriptionKey: "Automatic updates are only available when running from TailRemote.app."
+                NSLocalizedDescriptionKey: "Automatic updates are only available when running from DeepTailRemote.app."
             ])
         }
         return installed
@@ -131,7 +131,7 @@ final class AppUpdater {
         }
         guard let installed = resolveInstalledApp() else {
             if manual {
-                let message = "Automatic updates are only available when running from TailRemote.app."
+                let message = "Automatic updates are only available when running from DeepTailRemote.app."
                 state = .idle
                 if showAlerts {
                     showErrorAlert(
@@ -206,7 +206,7 @@ final class AppUpdater {
                         )
                     }
                 } else {
-                    NSLog("TailRemote update check: %@", error.localizedDescription)
+                    NSLog("DeepTailRemote update check: %@", error.localizedDescription)
                 }
                 completion?(error.localizedDescription)
             }
@@ -241,7 +241,7 @@ final class AppUpdater {
         }
         let opID = cancelActiveOperation()
         guard let installed = resolveInstalledApp() else {
-            state = .error("Automatic updates are only available when running from TailRemote.app.")
+            state = .error("Automatic updates are only available when running from DeepTailRemote.app.")
             return
         }
         lastCheckedAt = Date()
@@ -260,7 +260,7 @@ final class AppUpdater {
             case .failure(let error):
                 if let urlError = error as? URLError, urlError.code == .cancelled { return }
                 self.state = .error(error.localizedDescription)
-                NSLog("TailRemote update retry failed: %@", error.localizedDescription)
+                NSLog("DeepTailRemote update retry failed: %@", error.localizedDescription)
             }
         }
         activeCancel = { task.cancel() }
@@ -306,7 +306,7 @@ final class AppUpdater {
             try Self.checkInstallWritable(for: target)
         } catch {
             state = .error(error.localizedDescription)
-            NSLog("TailRemote update install rejected: %@", error.localizedDescription)
+            NSLog("DeepTailRemote update install rejected: %@", error.localizedDescription)
             return
         }
         state = .downloading(version: release.version, progress: 0)
@@ -337,7 +337,7 @@ final class AppUpdater {
                         self.state = .available(release)
                     } else {
                         self.state = .error(error.localizedDescription)
-                        NSLog("TailRemote update install failed: %@", error.localizedDescription)
+                        NSLog("DeepTailRemote update install failed: %@", error.localizedDescription)
                     }
                 case .success(let zipURL):
                     self.state = .verifying
@@ -358,7 +358,7 @@ final class AppUpdater {
                             switch stagedResult {
                             case .failure(let error):
                                 self.state = .error(error.localizedDescription)
-                                NSLog("TailRemote update install failed: %@", error.localizedDescription)
+                                NSLog("DeepTailRemote update install failed: %@", error.localizedDescription)
                             case .success(let staged):
                                 var helperLaunched = false
                                 defer {
@@ -368,7 +368,7 @@ final class AppUpdater {
                                     let liveTarget = try self.requireInstalledApp()
                                     guard liveTarget.bundleURL == target.bundleURL else {
                                         throw NSError(domain: "TailRemoteUpdater", code: 12, userInfo: [
-                                            NSLocalizedDescriptionKey: "Installed TailRemote.app location changed during update verification."
+                                            NSLocalizedDescriptionKey: "Installed DeepTailRemote.app location changed during update verification."
                                         ])
                                     }
                                     try Self.checkInstallWritable(for: liveTarget)
@@ -384,7 +384,7 @@ final class AppUpdater {
                                     }
                                 } catch {
                                     self.state = .error(error.localizedDescription)
-                                    NSLog("TailRemote update install failed: %@", error.localizedDescription)
+                                    NSLog("DeepTailRemote update install failed: %@", error.localizedDescription)
                                 }
                             }
                         }
@@ -486,7 +486,7 @@ extension AppUpdater {
                     completion(.failure(urlError))
                     return
                 }
-                NSLog("TailRemote updater: download failed from %@ (%@), trying fallback…",
+                NSLog("DeepTailRemote updater: download failed from %@ (%@), trying fallback…",
                       url.absoluteString, error.localizedDescription)
                 self.downloadWithFallback(
                     urls: urls,
@@ -532,7 +532,7 @@ extension AppUpdater {
             } else if let location {
                 let ext = url.lastPathComponent.hasSuffix(".tar.xz") ? "tar.xz" : "zip"
                 let dest = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("TailRemote-download-\(UUID().uuidString).\(ext)")
+                    .appendingPathComponent("DeepTailRemote-download-\(UUID().uuidString).\(ext)")
                 do {
                     try FileManager.default.moveItem(at: location, to: dest)
                     onProgress(1.0)
@@ -573,7 +573,7 @@ extension AppUpdater {
     ) throws -> (stageDir: URL, extractedApp: URL) {
         try verifySHA256(fileURL: zipURL, expectedHex: expectedHex)
         let stageDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("TailRemote-Update-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("DeepTailRemote-Update-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
         do {
             let extractedApp = try extractAndVerifyApp(zipURL: zipURL, into: stageDir, installedApp: installedApp)
@@ -631,12 +631,12 @@ extension AppUpdater {
         let items = try FileManager.default.contentsOfDirectory(at: stageDir, includingPropertiesForKeys: nil)
         guard let newApp = items.first(where: { $0.pathExtension == "app" }) else {
             throw NSError(domain: "TailRemoteUpdater", code: 6, userInfo: [
-                NSLocalizedDescriptionKey: "Update archive did not contain TailRemote.app."
+                NSLocalizedDescriptionKey: "Update archive did not contain DeepTailRemote.app."
             ])
         }
         guard let stagedBundle = InstalledAppBundle.validate(appBundleURL: newApp) else {
             throw NSError(domain: "TailRemoteUpdater", code: 6, userInfo: [
-                NSLocalizedDescriptionKey: "Update archive did not contain a valid TailRemote.app bundle."
+                NSLocalizedDescriptionKey: "Update archive did not contain a valid DeepTailRemote.app bundle."
             ])
         }
         guard SemVer.isNewer(stagedBundle.version, than: installedApp.version) else {
@@ -696,7 +696,7 @@ extension AppUpdater {
         let fm = FileManager.default
         guard fm.isWritableFile(atPath: parentDir.path) && fm.isWritableFile(atPath: targetApp.path) else {
             throw NSError(domain: "TailRemoteUpdater", code: 9, userInfo: [
-                NSLocalizedDescriptionKey: "Cannot update \(targetApp.lastPathComponent) in \(parentDir.path) without write permission. Move TailRemote.app to ~/Applications or install the update manually."
+                NSLocalizedDescriptionKey: "Cannot update \(targetApp.lastPathComponent) in \(parentDir.path) without write permission. Move DeepTailRemote.app to ~/Applications or install the update manually."
             ])
         }
     }
@@ -714,7 +714,7 @@ extension AppUpdater {
         cleanup_stage(){
         case "$STAGE_DIR" in /*)
         base=$(/usr/bin/basename -- "$STAGE_DIR" 2>/dev/null || true)
-        case "$base" in TailRemote-Update-*)
+        case "$base" in DeepTailRemote-Update-*)
         [ "$STAGE_DIR" != "/" ] && [ "$STAGE_DIR" != "$TARGET_APP" ] && [ -d "$STAGE_DIR" ] && [ ! -L "$STAGE_DIR" ] && /bin/rm -rf -- "$STAGE_DIR" 2>/dev/null || true
         ;;esac;;esac
         }
@@ -729,7 +729,7 @@ extension AppUpdater {
         plist="$app/Contents/Info.plist"
         [ -f "$plist" ] && [ ! -L "$plist" ] || return 1
         bid=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$plist" 2>/dev/null) || return 1
-        [ "$bid" = "com.reddawn.tailremote" ] || return 1
+        [ "$bid" = "\(InstalledAppBundle.expectedBundleIdentifier)" ] || return 1
         ptype=$(/usr/libexec/PlistBuddy -c "Print :CFBundlePackageType" "$plist" 2>/dev/null) || return 1
         [ "$ptype" = "APPL" ] || return 1
         exec_name=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$plist" 2>/dev/null) || return 1

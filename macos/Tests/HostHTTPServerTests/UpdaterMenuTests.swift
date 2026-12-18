@@ -107,7 +107,7 @@ final class UpdaterMenuTests: XCTestCase {
             .appendingPathComponent("TailRemote-UpdaterTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: fixtureRoot, withIntermediateDirectories: true)
         let defaultApp = try createAppBundle(
-            at: fixtureRoot.appendingPathComponent("Applications/TailRemote.app", isDirectory: true),
+            at: fixtureRoot.appendingPathComponent("Applications/DeepTailRemote.app", isDirectory: true),
             version: "2.0.0"
         )
         defaultExecutableURL = defaultApp.appendingPathComponent("Contents/MacOS/TailRemote")
@@ -232,7 +232,7 @@ final class UpdaterMenuTests: XCTestCase {
             "platforms": [
                 "macos": [
                     "version": version,
-                    "url": "https://updates.tailremote.com/downloads/TailRemote-\(version).zip",
+                    "url": "https://example.test/DeepTailRemote-\(version).zip",
                     "sha256": String(repeating: "a", count: 64),
                 ],
             ],

@@ -110,7 +110,7 @@ final class MediaEngine {
             if activity == nil {
                 activity = ProcessInfo.processInfo.beginActivity(
                     options: [.userInitiated, .latencyCritical],
-                    reason: "Active TailRemote remote desktop session"
+                    reason: "Active DeepTailRemote remote desktop session"
                 )
             }
         }
@@ -124,7 +124,7 @@ final class MediaEngine {
             do {
                 self.backend = try MediaTransportRegistry.makeBackend()
             } catch {
-                NSLog("TailRemote: %@; falling back to 'tailrtc'.", error.localizedDescription)
+                NSLog("DeepTailRemote: %@; falling back to 'tailrtc'.", error.localizedDescription)
                 self.backend = TailRTCBackend(useSystemAudioCapture: true)
             }
             #else

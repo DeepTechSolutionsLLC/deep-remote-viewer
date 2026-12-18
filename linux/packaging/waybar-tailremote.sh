@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lightweight Waybar custom module for TailRemote (Omarchy / Hyprland).
+# Lightweight Waybar custom module for DeepTailRemote (Omarchy / Hyprland).
 # Waybar config snippet:
 #   "custom/tailremote": {
 #     "exec": "/usr/share/tailremote/waybar-tailremote.sh",
@@ -23,7 +23,7 @@ json_escape() {
 }
 
 if ! payload="$(curl -fsS --max-time 1 "$API_URL" 2>/dev/null)"; then
-    printf '{"text":"","tooltip":"TailRemote offline","class":"offline","alt":"offline"}\n'
+    printf '{"text":"","tooltip":"DeepTailRemote offline","class":"offline","alt":"offline"}\n'
     exit 0
 fi
 
@@ -46,9 +46,9 @@ if ! [[ "$connections" =~ ^[0-9]+$ ]]; then
     connections=0
 fi
 
-header="TailRemote"
+header="DeepTailRemote"
 if [[ -n "$name" ]]; then
-    header="TailRemote (${name})"
+    header="DeepTailRemote (${name})"
 fi
 
 if (( connections > 0 )); then

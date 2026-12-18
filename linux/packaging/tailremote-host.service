@@ -1,6 +1,6 @@
 [Unit]
-Description=TailRemote Native Linux/Omarchy Host
-Documentation=https://github.com/LewisOrton/tailremote
+Description=DeepTailRemote Native Linux/Omarchy Host
+Documentation=https://github.com/DeepTechSolutionsLLC/deep-tailremote
 After=graphical-session.target pipewire.service wireplumber.service
 PartOf=graphical-session.target
 

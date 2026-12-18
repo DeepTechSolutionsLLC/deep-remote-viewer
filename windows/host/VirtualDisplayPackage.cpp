@@ -63,11 +63,11 @@ std::string driverPlatformKey() {
 
 bool httpGetString(const std::wstring& url, std::string& out, int timeoutMs) {
     std::string err;
-    return tv::http::getString(url, out, err, L"TailRemote-VDD/1.0", nullptr, 2 * 1024 * 1024, timeoutMs, timeoutMs);
+    return tv::http::getString(url, out, err, L"DeepTailRemote-VDD/1.0", nullptr, 2 * 1024 * 1024, timeoutMs, timeoutMs);
 }
 
 bool httpDownloadFile(const std::wstring& url, const std::wstring& dest, std::string& error) {
-    return tv::http::downloadFile(url, dest, error, L"TailRemote-VDD/1.0", 64ULL * 1024ULL * 1024ULL, 10000, 15000);
+    return tv::http::downloadFile(url, dest, error, L"DeepTailRemote-VDD/1.0", 64ULL * 1024ULL * 1024ULL, 10000, 15000);
 }
 
 std::wstring findFileRecursive(const std::wstring& root, const wchar_t* filename) {

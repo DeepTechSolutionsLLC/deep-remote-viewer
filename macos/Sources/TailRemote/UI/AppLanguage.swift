@@ -3,6 +3,7 @@ import Foundation
 @MainActor
 final class AppLanguage {
     static let shared = AppLanguage()
+    nonisolated static let displayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "DeepTailRemote"
     static let didChangeNotification = Notification.Name("TailRemoteAppLanguageDidChange")
 
     var overrideCode: String? {

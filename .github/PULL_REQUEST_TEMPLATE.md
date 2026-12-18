@@ -1,3 +1,3 @@
-> **Notice:** TailRemote is open source, not open contribution - external pull requests are closed automatically to keep the native hosts minimal and architecturally consistent.
+> DeepTailRemote automatically closes external pull requests.
 >
-> To report a bug (with `tailremote status` if relevant) or suggest a feature, please open an [Issue](https://github.com/LewisOrton/tailremote/issues) instead.
+> Please report bugs and feature requests in the [DeepTech repository](https://github.com/DeepTechSolutionsLLC/deep-tailremote/issues). Redact any private details from `tailremote status` before sharing it.

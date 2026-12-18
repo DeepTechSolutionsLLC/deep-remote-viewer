@@ -1,22 +1,23 @@
 # Development, Packaging & Testing
 
-This document covers building TailRemote from source, signing/notarizing macOS releases, and running end-to-end tests.
+This document covers building DeepTailRemote from source, signing/notarizing macOS releases, and running end-to-end tests.
 
 ---
 
 ## Build from Source
 
 ### macOS
-Requires Xcode Command Line Tools (Swift 5.10+) on Apple Silicon (macOS 13.0+):
+Use Xcode and CMake on Apple Silicon (macOS 13 or later). Install an Apple Development identity for DeepTech team `SSA24RBZUK` in Keychain. Set `SIGN_IDENTITY` to its fingerprint if more than one matches.
 
 ```sh
-./macos/install.sh
-open ~/Applications/TailRemote.app
+./tailrtc/scripts/build_mbedtls_min.sh
+CONFIGURATION=debug ./macos/install.sh
+open ~/Applications/DeepTailRemote.app
 ```
 
-This builds `TailRemote.app`, installs it to `~/Applications/TailRemote.app`, and symlinks the CLI to `/opt/homebrew/bin/tailremote`.
+This builds `DeepTailRemote.app`, installs it to `~/Applications/DeepTailRemote.app`, and symlinks the CLI to `/opt/homebrew/bin/tailremote`.
 
-Settings are persisted in `~/Library/Application Support/TailRemote/settings.json`.
+Settings are persisted in `~/Library/Application Support/DeepTailRemote/settings.json`.
 
 ### Windows
 Requires CMake 3.24+ and Visual Studio 2022 Build Tools. See [windows/README.md](../windows/README.md) for full Windows setup and build instructions:
@@ -48,20 +49,20 @@ TAILREMOTE_WEBRTC_LOCAL_PATH=/path/to/WebRTC.xcframework swift test --package-pa
 
 ## Packaging & Notarization (macOS Release)
 
-To build a signed `.dmg` and `.zip` for distribution (requires a `Developer ID Application` certificate):
+Set both version fields in [Info.plist](../macos/Packaging/Info.plist). Use Node.js, esbuild and a unique DeepTech Developer ID Application identity. See [the release contract](../DOWNSTREAM.md#ds-005--versions-and-updates).
 
 ```sh
 # One-time setup for Apple notarization credentials
-xcrun notarytool store-credentials tailremote \
+xcrun notarytool store-credentials deeptailremote \
   --apple-id <your-apple-id> \
-  --team-id <YOUR_TEAM_ID> \
+  --team-id SSA24RBZUK \
   --password <app-specific-password>
 
 # Build, sign with hardened runtime, notarize, and staple
-NOTARY_PROFILE=tailremote ./macos/release.sh
+NOTARY_PROFILE=deeptailremote ./macos/release.sh
 ```
 
-Output artifacts are written to `macos/dist/`.
+The script prints the tag. Attach the matching `DeepTailRemote-X.Y.Z-arm64.dmg`, ZIP and `latest.json` from `macos/dist/` to that draft in `DeepTechSolutionsLLC/deep-tailremote`. Verify the artifacts and publish as the latest stable release. Check both the Homebrew dispatch and resulting tap commit. Only the fork uses these instructions.
 
 ---
 

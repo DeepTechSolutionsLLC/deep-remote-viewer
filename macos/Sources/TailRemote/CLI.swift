@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 enum TailRemoteCLI {
-    private static let notRunningMsg = "TailRemote is not running. Run `tailremote start` first."
+    private static let notRunningMsg = "DeepTailRemote is not running. Run `tailremote start` first."
 
     static func shouldHandle(_ args: [String]) -> Bool {
         guard args.count >= 2 else { return false }
@@ -17,7 +17,7 @@ enum TailRemoteCLI {
     static func activateExistingIfRunning() {
         let myPID = ProcessInfo.processInfo.processIdentifier
         let existing = NSRunningApplication
-            .runningApplications(withBundleIdentifier: "com.reddawn.tailremote")
+            .runningApplications(withBundleIdentifier: InstalledAppBundle.expectedBundleIdentifier)
             .contains { $0.processIdentifier != myPID }
         guard existing else { return }
         let status = (try? runOpen(["-a", resolveAppBundleURL().path])) ?? 0
@@ -59,12 +59,12 @@ enum TailRemoteCLI {
     @inline(never)
     private static func printHelp() {
         puts("""
-        TailRemote - Remote desktop over Tailscale
+        DeepTailRemote - Remote desktop over Tailscale
 
         Usage:
-          tailremote                         Open the TailRemote desktop window
+          tailremote                         Open the DeepTailRemote desktop window
           tailremote start [--headless]      Launch host in background and wait until ready
-          tailremote stop                    Stop the running TailRemote host
+          tailremote stop                    Stop the running DeepTailRemote host
           tailremote status                  Show host status, URL, displays, and online peers
           tailremote url                     Print this device's HTTPS remote desktop URL
           tailremote update                  Check for updates and install if available
@@ -77,7 +77,7 @@ enum TailRemoteCLI {
           tailremote wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC
           tailremote --help                  Show this help message
 
-        Troubleshooting & agent guide: https://tailremote.com/SKILL.md
+        Troubleshooting & agent guide: https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md
         """)
     }
 
@@ -93,7 +93,7 @@ enum TailRemoteCLI {
         do {
             _ = try runOpen(["-g", "-a", appURL.path, "--args", "--headless"])
         } catch {
-            return fail("Could not launch TailRemote: " + error.localizedDescription)
+            return fail("Could not launch DeepTailRemote: " + error.localizedDescription)
         }
 
         var lastStatus: NSDictionary?
@@ -112,18 +112,18 @@ enum TailRemoteCLI {
         if let lastStatus {
             return emitStatus(lastStatus, includePeers: false)
         }
-        return failC("Timed out waiting for TailRemote host on 127.0.0.1:17581.")
+        return failC("Timed out waiting for DeepTailRemote host on 127.0.0.1:17581.")
     }
 
     @inline(never)
     private static func runStop() -> Int32 {
-        let running = NSRunningApplication.runningApplications(withBundleIdentifier: "com.reddawn.tailremote")
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: InstalledAppBundle.expectedBundleIdentifier)
         let myPID = ProcessInfo.processInfo.processIdentifier
         var stopped = 0
         for app in running where app.processIdentifier != myPID {
             if app.terminate() { stopped += 1 }
         }
-        puts(stopped > 0 ? "Stopped TailRemote." : "TailRemote is not running.")
+        puts(stopped > 0 ? "Stopped DeepTailRemote." : "DeepTailRemote is not running.")
         return 0
     }
 
@@ -144,7 +144,7 @@ enum TailRemoteCLI {
         guard let status = fetchStatus() else {
             fputs("Status:   Not running\n", stderr)
             emitPeers(stream: stderr)
-            fputs("\nAction required:\n  - TailRemote is not running. Run `tailremote start`.\n", stderr)
+            fputs("\nAction required:\n  - DeepTailRemote is not running. Run `tailremote start`.\n", stderr)
             return 1
         }
         return emitStatus(status, includePeers: true)
@@ -434,10 +434,10 @@ enum TailRemoteCLI {
 
         var actions: [String] = []
         if !screenRecording {
-            actions.append("Enable Screen Recording for TailRemote in System Settings -> Privacy & Security -> Screen Recording.")
+            actions.append("Enable Screen Recording for DeepTailRemote in System Settings -> Privacy & Security -> Screen Recording.")
         }
         if !accessibility {
-            actions.append("Enable Accessibility for TailRemote in System Settings -> Privacy & Security -> Accessibility.")
+            actions.append("Enable Accessibility for DeepTailRemote in System Settings -> Privacy & Security -> Accessibility.")
         }
         let tailscaleReady = url?.isEmpty == false && networkError == nil
         let directReady = directEnabled && boolVal(direct, "listening") && !directURLs.isEmpty && direct?["error"] == nil
@@ -524,7 +524,7 @@ enum TailRemoteCLI {
         if !actions.isEmpty { printSectionC("\nAction required:", actions) }
         if !hints.isEmpty { printSectionC("\nHints:", hints) }
         if !actions.isEmpty || !hints.isEmpty {
-            puts("\nHelp:     https://tailremote.com/SKILL.md")
+            puts("\nHelp:     https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md")
         }
         return 0
     }
@@ -688,14 +688,14 @@ enum TailRemoteCLI {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         let sem = DispatchSemaphore(value: 0)
-        var result: LocalRequestResult = .transportError("Could not reach local TailRemote host.")
+        var result: LocalRequestResult = .transportError("Could not reach local DeepTailRemote host.")
         URLSession.shared.dataTask(with: req) { data, response, error in
             if let http = response as? HTTPURLResponse {
                 result = .response(http.statusCode, data)
             } else if let urlErr = error as? URLError, urlErr.code == .cannotConnectToHost {
                 result = .notRunning
             } else {
-                result = .transportError(error?.localizedDescription ?? "Could not reach local TailRemote host.")
+                result = .transportError(error?.localizedDescription ?? "Could not reach local DeepTailRemote host.")
             }
             sem.signal()
         }.resume()
@@ -725,11 +725,11 @@ enum TailRemoteCLI {
         if bundleURL.pathExtension == "app" {
             return bundleURL
         }
-        let systemApp = URL(fileURLWithPath: "/Applications/TailRemote.app")
+        let systemApp = URL(fileURLWithPath: "/Applications/DeepTailRemote.app")
         if FileManager.default.fileExists(atPath: systemApp.path) {
             return systemApp
         }
-        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/TailRemote.app")
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/DeepTailRemote.app")
     }
 
     @inline(never)

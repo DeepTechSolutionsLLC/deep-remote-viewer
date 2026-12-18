@@ -9,9 +9,17 @@ run = [
 ]
 
 [tasks.dev]
-description = "Test, build, sign and install the debug app"
-depends = ["test"]
-run = "CONFIGURATION=debug ./macos/install.sh"
+description = "Build, sign and launch the debug app from macos/.build"
+run = '''
+set -eu
+if [ -n "$(lsappinfo find bundleID=solutions.deeptech.tailremote)" ]; then
+  echo "Quit DeepTailRemote before running mise run dev so the new build can start." >&2
+  exit 1
+fi
+./tailrtc/scripts/build_mbedtls_min.sh
+./macos/build.sh --debug
+open "$PWD/macos/.build/DeepTailRemote.app"
+'''
 
 [tasks.release]
 description = "Test, sign and notarize locally, then upload a GitHub draft"

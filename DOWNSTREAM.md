@@ -18,7 +18,7 @@ listed. Keep retired decisions with their historical evidence.
 | Local task | Purpose | Registry |
 |---|---|---|
 | `mise run test` | Local checks | DS-011 |
-| `mise run dev` | Test and install the debug app | DS-002, DS-011 |
+| `mise run dev` | Build and launch the debug app from the checkout | DS-002, DS-011 |
 | `mise run release` | Test, sign, notarize and upload a GitHub draft | DS-002, DS-005, DS-011 |
 | `mise run publish` | Verify and publish that draft, then update the tap | DS-003, DS-011 |
 
@@ -81,7 +81,7 @@ on the Mac that holds the matching private key. A missing, ambiguous, ad hoc or
 wrong-team selection stops the build. The signed app must also satisfy the
 bundle ID and team requirement. No fallback to an installed app or personal team.
 
-`mise run dev` uses the [installer](macos/install.sh) with `CONFIGURATION=debug`.
+`mise run dev` calls [build.sh](macos/build.sh) with `--debug`.
 Set `SIGN_IDENTITY` to the development fingerprint if needed. Unset it before
 a release or supply the full Developer ID Application identity name.
 [release.sh](macos/release.sh) requires an unambiguous signing identity and
@@ -122,8 +122,8 @@ See DS-011 for local publication checks. A real tap update and installation
 remain untested.
 
 The old upstream cask and its managed Brewfile entry were removed.
-The development install uses the local installer. Before switching to Brew,
-quit it and retire its user-local app and CLI link to avoid duplicate bundle
+The earlier debug installation used [install.sh](macos/install.sh). Before
+switching to Brew, quit the app and retire its user-local copy and CLI link to avoid duplicate bundle
 IDs and conflicting links. Live cask installation and upgrade await
 a signed release. Add the new cask to the managed Brewfile after the switch.
 
@@ -323,9 +323,15 @@ hosted runners. Leave the archived upstream files unchanged.
 
 **Implemented locally · 2026-12-19 · Fork only**
 
-Use [mise.toml](mise.toml) as the entry point. Local tests run before
-development installs and release builds. Reuse the existing Mbed TLS,
-Swift, web and [macOS packaging](macos/release.sh) scripts. Keep GitHub
+Use [mise.toml](mise.toml) as the entry point. Keep the edit-run cycle
+short and preserve any installed copy. `mise run dev` prepares Mbed TLS,
+builds with [build.sh](macos/build.sh) and opens `macos/.build/DeepTailRemote.app`
+without testing, installing or relinking the CLI. Quit DeepTailRemote first
+because [the app](macos/Sources/TailRemote/CLI.swift) activates an existing
+instance with the same bundle ID. The [development guide](docs/DEVELOPMENT.md),
+[README](README.md) and [translations](docs/i18n) use this single command.
+Run tests separately with `mise run test`. Release builds still require
+tests before [packaging](macos/release.sh). Keep GitHub
 and tap operations in [local_release.py](scripts/local_release.py).
 
 Drafts require a clean checkout of the fork's remote `main` commit and an
@@ -334,14 +340,19 @@ publication succeeds. See [the release guide](docs/DEVELOPMENT.md#packaging--not
 for prerequisites and recovery. Local tests do not perform hosted artifact
 attestation, platform-specific Windows/Linux builds or the UI smoke run.
 
-**Verified locally.** `mise run test` passed 168 Swift, 125 JavaScript and
+**Verified locally.** With the installed app running, `mise run dev` stopped
+before building. With the running-app check and `open` simulated, it built
+and signed the real debug app, passed strict signature verification and
+targeted the checkout bundle. The installed app and CLI link were unchanged.
+Launching the new GUI remains untested. A release dry run retained the test step.
+
+Earlier, `mise run test` passed 168 Swift, 125 JavaScript and
 13 Python tests. The [publication tests](tests/macos/test_local_release.py)
 cover mismatched artifacts, rejected drafts and recovery from a tap write
-failure. A temporary mise fixture exercised all four tasks with the real
-tap updater and simulated signing, GitHub and installation steps. A failed
-test blocked installation and release, altered assets blocked publication,
-and a repeat publish left the cask unchanged. No live draft, notarization,
-publication or tap write was attempted.
+failure. A temporary mise fixture exercised the real tap updater with
+simulated signing and GitHub steps. A failed test blocked release,
+altered assets blocked publication, and a repeat publish left the cask
+unchanged. No live draft, notarization, publication or tap write was attempted.
 
 **Retire** when upstream tooling covers the same test gates, DeepTech
 packaging, GitHub draft review and tap publication. Recheck DS-002,

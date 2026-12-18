@@ -17,18 +17,20 @@ mise run test
 
 This prepares Mbed TLS, runs Swift tests, checks web minification, and runs
 the JavaScript and macOS release tests. The release tests use fixtures.
-For a development installation, add an Apple Development identity for
+
+To run the debug app, add an Apple Development identity for
 DeepTech team `SSA24RBZUK` to Keychain. Set `SIGN_IDENTITY` to the certificate
-fingerprint if several identities match.
+fingerprint if several identities match. Quit any running copy of
+DeepTailRemote first. The installed and debug builds share a bundle ID.
 
 ```sh
 mise run dev
-open ~/Applications/DeepTailRemote.app
 ```
 
-The dev task runs the tests first, then calls [install.sh](../macos/install.sh)
-in debug mode. It installs the app under `~/Applications` and links
-`tailremote` in `/opt/homebrew/bin` or `~/.local/bin`. Settings live in
+The dev task prepares Mbed TLS, runs [build.sh](../macos/build.sh) with
+`--debug`, and launches `macos/.build/DeepTailRemote.app` directly. It skips
+tests and leaves Applications folders and the `tailremote` CLI link alone.
+Both builds use the same settings in
 `~/Library/Application Support/DeepTailRemote/settings.json`.
 
 ### Windows

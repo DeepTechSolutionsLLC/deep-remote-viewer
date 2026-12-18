@@ -26,8 +26,9 @@ review separate from DeepTech packaging, identity, and distribution changes.
 
 ## Local development and distribution
 
-- Use `mise run test` for local checks and `mise run dev` for a tested debug
-  installation. See [development instructions](docs/DEVELOPMENT.md).
+- Use `mise run test` for local checks. `mise run dev` builds and launches
+  the debug app from `macos/.build` without testing or installing it.
+  See [development instructions](docs/DEVELOPMENT.md).
 - Keep release operations explicit. `mise run release` signs and notarizes
   locally and uploads a GitHub draft. `mise run publish` makes it public
   and updates the Homebrew tap. Neither is a test command. Follow DS-011.

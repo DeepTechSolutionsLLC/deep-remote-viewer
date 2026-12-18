@@ -225,7 +225,6 @@ tailremote stop                                            # Stop host (Omarchy:
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
 mise run dev
-open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
 .\windows\build.ps1 -Architecture x64

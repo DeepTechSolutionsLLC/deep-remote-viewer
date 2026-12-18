@@ -34,6 +34,10 @@ export HARDENED_RUNTIME=1
 
 arch=${ARCH:-$(uname -m)}
 version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Packaging/Info.plist)
+build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Packaging/Info.plist)
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]] || fail "Expected X.Y.Z and a positive build number"
+[[ "$arch" == arm64 ]] || fail "DeepTailRemote releases require arm64"
+command -v node >/dev/null || fail "Node.js is required for latest.json"
 dist="$PWD/dist"
 mkdir -p "$dist"
 
@@ -104,7 +108,10 @@ spctl -a -t open --context context:primary-signature -vvv "$dmg_path"
 ditto -c -k --norsrc --noextattr --keepParent "$app" "$zip_path"
 package_tar_xz
 
-echo "Notarized and verified:"
+tag="v${version}-build.${build}"
+node ../scripts/generate-latest-json.mjs --macos-only --version "$version" --tag "$tag" \
+    --artifacts-dir "$dist" --output "$dist/latest.json"
+echo "Notarized and verified. Publish $tag with latest.json, the ZIP and the DMG:"
 if [[ -f "$tar_xz_path" ]]; then
     ls -lh "$dmg_path" "$zip_path" "$tar_xz_path"
 else

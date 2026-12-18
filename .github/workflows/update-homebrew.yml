@@ -1,0 +1,66 @@
+name: Update DeepTech Homebrew tap
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  notify-tap:
+    if: github.repository == 'DeepTechSolutionsLLC/deep-tailremote' && !github.event.release.prerelease && !github.event.release.draft
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Verify published DeepTailRemote DMG
+        id: dmg
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-build\.([1-9][0-9]*)$ ]]; then
+            echo "::error::Expected vX.Y.Z-build.N"
+            exit 1
+          fi
+          version=${BASH_REMATCH[1]}
+          build=${BASH_REMATCH[2]}
+          name="DeepTailRemote-$version-arm64.dmg"
+          url="https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/$TAG/$name"
+          digest=$(jq -er --arg url "$url" '
+            .release.assets[] | select(.state == "uploaded" and .browser_download_url == $url)
+            | .digest' "$GITHUB_EVENT_PATH")
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          sha=${digest#sha256:}
+
+          tmp=$(mktemp -d)
+          curl --proto '=https' --retry 3 -fsSL -o "$tmp/app.dmg" "$url"
+          echo "$sha  $tmp/app.dmg" | shasum -a 256 -c -
+          team='anchor apple generic and certificate leaf[subject.OU] = "SSA24RBZUK"'
+          codesign --verify --strict -R="$team" "$tmp/app.dmg"
+          spctl -a -t open --context context:primary-signature "$tmp/app.dmg"
+          hdiutil attach -readonly -nobrowse -mountpoint "$tmp/mount" "$tmp/app.dmg"
+          trap 'hdiutil detach "$tmp/mount"' EXIT
+          app="$tmp/mount/DeepTailRemote.app"
+          codesign --verify --deep --strict -R="$team and identifier \"solutions.deeptech.tailremote\"" "$app"
+          spctl -a -t exec "$app"
+          test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = "$build"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
+
+          printf 'version=%s\nbuild=%s\nsha256=%s\nurl=%s\n' "$version" "$build" "$sha" "$url" >> "$GITHUB_OUTPUT"
+
+      - name: Notify Homebrew tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_DISPATCH_TOKEN }}
+          VERSION: ${{ steps.dmg.outputs.version }}
+          BUILD: ${{ steps.dmg.outputs.build }}
+          SHA256: ${{ steps.dmg.outputs.sha256 }}
+          URL: ${{ steps.dmg.outputs.url }}
+        run: |
+          gh api repos/DeepTechSolutionsLLC/homebrew-tap/dispatches \
+            -f event_type=update-cask \
+            -f 'client_payload[app]=deep-tailremote' \
+            -f "client_payload[version]=$VERSION" \
+            -f "client_payload[build]=$BUILD" \
+            -f "client_payload[sha256]=$SHA256" \
+            -f "client_payload[url]=$URL"

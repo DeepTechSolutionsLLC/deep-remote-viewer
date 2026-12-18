@@ -22,7 +22,7 @@ struct InstallResult {
 };
 
 // Returns pinned 26.12.3 spec for Windows x64,
-// optionally overridden by https://updates.tailremote.com/latest.json drivers section.
+// optionally overridden by https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/latest/download/latest.json drivers section.
 DriverSpec resolveDriverSpec();
 
 // Queries the Virtual Display Driver (Root\MttVDD) device state.

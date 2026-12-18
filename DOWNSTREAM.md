@@ -9,6 +9,30 @@ out of upstream contributions. Never put credentials here.
 only to the checks listed below. **Released** requires publication. Keep retired
 entries and link the replacement when an upstream change supersedes a patch.
 
+## Audit index · 2026-12-19
+
+All 17 items are implemented locally. No downstream release or cask has been published.
+
+| # | Decision | Registry |
+|---|---|---|
+| 1 | Install `DeepTailRemote.app` | DS-004 |
+| 2 | Mount the DMG as `DeepTailRemote` | DS-004 |
+| 3 | Name app archives and installers `DeepTailRemote-X.Y.Z-…` | DS-004, DS-005 |
+| 4 | Use DeepTailRemote in CLI help, diagnostics and permission instructions | DS-004 |
+| 5 | Brand the viewer, connected browser tab and translated messages | DS-004 |
+| 6 | Set the web manifest name and short name to DeepTailRemote | DS-004 |
+| 7 | Create virtual monitors as `DeepTailRemote Display` | DS-004 |
+| 8 | Install the new app, CLI symlink and daemon reference through the tap | DS-003 |
+| 9 | Direct installation guides and all eight translations to DeepTech | DS-007 |
+| 10 | Use the D and pointer icon across native, web and documentation assets | DS-004 |
+| 11 | Read the update manifest from the fork's latest release | DS-005 |
+| 12 | Start at version `2.2.0`, downstream build `1` | DS-005 |
+| 13 | Require DeepTech signing identities before signing | DS-002 |
+| 14 | Share the tag, build and artifact format between packaging, Actions and Homebrew | DS-003, DS-005 |
+| 15 | Isolate the macOS privileged daemon and socket | DS-006 |
+| 16 | Separate settings from upstream on each platform | DS-006 |
+| 17 | Point installation and troubleshooting agents to the fork | DS-007 |
+
 ## DS-001 — macOS bundle identifier
 
 **Implemented locally · 2026-12-18 · Fork only**
@@ -56,6 +80,39 @@ No real Developer ID build, notarization or CI signing has been tested.
 **Retire** when distribution ends or a replacement process enforces the same
 publisher checks. Revisit the team only for a deliberate publisher transfer.
 
+## DS-003 — Homebrew publication
+
+**Implemented locally · Fork only · Not deployed**
+
+[update-homebrew.yml](.github/workflows/update-homebrew.yml) runs after a stable
+release is published in `DeepTechSolutionsLLC/deep-tailremote`. It verifies the
+DMG digest from GitHub, app and DMG signatures, Gatekeeper assessments, team,
+bundle ID, marketing version and build. It dispatches `update-cask` to
+[DeepTechSolutionsLLC/homebrew-tap](https://github.com/DeepTechSolutionsLLC/homebrew-tap).
+Drafts and prereleases are excluded. The tap workflow must be deployed first.
+
+In that repository, `scripts/update_cask.rb` and `test/update_cask_test.rb`
+own the template and URL, checksum, replay and downgrade checks. The first
+successful dispatch generates `Casks/deep-tailremote.rb`. The cask installs
+`DeepTailRemote.app` and links `Contents/MacOS/TailRemote` as `tailremote`.
+Uninstall targets the DS-001 app and DS-006 daemon. Check the resulting tap
+commit after dispatch. The dispatch itself does not prove installation.
+
+**Verified.** Workflow lint passed. The tap suite passed 9 tests and 103
+assertions. A local DMG fixture mounted successfully with the signed
+development app inside. The workflow checked its app signature, version,
+build and digest and produced the expected cask. Invalid tags, a mismatched
+build and a bad digest failed. Network calls, DMG signing verification,
+Gatekeeper and dispatch were simulated for this fixture.
+
+The old upstream cask and its managed Brewfile entry were removed.
+The development install uses the local installer. Before switching to Brew,
+quit it and retire its user-local app and CLI link to avoid duplicate bundle
+IDs and conflicting links. Live dispatch, cask installation and upgrade await
+a signed release. Add the new cask to the managed Brewfile after the switch.
+
+**Retire** when another publisher updates the tap or Homebrew support ends.
+
 ## DS-004 — DeepTailRemote branding
 
 **Implemented locally · Expanded 2026-12-19 · Fork only**
@@ -96,6 +153,50 @@ mounted release DMG and visual review in every locale remain untested.
 
 **Retire** if the product returns to upstream branding. Update DS-003 and
 DS-005 together and verify package discovery, menu labels and links.
+
+## DS-005 — Versions and updates
+
+**Implemented locally · 2026-12-19 · Fork only**
+
+Prevent incompatible upstream update offers. The old development build reported
+2.0.0 and advertised upstream 2.2.0. Base the initial fork version on
+[the upstream changelog](CHANGELOG.md) and track downstream rebuilds separately.
+
+| Field | First build example |
+|---|---|
+| Marketing version / CFBundleShortVersionString | `2.2.0` |
+| CFBundleVersion | `1` |
+| GitHub tag | `v2.2.0-build.1` |
+| Homebrew version | `2.2.0,1` |
+| macOS installer and update archive | `DeepTailRemote-2.2.0-arm64.dmg` and `DeepTailRemote-2.2.0-arm64.zip` |
+
+Set both fields in [Info.plist](macos/Packaging/Info.plist) for local packaging.
+[release.yml](.github/workflows/release.yml) accepts version and positive build
+separately, stamps the plist and prepares a draft. Publish separately so the
+DS-003 release event fires. DS-008 disables Cloudflare publication.
+[Windows packaging](windows/release.ps1) and [Windows CI](.github/workflows/build-windows.yml)
+share installer names. Windows and Linux source version defaults are 2.2.0.
+
+[generate-latest-json.mjs](scripts/generate-latest-json.mjs) produces
+`latest.json` for the tagged assets with SHA-256 values. Local packaging uses
+Node.js and the macOS-only mode. Publish the ZIP and manifest alongside the
+DMG in the same stable release. [macOS](macos/Sources/TailRemote/Updater.swift),
+[Windows](windows/host/updater/Updater.h) and [Linux](linux/src/host/tr_update.h)
+read [the fork manifest](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/latest/download/latest.json).
+The endpoint is unavailable until publication. [Linux](linux/src/host/tr_update.c)
+requires a trusted fork package URL and skips macOS-only releases.
+
+Use Homebrew for cask upgrades. In-app updates compare marketing versions.
+Increment X.Y.Z to offer an in-app upgrade. Increasing only N distinguishes
+a rebuild in Homebrew. Never reuse a published tag for different bytes.
+
+**Verified.** Workflow lint, mock release gates, a generated manifest with the
+expected ZIP digest and URL, invalid tag rejection, and 157 macOS host tests
+passed. The Linux updater test passed 132 checks compiled on macOS. Live
+manifest downloads, a complete release and an installed upgrade remain pending.
+
+**Retire** when a replacement distribution mechanism covers versions, verified
+assets and rollback checks without relying on upstream's identity.
 
 ## DS-006 — Daemon and settings isolation
 
@@ -146,3 +247,34 @@ upstream resources remain attributed to their original source.
 links locally. Published links depend on pushing the changes and publishing
 the release. **Retire** when installation and support return to upstream or a
 replacement guide covers the same fork-specific steps.
+
+## DS-008 — macOS-only release workflow
+
+**Implemented locally · 2026-12-19 · Fork only**
+
+Keep one manually triggered [release workflow](.github/workflows/release.yml).
+DeepTech currently distributes the macOS build, so a release should require
+only Apple signing and notarization credentials. The inputs are version,
+positive build number and optional release notes. Every dispatch now runs
+the signed macOS path. The former Windows test-signing default is disabled.
+
+The active jobs validate the DS-005 tag, build and test on macOS, then
+prepare a GitHub draft and attest the artifacts. [release.sh](macos/release.sh)
+supplies the macOS-only `latest.json`. The draft requires the DMG, ZIP and
+manifest. It includes SHA-256 checksums and unversioned download aliases.
+Publishing the draft separately triggers DS-003. Regular push checks,
+including the separate unsigned Windows build, are unchanged.
+
+**Restore or retire.** Keep the blocks marked `DS-008` commented during
+upstream merges. To resume multi-platform releases, review and restore the
+inputs, metadata, signing gates, Windows/SignPath and Arch jobs, downloads,
+combined manifest, aliases and provenance subjects together. Replace the
+macOS-only job dependencies and checksum commands when restoring their
+counterparts. Restore Cloudflare R2 and Pages only after confirming the
+deployment targets and credentials. Retire this entry after verifying the
+replacement release path. Keep these distribution choices out of upstream PRs.
+
+**Verified locally.** Actionlint and all seven [release tests](tests/macos/test_release_contract.py)
+passed. A local simulation checked tag validation, macOS manifest generation,
+aliases, checksums, draft arguments and rejection of missing required assets.
+GitHub-hosted signing, notarization, attestations and publication remain untested.

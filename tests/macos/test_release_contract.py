@@ -1,3 +1,6 @@
+import hashlib
+import json
+import plistlib
 import shutil
 import stat
 import subprocess
@@ -48,6 +51,8 @@ class MacOSReleaseContractTest(unittest.TestCase):
     def _run_release(self, env_overrides: dict[str, str | None], stub_env: dict[str, str] | None = None):
         with tempfile.TemporaryDirectory(prefix="tailremote-release-test-") as tmp:
             root = Path(tmp)
+            (root / "scripts").mkdir()
+            shutil.copy2(REPO_ROOT / "scripts/generate-latest-json.mjs", root / "scripts")
             macos_dir = root / "macos"
             pkg_dir = macos_dir / "Packaging"
             scripts_dir = root / "tailrtc" / "scripts"
@@ -59,6 +64,7 @@ class MacOSReleaseContractTest(unittest.TestCase):
             (macos_dir / "release.sh").chmod(0o755)
             shutil.copy2(REPO_ROOT / "macos" / "Packaging" / "Info.plist", pkg_dir / "Info.plist")
 
+            (stub_bin / "node").symlink_to(shutil.which("node"))
             log_file = root / "calls.log"
             _write_exe(
                 scripts_dir / "build_mbedtls_min.sh",
@@ -205,6 +211,28 @@ class MacOSReleaseContractTest(unittest.TestCase):
             dist_files = sorted(p.name for p in (macos_dir / "dist").glob("*")) if (macos_dir / "dist").exists() else []
             return proc, calls, dist_files
 
+    def test_downstream_manifest_and_tag(self):
+        with (REPO_ROOT / "macos/Packaging/Info.plist").open("rb") as source:
+            plist = plistlib.load(source)
+        version = plist["CFBundleShortVersionString"]
+        tag = f"v{version}-build.{plist['CFBundleVersion']}"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = f"DeepTailRemote-{version}-arm64"
+            for ext in ("zip", "dmg"):
+                (root / f"{base}.{ext}").write_bytes(b"artifact")
+            cmd = ["node", str(REPO_ROOT / "scripts/generate-latest-json.mjs"),
+                   "--macos-only", "--artifacts-dir", ".", "--version", version, "--tag"]
+            subprocess.run(cmd + [tag], cwd=root, check=True)
+            manifest = json.loads((root / "latest.json").read_text())
+            asset = manifest["platforms"]["macos-arm64"]
+            self.assertEqual(asset["urls"], [
+                f"https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/{tag}/{base}.zip"
+            ])
+            self.assertEqual(asset["sha256"], hashlib.sha256(b"artifact").hexdigest())
+            for bad_tag in (f"v{version}", f"v{version}-build.0", "v99.0.0-build.1"):
+                self.assertNotEqual(subprocess.run(cmd + [bad_tag], cwd=root, capture_output=True).returncode, 0)
+
     def test_succeeds_when_signed_notarized_and_verified(self):
         proc, calls, dist_files = self._run_release({})
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -213,7 +241,8 @@ class MacOSReleaseContractTest(unittest.TestCase):
         self.assertIn("xcrun stapler validate", calls)
         self.assertIn("spctl -a -t exec -vvv", calls)
         self.assertIn("spctl -a -t open --context context:primary-signature -vvv", calls)
-        self.assertTrue(any(f.endswith(".dmg") for f in dist_files))
+        self.assertIn("latest.json", dist_files)
+        self.assertTrue(any(f.startswith("DeepTailRemote-") and f.endswith("-arm64.dmg") for f in dist_files))
         self.assertTrue(any(f.endswith(".zip") for f in dist_files))
         self.assertTrue(any(f.endswith(".tar.xz") for f in dist_files))
 
@@ -222,6 +251,8 @@ class MacOSReleaseContractTest(unittest.TestCase):
             ({"NOTARY_PROFILE": None}, {}),
             ({}, {"STUB_IDENTITIES": "     0 valid identities found"}),
             ({"SIGN_IDENTITY": "-"}, {}),
+            ({"APPLE_TEAM_ID": None}, {"STUB_IDENTITIES": '1) ABC "Developer ID Application: Other (OTHER99999)"'}),
+            ({}, {"STUB_IDENTITIES": f'1) ABC "{DEV_ID}"\n2) DEF "{DEV_ID}"'}),
             ({"APPLE_TEAM_ID": "WRONG99999"}, {}),
         ]
         for env_overrides, stub_env in cases:
@@ -276,6 +307,21 @@ class MacOSReleaseContractTest(unittest.TestCase):
         dmg_wrong_team = f"{dmg_no_ts}\nTimestamp=Dec 15, 2026 at 00:00:00".replace(TEAM_ID, "OTHER99999")
         proc_dmg_team, _, _ = self._run_release({}, {"STUB_CODESIGN_DMG_META": dmg_wrong_team})
         self.assertNotEqual(proc_dmg_team.returncode, 0)
+
+    def test_release_workflow_is_macos_only(self):
+        # DS-008 keeps the other platforms as comments for future upstream merges.
+        active = "\n".join(
+            line for line in RELEASE_YML.read_text(encoding="utf-8").splitlines()
+            if not line.lstrip().startswith("#")
+        )
+        self.assertIn("  workflow_dispatch:", active)
+        self.assertIn("    needs: [meta, build-macos]", active)
+        for disabled in ("build-windows", "build-linux-arch", "signing_policy",
+                         "windows_signing", "signpath", "cloudflare", "r2_endpoint"):
+            self.assertNotIn(disabled, active.lower())
+        self.assertIn("macos/dist/latest.json", active)
+        self.assertIn("--draft", _extract_step_run(active, "Create GitHub Release"))
+        self.assertIn("release-artifacts/latest.json", _extract_step_block(active, "Attest build provenance"))
 
     def test_release_workflow_enforces_fail_closed_macos_signing(self):
         yml = RELEASE_YML.read_text(encoding="utf-8")

@@ -28,37 +28,35 @@ function sha256File(filePath) {
 
 const args = parseArgs(process.argv);
 const version = String(args.version || '').replace(/^v/, '');
-const tag = args.tag || `v${version}`;
-const repo = args.repo || process.env.GITHUB_REPOSITORY || 'tailremote/tailremote';
+const tag = args.tag;
+if (!/^\d+\.\d+\.\d+$/.test(version) || !/^v\d+\.\d+\.\d+-build\.[1-9]\d*$/.test(tag) ||
+    !tag.startsWith(`v${version}-build.`)) throw new Error('Expected matching vX.Y.Z-build.N tag');
+const repo = args.repo || 'DeepTechSolutionsLLC/deep-tailremote';
 const artifactsDir = args['artifacts-dir'] || 'release-artifacts';
-const r2Base = (args['r2-base'] || 'https://dl.tailremote.com/releases').replace(/\/+$/, '');
 const outputPath = args.output || 'latest.json';
 const notes = (typeof args.notes === 'string' && args.notes.trim()) ||
   (typeof args['notes-file'] === 'string' && existsSync(args['notes-file'])
     ? readFileSync(args['notes-file'], 'utf8').trim() : '') ||
-  `TailRemote ${version}`;
-
-if (!version) {
-  console.error('Usage: generate-latest-json.mjs --version <x.y.z> --artifacts-dir <dir> [--repo <owner/repo>] [--output <path>]');
-  process.exit(1);
-}
+  `DeepTailRemote ${version}`;
 
 const files = existsSync(artifactsDir) ? readdirSync(artifactsDir) : [];
 
 const matchers = [
-  ['macos-arm64', (f) => f === `TailRemote-${version}-arm64.zip`],
-  ['macos-x86_64', (f) => f === `TailRemote-${version}-x86_64.zip`],
-  ['windows-x64-setup', (f) => f === `TailRemote-${version}-windows-x64-setup.exe`],
-  ['windows-x64', (f) => f === `TailRemote-${version}-windows-x64.zip`],
+  ['macos-arm64', (f) => f === `DeepTailRemote-${version}-arm64.zip`],
+  ['macos-x86_64', (f) => f === `DeepTailRemote-${version}-x86_64.zip`],
+  ['windows-x64-setup', (f) => f === `DeepTailRemote-${version}-windows-x64-setup.exe`],
+  ['windows-x64', (f) => f === `DeepTailRemote-${version}-windows-x64.zip`],
   ['linux-arch-x86_64', (f) => /^tailremote-.*\.pkg\.tar\.zst$/.test(f)],
 ];
 
-const required = [`TailRemote-${version}-arm64.zip`, `TailRemote-${version}-arm64.dmg`,
-  `TailRemote-${version}-windows-x64.zip`, `TailRemote-${version}-windows-x64-setup.exe`];
+const required = [`DeepTailRemote-${version}-arm64.zip`, `DeepTailRemote-${version}-arm64.dmg`];
+if (!args['macos-only']) required.push(
+  `DeepTailRemote-${version}-windows-x64.zip`, `DeepTailRemote-${version}-windows-x64-setup.exe`);
 const missing = required.filter(name => !files.includes(name));
 if (missing.length) throw new Error('Missing release artifacts: ' + missing.join(', '));
 const platforms = {};
 for (const [platformKey, match] of matchers) {
+  if (args['macos-only'] && platformKey !== 'macos-arm64') continue;
   const filename = files.find(match);
   if (!filename) continue;
   const fullPath = join(artifactsDir, filename);
@@ -66,7 +64,6 @@ for (const [platformKey, match] of matchers) {
     version,
     urls: [
       `https://github.com/${repo}/releases/download/${tag}/${filename}`,
-      `${r2Base}/${tag}/${filename}`,
     ],
     sha256: sha256File(fullPath),
   };
@@ -79,6 +76,7 @@ if (args['notes-i18n-file'] && existsSync(args['notes-i18n-file'])) {
 
 const manifest = {
   version,
+  releaseUrl: `https://github.com/${repo}/releases/tag/${tag}`,
   pubDate: new Date().toISOString().slice(0, 10),
   notes,
   ...(notesI18n ? { notesI18n } : {}),

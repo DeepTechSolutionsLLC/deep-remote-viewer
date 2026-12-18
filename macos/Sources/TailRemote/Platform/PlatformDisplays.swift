@@ -57,8 +57,7 @@ final class PlatformDisplays {
     private var settings = Settings()
 
     init(settingsURL: URL? = nil) {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        file = settingsURL ?? support.appending(path: "TailRemote/settings.json")
+        file = settingsURL ?? SettingsStore.defaultURL
     }
 
     @inline(never)

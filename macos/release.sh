@@ -11,23 +11,24 @@ if [[ -z "${NOTARY_PROFILE:-}" ]]; then
     fail "NOTARY_PROFILE is required for official macOS releases. Store credentials with 'xcrun notarytool store-credentials <profile> --apple-id <email> --team-id <TEAM_ID> --password <app-specific-password>' and pass NOTARY_PROFILE=<profile>."
 fi
 
+export APPLE_TEAM_ID=${APPLE_TEAM_ID:-SSA24RBZUK}
+[[ "$APPLE_TEAM_ID" == SSA24RBZUK ]] || fail "Expected DeepTech team SSA24RBZUK"
+export CONFIGURATION=release
 identities=$(security find-identity -v -p codesigning 2>&1) || fail "failed to query codesigning identities from keychain"
 
 if [[ -z "${SIGN_IDENTITY:-}" ]]; then
-    if [[ -n "${APPLE_TEAM_ID:-}" ]]; then
-        SIGN_IDENTITY=$(awk -F'"' -v tid="(${APPLE_TEAM_ID})" '$2 ~ /^Developer ID Application:/ && index($2, tid) == length($2) - length(tid) + 1 {print $2; exit}' <<<"$identities")
-    else
-        SIGN_IDENTITY=$(awk -F'"' '$2 ~ /^Developer ID Application:/ {print $2; exit}' <<<"$identities")
-    fi
+    SIGN_IDENTITY=$(awk -F'"' '$2 ~ /^Developer ID Application: .*\(SSA24RBZUK\)$/ {print $2}' <<<"$identities")
 fi
 
 [[ -n "${SIGN_IDENTITY:-}" ]] || fail "no matching 'Developer ID Application' certificate found in keychain${APPLE_TEAM_ID:+ for team ${APPLE_TEAM_ID}}"
+[[ "$SIGN_IDENTITY" != *$'\n'* ]] || fail "Ambiguous release certificate"
 [[ "$SIGN_IDENTITY" == "Developer ID Application:"* ]] || fail "SIGN_IDENTITY must be a 'Developer ID Application:' identity (got: ${SIGN_IDENTITY})"
 if [[ -n "${APPLE_TEAM_ID:-}" && "$SIGN_IDENTITY" != *"(${APPLE_TEAM_ID})" ]]; then
     fail "SIGN_IDENTITY '${SIGN_IDENTITY}' does not match APPLE_TEAM_ID '${APPLE_TEAM_ID}'"
 fi
 grep -Fq -- "\"${SIGN_IDENTITY}\"" <<<"$identities" || fail "SIGN_IDENTITY '${SIGN_IDENTITY}' was not found in valid codesigning identities"
 
+[[ $(grep -Fc -- "\"${SIGN_IDENTITY}\"" <<<"$identities") == 1 ]] || fail "Ambiguous release certificate"
 export SIGN_IDENTITY
 export HARDENED_RUNTIME=1
 

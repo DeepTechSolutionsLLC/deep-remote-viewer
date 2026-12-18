@@ -29,6 +29,33 @@ and privacy permission migration remain untested.
 **Retire** only after testing a change of app identity, including preferences,
 login items, privacy approvals, update validation and the Homebrew transition.
 
+## DS-002 — DeepTech macOS signing
+
+**Implemented locally · 2026-12-18, enforced 2026-12-19 · Fork only**
+
+Keep the publisher consistent. [build.sh](macos/build.sh) matches valid Keychain
+identities to public certificates by fingerprint and checks the certificate OU
+for DeepTech Solutions FZE LLC (`SSA24RBZUK`). Debug requires Apple Development.
+Release requires Developer ID Application. A missing, ambiguous, ad hoc or
+wrong-team selection stops the build. The signed app must also satisfy the
+bundle ID and team requirement. No fallback to an installed app or personal team.
+
+Use the existing [installer](macos/install.sh) with `CONFIGURATION=debug`.
+Set `SIGN_IDENTITY` to the selected development fingerprint if necessary.
+[release.sh](macos/release.sh) requires an unambiguous Developer ID Application
+name and a Keychain notarization profile. It enforces release configuration,
+hardened runtime, timestamp, team, stapling and Gatekeeper checks.
+Local Keychain signing is the current route. The inherited CI route requires
+separate credential provisioning. No signing secrets were uploaded.
+
+**Verified.** A personal identity was rejected. The local Apple Development
+build passed strict verification. The [release tests](tests/macos/test_release_contract.py)
+cover the manifest and simulated signing, notarization and failure paths.
+No real Developer ID build, notarization or CI signing has been tested.
+
+**Retire** when distribution ends or a replacement process enforces the same
+publisher checks. Revisit the team only for a deliberate publisher transfer.
+
 ## DS-004 — DeepTailRemote branding
 
 **Implemented locally · Expanded 2026-12-19 · Fork only**
@@ -69,6 +96,39 @@ mounted release DMG and visual review in every locale remain untested.
 
 **Retire** if the product returns to upstream branding. Update DS-003 and
 DS-005 together and verify package discovery, menu labels and links.
+
+## DS-006 — Daemon and settings isolation
+
+**Implemented locally · 2026-12-19 · Fork only**
+
+Keep privileged input and private settings separate from upstream. The
+[daemon plist](macos/Packaging/solutions.deeptech.tailremote.daemon.plist),
+[service and client](macos/Sources/TailRemote/Platform/PrivilegedInputDaemon.swift),
+build script and tap agree on `solutions.deeptech.tailremote.daemon`.
+The socket is `/var/run/deeptailremote/input.sock`. The executable remains
+`Contents/MacOS/TailRemote --daemon`. Keep the signed peer requirement.
+
+[SettingsStore](macos/Sources/TailRemote/DirectNetwork.swift) and
+[virtual displays](macos/Sources/TailRemote/Platform/PlatformDisplays.swift)
+share `~/Library/Application Support/DeepTailRemote/settings.json`.
+[Windows](windows/host/SettingsStore.cpp) uses the DeepTailRemote directory
+under LocalAppData. [Linux](linux/src/tr_settings.c) uses `deeptailremote`
+under the XDG configuration directory. Existing explicit test overrides remain.
+No automatic import of upstream network credentials or permissions.
+
+**Verified on the development Mac.** The previous fork bundle was backed up
+outside Applications. Only the existing Wake-on-LAN cache was copied into an
+independent settings file. The original was retained. The signed app contains
+the new plist. Screen Recording and Accessibility were initially off.
+
+**2026-12-19 follow-up.** The user confirmed that the installed macOS
+development build worked in manual testing. A separate status check on
+version 2.2.0 showed Screen Recording, Accessibility and Launch at Login
+enabled. The DeepTailRemote daemon was not loaded. Remote Unlock at the
+Lock Screen and access after reboot remain unverified.
+
+**Retire** after a deliberate settings migration and daemon unregistration
+plan. Verify no stale daemon or socket remains before changing the label.
 
 ## DS-007 — Fork installation and support instructions
 

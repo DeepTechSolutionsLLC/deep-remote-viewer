@@ -9,7 +9,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_SH = REPO_ROOT / "macos" / "release.sh"
 RELEASE_YML = REPO_ROOT / ".github" / "workflows" / "release.yml"
-TEAM_ID = "ABCDE12345"
+TEAM_ID = "SSA24RBZUK"
 DEV_ID = f"Developer ID Application: TailRemote Test ({TEAM_ID})"
 
 

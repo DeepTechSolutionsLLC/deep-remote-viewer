@@ -7,9 +7,9 @@ import ServiceManagement
 /// Manages the embedded SMAppService LaunchDaemon used to inject HID events on the macOS Lock Screen.
 @MainActor
 enum PrivilegedDaemonService {
-    static let plistName = "com.reddawn.tailremote.daemon.plist"
-    nonisolated static let socketDirectory = "/var/run/tailremote"
-    nonisolated static let socketPath = "/var/run/tailremote/input.sock"
+    static let plistName = "solutions.deeptech.tailremote.daemon.plist"
+    nonisolated static let socketDirectory = "/var/run/deeptailremote"
+    nonisolated static let socketPath = "/var/run/deeptailremote/input.sock"
 
     static var service: SMAppService {
         SMAppService.daemon(plistName: plistName)
@@ -297,7 +297,7 @@ enum PrivilegedInputDaemon {
 
         let serverFD = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
         guard serverFD >= 0 else {
-            NSLog("TailRemote daemon: socket() failed (%d)", errno)
+            NSLog("DeepTailRemote daemon: socket() failed (%d)", errno)
             exit(1)
         }
 
@@ -315,15 +315,15 @@ enum PrivilegedInputDaemon {
             }
         }
         guard bound == 0, Darwin.listen(serverFD, 4) == 0 else {
-            NSLog("TailRemote daemon: bind/listen failed (%d)", errno)
+            NSLog("DeepTailRemote daemon: bind/listen failed (%d)", errno)
             Darwin.close(serverFD)
             exit(1)
         }
         chmod(path, 0o666)
-        NSLog("TailRemote daemon: listening on %@", path)
+        NSLog("DeepTailRemote daemon: listening on %@", path)
 
-        let acceptQueue = DispatchQueue(label: "com.reddawn.tailremote.daemon.accept", qos: .userInteractive)
-        let clientQueue = DispatchQueue(label: "com.reddawn.tailremote.daemon.client", qos: .userInteractive, attributes: .concurrent)
+        let acceptQueue = DispatchQueue(label: "solutions.deeptech.tailremote.daemon.accept", qos: .userInteractive)
+        let clientQueue = DispatchQueue(label: "solutions.deeptech.tailremote.daemon.client", qos: .userInteractive, attributes: .concurrent)
         acceptQueue.async {
             while true {
                 let clientFD = Darwin.accept(serverFD, nil, nil)
@@ -351,7 +351,7 @@ enum PrivilegedInputDaemon {
         return requirement
     }()
 
-    /// Ensures only a validly signed TailRemote process matching our designated requirement can submit HID events.
+    /// Ensures only a validly signed DeepTailRemote process matching our designated requirement can submit HID events.
     private static func isTrustedTailRemotePeer(_ fd: Int32) -> Bool {
         guard let requirement = trustedPeerRequirement else { return false }
         var token = audit_token_t()
@@ -377,7 +377,7 @@ enum PrivilegedInputDaemon {
             let n = Darwin.read(fd, &chunk, chunk.count)
             if n <= 0 { break }
             if buffer.count + n > maxBufferBytes {
-                NSLog("TailRemote daemon: client exceeded max line buffer (%d bytes)", maxBufferBytes)
+                NSLog("DeepTailRemote daemon: client exceeded max line buffer (%d bytes)", maxBufferBytes)
                 break
             }
             buffer.append(chunk, count: n)

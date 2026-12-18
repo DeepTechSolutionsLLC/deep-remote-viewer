@@ -15,6 +15,39 @@ for arg in "$@"; do
             ;;
     esac
 done
+# A development certificate's display name contains a user ID, not the team.
+# Match its public certificate fingerprint to a valid Keychain identity.
+team=SSA24RBZUK
+[[ "${APPLE_TEAM_ID:-$team}" == "$team" ]] || { echo "Expected DeepTech team $team" >&2; exit 1; }
+if [[ "$configuration" == debug ]]; then
+    kind="Apple Development:"
+elif [[ "$configuration" == release ]]; then
+    kind="Developer ID Application:"
+else
+    echo "Unknown configuration: $configuration" >&2
+    exit 1
+fi
+identities=$(security find-identity -v -p codesigning)
+identity=""
+pem=""
+while IFS= read -r line; do
+    pem+="$line"$'\n'
+    [[ "$line" == "-----END CERTIFICATE-----" ]] || continue
+    info=$(openssl x509 -noout -subject -nameopt sep_multiline -fingerprint -sha1 <<< "$pem")
+    pem=""
+    grep -Eq "^[[:space:]]*OU=$team$" <<< "$info" || continue
+    hash=$(awk -F= 'tolower($1) ~ /fingerprint/ {gsub(/:/,"",$2); print toupper($2)}' <<< "$info")
+    name=$(awk -F'"' -v hash="$hash" 'index($1, " " hash " ") {print $2}' <<< "$identities")
+    [[ "$name" == "$kind"* ]] || continue
+    [[ -z "${SIGN_IDENTITY:-}" || "$SIGN_IDENTITY" == "$hash" || "$SIGN_IDENTITY" == "$name" ]] || continue
+    if [[ -n "$identity" && "$identity" != "$hash" ]]; then
+        echo "Ambiguous DeepTech identity. Set SIGN_IDENTITY to a certificate fingerprint." >&2
+        exit 1
+    fi
+    identity=$hash
+done < <(security find-certificate -a -c "$kind" -p)
+[[ -n "$identity" ]] || { echo "No matching $kind identity for team $team" >&2; exit 1; }
+
 sdk_version=$(xcrun --show-sdk-version)
 arch=${ARCH:-$(uname -m)}
 build_flags=(
@@ -76,7 +109,7 @@ mkdir -p "$app/Contents/"{MacOS,Resources,Library/LaunchDaemons}
 cp Packaging/Info.plist "$app/Contents/Info.plist"
 rm -f "$app/Contents/Resources/Assets.car"
 cp Packaging/DeepTailRemote.icns "$app/Contents/Resources/"
-cp Packaging/com.reddawn.tailremote.daemon.plist "$app/Contents/Library/LaunchDaemons/"
+cp Packaging/solutions.deeptech.tailremote.daemon.plist "$app/Contents/Library/LaunchDaemons/"
 cp "$products/TailRemote" "$app/Contents/MacOS/"
 rsync -a --delete ../web/ "$app/Contents/Resources/Web/"
 
@@ -87,38 +120,16 @@ if [[ "$configuration" == "release" ]]; then
     strip -N "$app/Contents/MacOS/TailRemote"
 fi
 
-if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-    identity=$SIGN_IDENTITY
-else
-    identities=$(security find-identity -v -p codesigning)
-    identity=""
-    for installed in "$HOME/Applications/DeepTailRemote.app" "/Applications/DeepTailRemote.app"; do
-        if [[ -d "$installed" ]]; then
-            installed_auth=$(codesign -dvv "$installed" 2>&1 | awk -F= '/^Authority=/{print $2; exit}')
-            if [[ -n "$installed_auth" ]] && grep -Fq "\"$installed_auth\"" <<< "$identities"; then
-                identity=$installed_auth
-                break
-            fi
-        fi
-    done
-    if [[ -z "$identity" ]]; then
-        identity=$(awk -F'"' '/"Developer ID Application:/ {print $2; exit}' <<< "$identities")
-    fi
-    if [[ -z "$identity" ]]; then
-        identity=$(awk -F'"' '/"Apple Development:/ {print $2; exit}' <<< "$identities")
-    fi
-    identity=${identity:--}
-fi
 sign_flags=(--force --sign "$identity")
 if [[ "${HARDENED_RUNTIME:-0}" == "1" ]]; then
     sign_flags+=(--options runtime --timestamp)
-elif [[ "$identity" == "Developer ID Application:"* ]]; then
+elif [[ "$configuration" == release ]]; then
     sign_flags+=(--options runtime --timestamp=none)
 else
     sign_flags+=(--timestamp=none)
 fi
 codesign "${sign_flags[@]}" "$app"
-codesign --verify --deep --strict "$app"
+codesign --verify --deep --strict -R='anchor apple generic and identifier "solutions.deeptech.tailremote" and certificate leaf[subject.OU] = "SSA24RBZUK"' "$app"
 # Finder tracks the bundle's modification time when refreshing its icon.
 touch "$app"
 printf '%s\n' "$app"

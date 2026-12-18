@@ -42,7 +42,7 @@ env:
 
 jobs:
   meta:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     permissions: {}
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -414,13 +414,13 @@ jobs:
     # if: needs.meta.outputs.signing_policy == 'release-signing'
     # needs: [meta, build-macos, build-windows, build-linux-arch]
     needs: [meta, build-macos]
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: useblacksmith/checkout@v1 # v4.4.0
 
       - name: Download final macOS artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0

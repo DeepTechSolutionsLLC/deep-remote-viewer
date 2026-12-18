@@ -1,7 +1,8 @@
 # Working on DeepTailRemote
 
 Read [DOWNSTREAM.md](DOWNSTREAM.md) before editing or syncing with upstream.
-This fork tracks LewisOrton/tailremote. Keep changes suitable for upstream
+This fork tracks LewisOrton/tailremote. Prefer upstream behavior wherever possible.
+Reuse existing scripts and keep fork-specific automation separate. Keep changes suitable for upstream
 review separate from DeepTech packaging, identity, and distribution changes.
 
 - Use **DeepTailRemote** for all product branding, including `DeepTailRemote.app`,
@@ -23,15 +24,16 @@ review separate from DeepTech packaging, identity, and distribution changes.
 - Keep fork-specific files and changes out of upstream contributions.
   Never record signing secrets or credentials in the registry.
 
-## Disabling upstream GitHub Actions workflows
+## Local development and distribution
 
-- **Partially disabled (DS-008).** Keep the file in `.github/workflows/`.
-  Comment out unused triggers, jobs or steps and mark them with the DS number.
-  For a manual-only job in a shared workflow, use a `workflow_dispatch`
-  condition so other jobs can still run automatically.
-- **Fully disabled (DS-009).** Move the entire file to
-  `.github/disabled-workflows/` with its original filename. Avoid leaving
-  an empty or fully commented file in `.github/workflows/`.
-- Record either change in [DOWNSTREAM.md](DOWNSTREAM.md). After upstream
-  merges, verify that disabled workflows stay outside the active directory
-  and that active workflows retain the intended triggers and job conditions.
+- Use `mise run test` for local checks and `mise run dev` for a tested debug
+  installation. See [development instructions](docs/DEVELOPMENT.md).
+- Keep release operations explicit. `mise run release` signs and notarizes
+  locally and uploads a GitHub draft. `mise run publish` makes it public
+  and updates the Homebrew tap. Neither is a test command. Follow DS-011.
+- Leave `.github/workflows/` absent. Archive upstream workflows under
+  `.github/disabled-workflows/` with their original filenames and contents
+  (DS-008). Keep the fork-only Homebrew workflow inactive too (DS-003).
+- After an upstream merge, compare the archive to the incoming upstream
+  workflow tree. Carry over changes, new files and removals, and check that
+  no workflow became active. Keep fork settings out of the archived YAML.

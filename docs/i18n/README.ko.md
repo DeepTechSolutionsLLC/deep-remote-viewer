@@ -129,8 +129,7 @@ tailremote stop                                            # 호스트 중지 (O
 
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
-./tailrtc/scripts/build_mbedtls_min.sh
-CONFIGURATION=debug ./macos/install.sh
+mise run dev
 open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
@@ -142,7 +141,7 @@ cmake -S linux -B linux/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build linux/build
 ```
 
-Apple 공증(`macos/release.sh`), 벤치마크, E2E 테스트 방법은 **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)**를 참고하세요.
+Apple 공증(`mise run release`), 벤치마크, E2E 테스트 방법은 **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)**를 참고하세요.
 
 </details>
 

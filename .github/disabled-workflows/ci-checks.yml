@@ -14,11 +14,10 @@ on:
       - 'tests/e2e/smoke/cdp.py'
       - 'tests/e2e/smoke/web_harness.py'
       - 'tests/e2e/smoke/__init__.py'
-      # DS-008: Linux host checks run only on manual dispatch.
-      # - 'tests/linux/test_tailhttp_contract.py'
+      - 'tests/linux/test_tailhttp_contract.py'
       - 'tests/macos/test_release_contract.py'
       - 'tailrtc/**'
-      # - 'linux/**'
+      - 'linux/**'
       - 'macos/**'
       - 'shared/**'
       - '.github/workflows/ci-checks.yml'
@@ -35,15 +34,16 @@ concurrency:
 jobs:
   changes:
     name: Detect Changed Paths
-    runs-on: blacksmith-2vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     outputs:
       web: ${{ steps.filter.outputs.web }}
       tailrtc: ${{ steps.filter.outputs.tailrtc }}
+      linux: ${{ steps.filter.outputs.linux }}
       macos: ${{ steps.filter.outputs.macos }}
     steps:
       - name: Checkout repository
         if: github.event_name != 'workflow_dispatch'
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -61,6 +61,7 @@ jobs:
             {
               echo "web=true"
               echo "tailrtc=true"
+              echo "linux=true"
               echo "macos=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
@@ -84,6 +85,7 @@ jobs:
 
           web=false
           tailrtc=false
+          linux=false
           macos=false
 
           while IFS= read -r f; do
@@ -94,6 +96,7 @@ jobs:
                 ;;
               web/*|scripts/minify-web*|scripts/minify_web_assets.py)
                 web=true
+                linux=true
                 macos=true
                 ;;
               tests/*.test.mjs|tests/clipboard-harness.mjs|tests/web_smoke.py|tests/e2e/smoke/*)
@@ -101,9 +104,17 @@ jobs:
                 ;;
               tailrtc/*)
                 tailrtc=true
+                linux=true
                 macos=true
                 ;;
-              shared/*|macos/*|tests/macos/*|.github/workflows/release.yml)
+              shared/*)
+                linux=true
+                macos=true
+                ;;
+              linux/*|tests/linux/test_tailhttp_contract.py)
+                linux=true
+                ;;
+              macos/*|tests/macos/*|.github/workflows/release.yml)
                 macos=true
                 ;;
             esac
@@ -112,6 +123,7 @@ jobs:
           {
             echo "web=$web"
             echo "tailrtc=$tailrtc"
+            echo "linux=$linux"
             echo "macos=$macos"
           } >> "$GITHUB_OUTPUT"
 
@@ -119,10 +131,10 @@ jobs:
     name: Web Minifier & JS Tests
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Check web minifier
         run: python3 scripts/minify-web.py --check
@@ -137,10 +149,10 @@ jobs:
     name: TailRTC C Unit Tests (ASan/UBSan)
     needs: changes
     if: needs.changes.outputs.tailrtc == 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Cache Mbed TLS (Linux)
         uses: actions/cache@v4
@@ -166,13 +178,12 @@ jobs:
   build-linux:
     name: Linux Host Build & Tests (Arch)
     needs: changes
-    # DS-008: Even a push that selects every component must skip the Linux host.
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: blacksmith-2vcpu-ubuntu-2604
+    if: needs.changes.outputs.linux == 'true'
+    runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Install Arch build dependencies
         run: |
@@ -206,7 +217,7 @@ jobs:
     if: >-
       needs.changes.outputs.macos == 'true' &&
       (github.repository != 'LewisOrton/tailremote-dev' || github.event_name == 'workflow_dispatch')
-    runs-on: blacksmith-6vcpu-macos-15
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

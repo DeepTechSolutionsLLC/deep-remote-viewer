@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_SH = REPO_ROOT / "macos" / "release.sh"
-RELEASE_YML = REPO_ROOT / ".github" / "workflows" / "release.yml"
+RELEASE_YML = REPO_ROOT / ".github" / "disabled-workflows" / "release.yml"
 TEAM_ID = "SSA24RBZUK"
 DEV_ID = f"Developer ID Application: TailRemote Test ({TEAM_ID})"
 
@@ -308,22 +308,13 @@ class MacOSReleaseContractTest(unittest.TestCase):
         proc_dmg_team, _, _ = self._run_release({}, {"STUB_CODESIGN_DMG_META": dmg_wrong_team})
         self.assertNotEqual(proc_dmg_team.returncode, 0)
 
-    def test_release_workflow_is_macos_only(self):
-        # DS-008 keeps the other platforms as comments for future upstream merges.
-        active = "\n".join(
-            line for line in RELEASE_YML.read_text(encoding="utf-8").splitlines()
-            if not line.lstrip().startswith("#")
-        )
-        self.assertIn("  workflow_dispatch:", active)
-        self.assertIn("    needs: [meta, build-macos]", active)
-        for disabled in ("build-windows", "build-linux-arch", "signing_policy",
-                         "windows_signing", "signpath", "cloudflare", "r2_endpoint"):
-            self.assertNotIn(disabled, active.lower())
-        self.assertIn("macos/dist/latest.json", active)
-        self.assertIn("--draft", _extract_step_run(active, "Create GitHub Release"))
-        self.assertIn("release-artifacts/latest.json", _extract_step_block(active, "Attest build provenance"))
+    def test_workflows_stay_disabled(self):
+        active = REPO_ROOT / ".github" / "workflows"
+        self.assertFalse(any(active.glob("*.y*ml")), "Review incoming workflows under DS-008")
+        for name in ("ci-checks", "build-windows", "release", "update-homebrew", "close-prs"):
+            self.assertTrue((RELEASE_YML.parent / f"{name}.yml").is_file(), name)
 
-    def test_release_workflow_enforces_fail_closed_macos_signing(self):
+    def test_archived_release_workflow_enforces_fail_closed_macos_signing(self):
         yml = RELEASE_YML.read_text(encoding="utf-8")
 
         cert_run = _extract_step_run(yml, "Import Apple Developer ID certificate")

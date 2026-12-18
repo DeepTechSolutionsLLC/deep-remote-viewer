@@ -129,8 +129,7 @@ tailremote stop                                            # Para o host (Omarch
 
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
-./tailrtc/scripts/build_mbedtls_min.sh
-CONFIGURATION=debug ./macos/install.sh
+mise run dev
 open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
@@ -142,7 +141,7 @@ cmake -S linux -B linux/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build linux/build
 ```
 
-Veja **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)** para notarização Apple (`macos/release.sh`), benchmarks e testes E2E.
+Veja **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)** para notarização Apple (`mise run release`), benchmarks e testes E2E.
 
 </details>
 

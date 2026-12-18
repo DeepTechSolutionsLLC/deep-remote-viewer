@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   notify-tap:
     if: github.repository == 'DeepTechSolutionsLLC/deep-tailremote' && !github.event.release.prerelease && !github.event.release.draft
-    runs-on: blacksmith-6vcpu-macos-15
+    runs-on: macos-15
     timeout-minutes: 10
     steps:
       - name: Verify published DeepTailRemote DMG

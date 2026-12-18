@@ -129,8 +129,7 @@ tailremote stop                                            # Arrêter l'hôte (O
 
 ```sh
 # macOS (Swift 5.10+ / Xcode Command Line Tools)
-./tailrtc/scripts/build_mbedtls_min.sh
-CONFIGURATION=debug ./macos/install.sh
+mise run dev
 open ~/Applications/DeepTailRemote.app
 
 # Windows (CMake 3.24+ / Visual Studio 2022 Build Tools)
@@ -142,7 +141,7 @@ cmake -S linux -B linux/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build linux/build
 ```
 
-Consultez **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)** pour la notarisation Apple (`macos/release.sh`), les benchmarks et les tests E2E.
+Consultez **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)** pour la notarisation Apple (`mise run release`), les benchmarks et les tests E2E.
 
 </details>
 

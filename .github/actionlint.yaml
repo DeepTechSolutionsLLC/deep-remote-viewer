@@ -1,7 +1,0 @@
-# DS-010 — Exact Blacksmith labels used by the workflows.
-self-hosted-runner:
-  labels:
-    - blacksmith-2vcpu-ubuntu-2604
-    - blacksmith-2vcpu-windows-2025
-    - blacksmith-6vcpu-macos-15
-    - blacksmith-6vcpu-macos-26

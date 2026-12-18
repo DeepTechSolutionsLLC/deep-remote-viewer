@@ -13,7 +13,7 @@ jobs:
       github.event.pull_request.author_association != 'OWNER' &&
       github.event.pull_request.author_association != 'MEMBER' &&
       github.event.pull_request.author_association != 'COLLABORATOR'
-    runs-on: blacksmith-2vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     steps:
       - name: Comment, close, and lock external pull request
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
@@ -27,9 +27,9 @@ jobs:
               repo,
               issue_number,
               body: [
-                "Thanks for your interest in **DeepTailRemote**!",
+                "Thanks for your interest in **TailRemote**!",
                 "",
-                "DeepTailRemote is open source with a clean-room codebase - to keep the native hosts minimal and maintain strict architectural consistency across macOS and Windows, external pull requests are closed automatically. No PRs, code patches, or implementations are needed; please open an [Issue](https://github.com/DeepTechSolutionsLLC/deep-tailremote/issues) instead with clear reproduction steps, minimal test cases, redacted `tailremote status` diagnostics, or design directions.",
+                "TailRemote is open source with a clean-room codebase - to keep the native hosts minimal and maintain strict architectural consistency across macOS and Windows, external pull requests are closed automatically. No PRs, code patches, or implementations are needed; please open an [Issue](https://github.com/LewisOrton/tailremote/issues) instead with clear reproduction steps, minimal test cases, redacted `tailremote status` diagnostics, or design directions.",
               ].join("\n"),
             });
 

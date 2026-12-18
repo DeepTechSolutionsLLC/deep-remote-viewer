@@ -7,17 +7,29 @@ This document covers building DeepTailRemote from source, signing/notarizing mac
 ## Build from Source
 
 ### macOS
-Use Xcode and CMake on Apple Silicon (macOS 13 or later). Install an Apple Development identity for DeepTech team `SSA24RBZUK` in Keychain. Set `SIGN_IDENTITY` to its fingerprint if more than one matches.
+Run the [mise tasks](../mise.toml) from the repository root on Apple Silicon.
+Use Xcode, CMake, Python 3, Node.js and mise. The first test run may fetch
+Mbed TLS and the WebRTC test framework. Review the task file before trusting it.
 
 ```sh
-./tailrtc/scripts/build_mbedtls_min.sh
-CONFIGURATION=debug ./macos/install.sh
+mise run test
+```
+
+This prepares Mbed TLS, runs Swift tests, checks web minification, and runs
+the JavaScript and macOS release tests. The release tests use fixtures.
+For a development installation, add an Apple Development identity for
+DeepTech team `SSA24RBZUK` to Keychain. Set `SIGN_IDENTITY` to the certificate
+fingerprint if several identities match.
+
+```sh
+mise run dev
 open ~/Applications/DeepTailRemote.app
 ```
 
-This builds `DeepTailRemote.app`, installs it to `~/Applications/DeepTailRemote.app`, and symlinks the CLI to `/opt/homebrew/bin/tailremote`.
-
-Settings are persisted in `~/Library/Application Support/DeepTailRemote/settings.json`.
+The dev task runs the tests first, then calls [install.sh](../macos/install.sh)
+in debug mode. It installs the app under `~/Applications` and links
+`tailremote` in `/opt/homebrew/bin` or `~/.local/bin`. Settings live in
+`~/Library/Application Support/DeepTailRemote/settings.json`.
 
 ### Windows
 Requires CMake 3.24+ and Visual Studio 2022 Build Tools. See [windows/README.md](../windows/README.md) for full Windows setup and build instructions:
@@ -49,20 +61,55 @@ TAILREMOTE_WEBRTC_LOCAL_PATH=/path/to/WebRTC.xcframework swift test --package-pa
 
 ## Packaging & Notarization (macOS Release)
 
-Set both version fields in [Info.plist](../macos/Packaging/Info.plist). Use Node.js, esbuild and a unique DeepTech Developer ID Application identity. See [the release contract](../DOWNSTREAM.md#ds-005--versions-and-updates).
+The fork runs release tasks on the Mac. All GitHub workflows in this
+checkout are archived. See [DS-011](../DOWNSTREAM.md#ds-011--local-mise-tasks).
+
+1. Set the version and positive build number in [Info.plist](../macos/Packaging/Info.plist)
+   using [DS-005](../DOWNSTREAM.md#ds-005--versions-and-updates). Start from a
+   clean checkout of the fork's published `main` commit. The tasks do not
+   commit or push application changes.
+2. Use a DeepTech **Developer ID Application** identity in Keychain.
+   Unset a development `SIGN_IDENTITY` override. If selecting a release
+   certificate explicitly, use its full name. Install esbuild for minification
+   and optionally xz for the additional archive.
+3. Authenticate `gh` with write access to both DeepTech repositories.
+   Store notarization credentials interactively once with
+   `xcrun notarytool store-credentials deeptailremote`. To use another
+   existing profile, set `NOTARY_PROFILE`.
+4. Keep a trusted checkout of `DeepTechSolutionsLLC/homebrew-tap` at
+   `../homebrew-tap` or set `HOMEBREW_TAP_DIR` to its root. Publication
+   uses its Ruby updater in a temporary directory.
+
+### Prepare a draft
 
 ```sh
-# One-time setup for Apple notarization credentials
-xcrun notarytool store-credentials deeptailremote \
-  --apple-id <your-apple-id> \
-  --team-id SSA24RBZUK \
-  --password <app-specific-password>
-
-# Build, sign with hardened runtime, notarize, and staple
-NOTARY_PROFILE=deeptailremote ./macos/release.sh
+mise run release --notes "Release notes"
 ```
 
-The script prints the tag. Attach the matching `DeepTailRemote-X.Y.Z-arm64.dmg`, ZIP and `latest.json` from `macos/dist/` to that draft in `DeepTechSolutionsLLC/deep-tailremote`. Verify the artifacts and publish as the latest stable release. Check both the Homebrew dispatch and resulting tap commit. Only the fork uses these instructions.
+Notes are optional. Tests must pass before [release.sh](../macos/release.sh)
+builds, signs, notarizes and staples the app and DMG. The task uploads a draft
+for the current commit with versioned files, stable aliases, SHA-256 checksums
+and `latest.json`. Review it on GitHub. Keep the same checkout and
+`macos/dist/` files until publication finishes.
+
+### Publish and update Homebrew
+
+```sh
+mise run publish
+```
+
+This command makes the matching draft **public** and writes
+`Casks/deep-tailremote.rb` directly to the tap's `main` branch via GitHub's
+Contents API. It checks GitHub asset digests against the local files, verifies
+the manifest, signatures, Gatekeeper assessments, team, bundle and versions,
+and prepares the cask before publication. The tap updater rejects downgrades
+and a changed hash for the same build.
+
+The two GitHub writes are separate. If the tap update fails after publication,
+fix the reported problem and rerun `mise run publish` with the original
+artifacts and commit. It can finish the tap update without republishing.
+Check the release and the resulting tap commit before testing installation.
+Publishing only through the GitHub UI leaves the tap unchanged.
 
 ---
 

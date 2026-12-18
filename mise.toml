@@ -1,0 +1,26 @@
+[tasks.test]
+description = "Run local macOS, web and release tests"
+run = [
+  "./tailrtc/scripts/build_mbedtls_min.sh",
+  "swift test --package-path macos",
+  "python3 scripts/minify-web.py --check",
+  "node --test tests/*.test.mjs",
+  "python3 -m unittest discover -s tests/macos -p 'test_*.py'",
+]
+
+[tasks.dev]
+description = "Test, build, sign and install the debug app"
+depends = ["test"]
+run = "CONFIGURATION=debug ./macos/install.sh"
+
+[tasks.release]
+description = "Test, sign and notarize locally, then upload a GitHub draft"
+depends = ["test"]
+usage = '''
+flag "--notes <notes>" help="Optional release notes"
+'''
+run = 'python3 scripts/local_release.py release --notes="${usage_notes:-}"'
+
+[tasks.publish]
+description = "Verify and publish the matching draft, then update the DeepTech tap"
+run = "python3 scripts/local_release.py publish"

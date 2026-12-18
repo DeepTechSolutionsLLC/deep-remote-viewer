@@ -5,23 +5,27 @@ The baseline for this audit is `ad11d54`, four commits after upstream `v2.2.0`.
 See [AGENTS.md](AGENTS.md) before editing or merging upstream. Keep these changes
 out of upstream contributions. Never put credentials here.
 
-**Implemented locally** means code exists in the working tree. **Verified** refers
-only to the checks listed below. **Released** requires publication. Keep retired
-entries and link the replacement when an upstream change supersedes a patch.
+**Development and distribution · 2026-12-19.** Run the [mise tasks](mise.toml)
+locally as described in the [development guide](docs/DEVELOPMENT.md).
+GitHub hosts releases and the Homebrew tap. All five workflows are archived
+outside the active workflow directory (DS-008 through DS-010).
 
-## GitHub Actions conventions
+Follow upstream wherever possible. Keep the smallest necessary fork changes
+and record their rationale and verification here. **Implemented locally**
+describes code in the working tree. **Verified** covers only the checks
+listed. Keep retired decisions with their historical evidence.
 
-Follow the [workflow rules in AGENTS.md](AGENTS.md#disabling-upstream-github-actions-workflows)
-when changing a workflow or merging upstream changes.
-
-| Scope | Where the workflow belongs | Example |
+| Local task | Purpose | Registry |
 |---|---|---|
-| Partially disabled | Keep it in `.github/workflows/`. Mark commented blocks with the DS number or gate a manual job with `workflow_dispatch`. | [DS-008](#ds-008--macos-only-releases-and-manual-windows-and-linux-builds) |
-| Fully disabled | Move it to `.github/disabled-workflows/` and preserve the filename. | [DS-009](#ds-009--keep-external-pull-requests-open-for-review) |
+| `mise run test` | Local checks | DS-011 |
+| `mise run dev` | Test and install the debug app | DS-002, DS-011 |
+| `mise run release` | Test, sign, notarize and upload a GitHub draft | DS-002, DS-005, DS-011 |
+| `mise run publish` | Verify and publish that draft, then update the tap | DS-003, DS-011 |
 
 ## Audit index · 2026-12-19
 
-All 17 items are implemented locally. No downstream release or cask has been published.
+The original 17 packaging decisions are listed below. DS-008 through DS-011
+cover automation. Live release and cask installation remain unverified.
 
 | # | Decision | Registry |
 |---|---|---|
@@ -38,7 +42,7 @@ All 17 items are implemented locally. No downstream release or cask has been pub
 | 11 | Read the update manifest from the fork's latest release | DS-005 |
 | 12 | Start at version `2.2.0`, downstream build `1` | DS-005 |
 | 13 | Require DeepTech signing identities before signing | DS-002 |
-| 14 | Share the tag, build and artifact format between packaging, Actions and Homebrew | DS-003, DS-005 |
+| 14 | Share the tag, build and artifact format between packaging, GitHub Releases and Homebrew | DS-003, DS-005 |
 | 15 | Isolate the macOS privileged daemon and socket | DS-006 |
 | 16 | Separate settings from upstream on each platform | DS-006 |
 | 17 | Point installation and troubleshooting agents to the fork | DS-007 |
@@ -74,51 +78,50 @@ Release requires Developer ID Application. A missing, ambiguous, ad hoc or
 wrong-team selection stops the build. The signed app must also satisfy the
 bundle ID and team requirement. No fallback to an installed app or personal team.
 
-Use the existing [installer](macos/install.sh) with `CONFIGURATION=debug`.
-Set `SIGN_IDENTITY` to the selected development fingerprint if necessary.
-[release.sh](macos/release.sh) requires an unambiguous Developer ID Application
-name and a Keychain notarization profile. It enforces release configuration,
-hardened runtime, timestamp, team, stapling and Gatekeeper checks.
-Local Keychain signing is the current route. The inherited CI route requires
-separate credential provisioning. No signing secrets were uploaded.
+`mise run dev` uses the [installer](macos/install.sh) with `CONFIGURATION=debug`.
+Set `SIGN_IDENTITY` to the development fingerprint if needed. Unset it before
+a release or supply the full Developer ID Application identity name.
+[release.sh](macos/release.sh) requires an unambiguous signing identity and
+a Keychain notarization profile. It checks the hardened runtime, timestamp,
+team, stapling and Gatekeeper assessments. Use `NOTARY_PROFILE` to override
+the local profile name `deeptailremote`. Signing keys stay in Keychain.
+GitHub authentication for drafts and publication uses the local `gh` CLI.
 
 **Verified.** A personal identity was rejected. The local Apple Development
 build passed strict verification. The [release tests](tests/macos/test_release_contract.py)
 cover the manifest and simulated signing, notarization and failure paths.
-No real Developer ID build, notarization or CI signing has been tested.
+Live Developer ID signing and notarization remain untested.
 
 **Retire** when distribution ends or a replacement process enforces the same
 publisher checks. Revisit the team only for a deliberate publisher transfer.
 
 ## DS-003 — Homebrew publication
 
-**Implemented locally · Fork only · Not deployed**
+**Implemented locally · 2026-12-19 · Fork only**
 
-[update-homebrew.yml](.github/workflows/update-homebrew.yml) runs after a stable
-release is published in `DeepTechSolutionsLLC/deep-tailremote`. It verifies the
-DMG digest from GitHub, app and DMG signatures, Gatekeeper assessments, team,
-bundle ID, marketing version and build. It dispatches `update-cask` to
-[DeepTechSolutionsLLC/homebrew-tap](https://github.com/DeepTechSolutionsLLC/homebrew-tap).
-Drafts and prereleases are excluded. The tap workflow must be deployed first.
+Keep publication under local control. The former [dispatch workflow](.github/disabled-workflows/update-homebrew.yml)
+is archived. The [local release helper](scripts/local_release.py) uses the
+trusted `scripts/update_cask.rb` from a sibling checkout of
+[homebrew-tap](https://github.com/DeepTechSolutionsLLC/homebrew-tap) or
+`HOMEBREW_TAP_DIR`. It generates the cask in a temporary directory using the
+current remote version. The updater rejects downgrades, conflicting checksums
+for the same build and unexpected URLs.
 
-In that repository, `scripts/update_cask.rb` and `test/update_cask_test.rb`
-own the template and URL, checksum, replay and downgrade checks. The first
-successful dispatch generates `Casks/deep-tailremote.rb`. The cask installs
-`DeepTailRemote.app` and links `Contents/MacOS/TailRemote` as `tailremote`.
-Uninstall targets the DS-001 app and DS-006 daemon. Check the resulting tap
-commit after dispatch. The dispatch itself does not prove installation.
+Before publishing, verify the GitHub digests, local checksums, update manifest,
+DMG and app signatures, Gatekeeper, DeepTech team, bundle ID and versions.
+After publication, update only `Casks/deep-tailremote.rb` on the tap's `main`
+via the Contents API, using the existing file SHA when present. An unchanged
+cask needs no write. Rerun `mise run publish` to retry a failed tap update
+from the same release files. No repository dispatch is needed.
 
-**Verified.** Workflow lint passed. The tap suite passed 9 tests and 103
-assertions. A local DMG fixture mounted successfully with the signed
-development app inside. The workflow checked its app signature, version,
-build and digest and produced the expected cask. Invalid tags, a mismatched
-build and a bad digest failed. Network calls, DMG signing verification,
-Gatekeeper and dispatch were simulated for this fixture.
+**Verified.** The earlier updater suite passed 9 tests with 103 assertions.
+See DS-011 for local publication checks. A real tap update and installation
+remain untested.
 
 The old upstream cask and its managed Brewfile entry were removed.
 The development install uses the local installer. Before switching to Brew,
 quit it and retire its user-local app and CLI link to avoid duplicate bundle
-IDs and conflicting links. Live dispatch, cask installation and upgrade await
+IDs and conflicting links. Live cask installation and upgrade await
 a signed release. Add the new cask to the managed Brewfile after the switch.
 
 **Retire** when another publisher updates the tap or Homebrew support ends.
@@ -180,12 +183,10 @@ Prevent incompatible upstream update offers. The old development build reported
 | Homebrew version | `2.2.0,1` |
 | macOS installer and update archive | `DeepTailRemote-2.2.0-arm64.dmg` and `DeepTailRemote-2.2.0-arm64.zip` |
 
-Set both fields in [Info.plist](macos/Packaging/Info.plist) for local packaging.
-[release.yml](.github/workflows/release.yml) accepts version and positive build
-separately, stamps the plist and prepares a draft. Publish separately so the
-DS-003 release event fires. DS-008 disables Cloudflare publication.
-[Windows packaging](windows/release.ps1) and [Windows CI](.github/workflows/build-windows.yml)
-share installer names. Windows and Linux source version defaults are 2.2.0.
+Set both fields in [Info.plist](macos/Packaging/Info.plist) before releasing.
+The local tasks use the committed values for the tag, asset names, manifest
+and cask. DS-011 replaces the former workflow inputs and plist stamping.
+Keep both versioned files and stable aliases with `SHA256SUMS.txt`.
 
 [generate-latest-json.mjs](scripts/generate-latest-json.mjs) produces
 `latest.json` for the tagged assets with SHA-256 values. Local packaging uses
@@ -255,127 +256,90 @@ Historical results, licenses, contributor credits and
 upstream resources remain attributed to their original source.
 
 **Verified.** Checked all nine README installation sections, CLI help and guide
-links locally. Published links depend on pushing the changes and publishing
-the release. **Retire** when installation and support return to upstream or a
+links locally. The macOS instructions now use the DS-011 tasks.
+
+**Retire** when installation and support return to upstream or a
 replacement guide covers the same fork-specific steps.
 
-## DS-008 — macOS-only releases and manual Windows and Linux builds
+## DS-008 — Archive all GitHub workflows
 
 **Implemented locally · 2026-12-19 · Fork only**
 
-Keep one manually triggered [release workflow](.github/workflows/release.yml).
-DeepTech currently distributes the macOS build, so a release should require
-only Apple signing and notarization credentials. The inputs are version,
-positive build number and optional release notes. Every dispatch now runs
-the signed macOS path. The former Windows test-signing default is disabled.
+Keep GitHub Actions out of the local release process and avoid automatic
+runner charges. The earlier selective trigger and macOS-only workflow edits
+are superseded. Preserve the four [upstream workflows](.github/disabled-workflows)
+byte for byte under their original names outside `.github/workflows/`.
+The fifth file, `update-homebrew.yml`, is the fork's inactive DS-003 reference.
+It has no upstream counterpart.
 
-The active jobs validate the DS-005 tag, build and test on macOS, then
-prepare a GitHub draft and attest the artifacts. [release.sh](macos/release.sh)
-supplies the macOS-only `latest.json`. The draft requires the DMG, ZIP and
-manifest. It includes SHA-256 checksums and unversioned download aliases.
-Publishing the draft separately triggers DS-003.
+**Verified.** Compared the four archived files with `upstream/main` at
+`ad11d54`. [Release tests](tests/macos/test_release_contract.py) check the
+archive and guard against active workflows. Before archiving, the
+[Linux host job](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50370268471/job/155395263987)
+passed. The [Windows build](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50370268265)
+passed tests but exceeded the installer size budget. This remains unresolved.
 
-**CI policy.** Keep the other host builds available for compatibility checks
-without running them on every relevant change to the macOS fork.
-
-- [Build Windows (Unsigned)](.github/workflows/build-windows.yml) runs only
-  via **Run workflow**. The push and pull request triggers are commented out.
-- [CI Checks](.github/workflows/ci-checks.yml) keeps path-based macOS, web
-  and shared TailRTC checks on pushes to `main`. Linux-only changes do not
-  trigger CI. **Run workflow** runs the full suite including the Arch Linux
-  host job. Web and TailRTC tests still use Ubuntu runners.
-
-**CI verification.** Before this change, the [Linux host job](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50370268471/job/155395263987)
-passed. The [Windows job](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50370268265)
-passed compilation and tests, then failed packaging because the 599,040-byte
-installer exceeded the 500,000-byte limit. The limit remains in place.
-Actionlint passed and local trigger checks confirmed manual-only host builds.
-Across 11 simulated cases, selection of macOS, web and TailRTC checks matched
-the previous workflow. Manual GitHub dispatches remain untested.
-
-**Restore or retire.** Keep the blocks marked `DS-008` commented during
-upstream merges and preserve the Linux job's manual dispatch condition.
-To restore automatic host checks, re-enable the Windows triggers and restore
-Linux push paths, component detection and the path-based job condition from
-`f5e562e`. Verify both builds before enabling them on pushes.
-To resume multi-platform releases, review and restore the
-inputs, metadata, signing gates, Windows/SignPath and Arch jobs, downloads,
-combined manifest, aliases and provenance subjects together. Replace the
-macOS-only job dependencies and checksum commands when restoring their
-counterparts. Restore Cloudflare R2 and Pages only after confirming the
-deployment targets and credentials. Retire this entry after verifying the
-replacement release path. Keep these distribution choices out of upstream PRs.
-
-**Verified locally.** Actionlint and all seven [release tests](tests/macos/test_release_contract.py)
-passed. A local simulation checked tag validation, macOS manifest generation,
-aliases, checksums, draft arguments and rejection of missing required assets.
-CI signing, notarization, attestations and publication remain untested.
+**Retire** only when hosted automation is deliberately restored. During
+upstream merges, mirror workflow changes in the archive and check that the
+active directory stays absent. Upstream release and moderation policies
+require review before any reactivation.
 
 ## DS-009 — Keep external pull requests open for review
 
 **Implemented locally · 2026-12-19 · Fork only**
 
-DeepTech reviews proposed changes from contributors and integrations such as
-[Blacksmith](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1).
-Keep [close-prs.yml](.github/disabled-workflows/close-prs.yml) outside
-`.github/workflows/` so opening or reopening a PR does not trigger the
-upstream rejection comment, closure or conversation lock. Keeping the file
-as a rename lets incoming edits follow it to the inactive directory.
+The [upstream auto-close workflow](.github/disabled-workflows/close-prs.yml)
+is archived unchanged. Its comment, close and lock steps stay inactive.
+The [PR template](.github/PULL_REQUEST_TEMPLATE.md), [issue forms](.github/ISSUE_TEMPLATE),
+[README](README.md) and [translations](docs/i18n) describe the fork's policy.
 
-The [PR template](.github/PULL_REQUEST_TEMPLATE.md) asks for changes and tests.
-The [issue forms](.github/ISSUE_TEMPLATE) allow links to proposed fixes.
-The [README](README.md) and [translations](docs/i18n) distinguish this fork's
-contribution guidance from upstream's policy.
+**Verified.** External [PR #1](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1)
+merged after archiving the workflow. DS-008 checks its location.
 
-**Verified locally.** Actionlint and YAML parsing passed. A simulated merge
-of Blacksmith PR #1 at `aa61e5c` applied its runner edit to the inactive
-file without a conflict. Neither tree contained an active PR closure or lock
-step. Opening a new external PR on GitHub remains untested.
-
-**Retire** if upstream removes the automation and the fork no longer needs
-separate guidance. During merges, check that no active workflow restores the
-close or lock steps. Keep this policy out of upstream contributions.
+**Retire** if upstream drops the automation and the guidance converges.
 
 ## DS-010 — Blacksmith runner sizes
 
-**Extended to Linux and Windows · 2026-12-19 · Fork only**
+**Inactive · Superseded by DS-008 and DS-011 · Fork only**
 
-GitHub-hosted macOS jobs repeatedly failed to acquire a runner.
 [PR #1](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1)
-moved macOS jobs to Blacksmith.
+moved macOS jobs to Blacksmith after GitHub runner allocation failures.
 [PR #2](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/2)
-added 4-vCPU Linux and Windows runners and Blacksmith checkout on Linux.
-Use the smallest [Blacksmith runners](https://docs.blacksmith.sh/blacksmith-runners/overview)
-for each existing OS and architecture to conserve the organization's
-shared monthly allowance.
+moved Linux and Windows too. The final hosted configuration (`f277faf`)
+used 2 vCPUs on Linux and Windows and 6 vCPUs on macOS. The archived YAML
+omits these overrides and the Blacksmith checkout substitutions. Removed
+the fork-only Actionlint runner configuration. No provider account settings
+were changed.
 
-| Workflow | Job | Blacksmith runner |
-|---|---|---|
-| [CI Checks](.github/workflows/ci-checks.yml) | `changes`, `web-checks`, `tailrtc-tests`, `build-linux` | `blacksmith-2vcpu-ubuntu-2604` |
-| [CI Checks](.github/workflows/ci-checks.yml) | `macos-tests` | `blacksmith-6vcpu-macos-15` |
-| [Build Windows](.github/workflows/build-windows.yml) | `build-windows` | `blacksmith-2vcpu-windows-2025` |
-| [Release](.github/workflows/release.yml) | `meta`, `publish` | `blacksmith-2vcpu-ubuntu-2604` |
-| [Release](.github/workflows/release.yml) | `build-macos` | `blacksmith-6vcpu-macos-26` |
-| [Homebrew](.github/workflows/update-homebrew.yml) | `notify-tap` | `blacksmith-6vcpu-macos-15` |
+**Historical verification.** [CI run #5](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50383115830)
+passed on the smaller runners. The manual builds and release path were
+untested at these sizes. Reassess cost and access before reintroducing
+hosted runners. Leave the archived upstream files unchanged.
 
-GitHub Actions still schedules the jobs. Keep the Blacksmith GitHub App
-authorized for this repository. The release and tap jobs use their existing
-GitHub secrets on Blacksmith when triggered. Preserve DS-008 triggers and
-the existing checkout actions. Keep [Actionlint](.github/actionlint.yaml)
-in sync with all four labels. The inactive [PR workflow](.github/disabled-workflows/close-prs.yml)
-also uses the 2-vCPU Linux label and stays disabled under DS-009.
+## DS-011 — Local mise tasks
 
-**Initial verification.** Actionlint passed.
-In [CI run #3](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50380943507)
-on `63dec98`, the [6-vCPU Blacksmith Mac](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50380943507/job/155433310241)
-passed all 157 host tests and seven release contract tests. Web and TailRTC
-passed. The Linux host job was skipped as intended. The macOS 26 release
-build, signing, notarization and Homebrew dispatch remain untested.
+**Implemented locally · 2026-12-19 · Fork only**
 
-**Runner sizing.** Actionlint passed. Comparing the parsed workflows with
-`1af21ff` confirmed only Linux and Windows runner sizes changed. The
-manual Linux and Windows builds on 2 vCPUs remain untested.
+Use [mise.toml](mise.toml) as the entry point. Local tests run before
+development installs and release builds. Reuse the existing Mbed TLS,
+Swift, web and [macOS packaging](macos/release.sh) scripts. Keep GitHub
+and tap operations in [local_release.py](scripts/local_release.py).
 
-**Retire** when the fork moves off Blacksmith. Update the runner labels,
-checkout actions and lint configuration together, then verify runner
-assignment and tests on each platform.
+Drafts require a clean checkout of the fork's remote `main` commit and an
+unused DS-005 tag. Review the draft and keep `macos/dist/` intact until
+publication succeeds. See [the release guide](docs/DEVELOPMENT.md#packaging--notarization-macos-release)
+for prerequisites and recovery. Local tests do not perform hosted artifact
+attestation, platform-specific Windows/Linux builds or the UI smoke run.
+
+**Verified locally.** `mise run test` passed 168 Swift, 125 JavaScript and
+13 Python tests. The [publication tests](tests/macos/test_local_release.py)
+cover mismatched artifacts, rejected drafts and recovery from a tap write
+failure. A temporary mise fixture exercised all four tasks with the real
+tap updater and simulated signing, GitHub and installation steps. A failed
+test blocked installation and release, altered assets blocked publication,
+and a repeat publish left the cask unchanged. No live draft, notarization,
+publication or tap write was attempted.
+
+**Retire** when upstream tooling covers the same test gates, DeepTech
+packaging, GitHub draft review and tap publication. Recheck DS-002,
+DS-003 and DS-005 before replacing these tasks.

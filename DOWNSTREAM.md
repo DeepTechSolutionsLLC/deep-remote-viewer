@@ -299,7 +299,7 @@ replacement release path. Keep these distribution choices out of upstream PRs.
 **Verified locally.** Actionlint and all seven [release tests](tests/macos/test_release_contract.py)
 passed. A local simulation checked tag validation, macOS manifest generation,
 aliases, checksums, draft arguments and rejection of missing required assets.
-GitHub-hosted signing, notarization, attestations and publication remain untested.
+CI signing, notarization, attestations and publication remain untested.
 
 ## DS-009 — Keep external pull requests open for review
 
@@ -325,3 +325,33 @@ step. Opening a new external PR on GitHub remains untested.
 **Retire** if upstream removes the automation and the fork no longer needs
 separate guidance. During merges, check that no active workflow restores the
 close or lock steps. Keep this policy out of upstream contributions.
+
+## DS-010 — Blacksmith runners for macOS jobs
+
+**Implemented locally · 2026-12-19 · Fork only**
+
+GitHub-hosted macOS jobs repeatedly failed to acquire a runner. Use the
+smallest [Blacksmith Mac](https://docs.blacksmith.sh/blacksmith-runners/overview)
+for each macOS job. Keep Linux and Windows on GitHub-hosted runners to
+preserve the organization's shared Blacksmith allowance.
+
+| Workflow | Job | Blacksmith runner |
+|---|---|---|
+| [CI Checks](.github/workflows/ci-checks.yml) | `macos-tests` | `blacksmith-6vcpu-macos-15` |
+| [Release](.github/workflows/release.yml) | `build-macos` | `blacksmith-6vcpu-macos-26` |
+| [Homebrew](.github/workflows/update-homebrew.yml) | `notify-tap` | `blacksmith-6vcpu-macos-15` |
+
+GitHub Actions still schedules the jobs. Keep the Blacksmith GitHub App
+authorized for this repository. The release and tap jobs use their existing
+GitHub secrets on Blacksmith when triggered. Preserve DS-008 triggers and
+the existing checkout actions. Keep [Actionlint](.github/actionlint.yaml)
+in sync with the two runner labels.
+
+**Verified locally.** Actionlint and all seven release contract tests passed.
+Comparing the parsed workflows with `main` confirmed that only these three
+runner selections changed. Live signing, notarization and tap dispatch
+remain untested.
+
+**Retire** when GitHub-hosted macOS capacity is reliable again or another
+provider replaces Blacksmith. Update the three labels and lint configuration,
+then verify runner assignment and the macOS tests before the next release.

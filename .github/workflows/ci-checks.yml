@@ -35,7 +35,7 @@ concurrency:
 jobs:
   changes:
     name: Detect Changed Paths
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     outputs:
       web: ${{ steps.filter.outputs.web }}
       tailrtc: ${{ steps.filter.outputs.tailrtc }}
@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Checkout repository
         if: github.event_name != 'workflow_dispatch'
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -119,10 +119,10 @@ jobs:
     name: Web Minifier & JS Tests
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Check web minifier
         run: python3 scripts/minify-web.py --check
@@ -137,10 +137,10 @@ jobs:
     name: TailRTC C Unit Tests (ASan/UBSan)
     needs: changes
     if: needs.changes.outputs.tailrtc == 'true'
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Cache Mbed TLS (Linux)
         uses: actions/cache@v4
@@ -168,11 +168,11 @@ jobs:
     needs: changes
     # DS-008: Even a push that selects every component must skip the Linux host.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Install Arch build dependencies
         run: |

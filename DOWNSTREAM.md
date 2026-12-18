@@ -74,7 +74,10 @@ login items, privacy approvals, update validation and the Homebrew transition.
 Keep the publisher consistent. [build.sh](macos/build.sh) matches valid Keychain
 identities to public certificates by fingerprint and checks the certificate OU
 for DeepTech Solutions FZE LLC (`SSA24RBZUK`). Debug requires Apple Development.
-Release requires Developer ID Application. A missing, ambiguous, ad hoc or
+Release requires Developer ID Application. The DeepTech
+[Account Holder](https://developer.apple.com/help/account/certificates/create-developer-id-certificates)
+must issue it. When using a signing request, import the issued certificate
+on the Mac that holds the matching private key. A missing, ambiguous, ad hoc or
 wrong-team selection stops the build. The signed app must also satisfy the
 bundle ID and team requirement. No fallback to an installed app or personal team.
 

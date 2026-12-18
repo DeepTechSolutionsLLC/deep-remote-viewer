@@ -338,7 +338,7 @@ close or lock steps. Keep this policy out of upstream contributions.
 
 ## DS-010 — Blacksmith runners for macOS jobs
 
-**Implemented locally · 2026-12-19 · Fork only**
+**Merged in [PR #1](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1) · 2026-12-19 · Fork only**
 
 GitHub-hosted macOS jobs repeatedly failed to acquire a runner. Use the
 smallest [Blacksmith Mac](https://docs.blacksmith.sh/blacksmith-runners/overview)
@@ -357,10 +357,13 @@ GitHub secrets on Blacksmith when triggered. Preserve DS-008 triggers and
 the existing checkout actions. Keep [Actionlint](.github/actionlint.yaml)
 in sync with the two runner labels.
 
-**Verified locally.** Actionlint and all seven release contract tests passed.
-Comparing the parsed workflows with `main` confirmed that only these three
-runner selections changed. Live signing, notarization and tap dispatch
-remain untested.
+**Verified.** Actionlint passed. Comparing the parsed workflows with
+`65e5033` confirmed that only these three runner selections changed.
+In [CI run #3](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50380943507)
+on `63dec98`, the [6-vCPU Blacksmith Mac](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50380943507/job/155433310241)
+passed all 157 host tests and seven release contract tests. Web and TailRTC
+passed. The Linux host job was skipped as intended. The macOS 26 release
+build, signing, notarization and Homebrew dispatch remain untested.
 
 **Retire** when GitHub-hosted macOS capacity is reliable again or another
 provider replaces Blacksmith. Update the three labels and lint configuration,

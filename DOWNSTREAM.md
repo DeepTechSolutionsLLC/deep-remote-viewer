@@ -336,18 +336,25 @@ step. Opening a new external PR on GitHub remains untested.
 separate guidance. During merges, check that no active workflow restores the
 close or lock steps. Keep this policy out of upstream contributions.
 
-## DS-010 — Blacksmith runners for macOS jobs
+## DS-010 — Blacksmith runner sizes
 
-**Merged in [PR #1](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1) · 2026-12-19 · Fork only**
+**Extended to Linux and Windows · 2026-12-19 · Fork only**
 
-GitHub-hosted macOS jobs repeatedly failed to acquire a runner. Use the
-smallest [Blacksmith Mac](https://docs.blacksmith.sh/blacksmith-runners/overview)
-for each macOS job. Keep Linux and Windows on GitHub-hosted runners to
-preserve the organization's shared Blacksmith allowance.
+GitHub-hosted macOS jobs repeatedly failed to acquire a runner.
+[PR #1](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1)
+moved macOS jobs to Blacksmith.
+[PR #2](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/2)
+added 4-vCPU Linux and Windows runners and Blacksmith checkout on Linux.
+Use the smallest [Blacksmith runners](https://docs.blacksmith.sh/blacksmith-runners/overview)
+for each existing OS and architecture to conserve the organization's
+shared monthly allowance.
 
 | Workflow | Job | Blacksmith runner |
 |---|---|---|
+| [CI Checks](.github/workflows/ci-checks.yml) | `changes`, `web-checks`, `tailrtc-tests`, `build-linux` | `blacksmith-2vcpu-ubuntu-2604` |
 | [CI Checks](.github/workflows/ci-checks.yml) | `macos-tests` | `blacksmith-6vcpu-macos-15` |
+| [Build Windows](.github/workflows/build-windows.yml) | `build-windows` | `blacksmith-2vcpu-windows-2025` |
+| [Release](.github/workflows/release.yml) | `meta`, `publish` | `blacksmith-2vcpu-ubuntu-2604` |
 | [Release](.github/workflows/release.yml) | `build-macos` | `blacksmith-6vcpu-macos-26` |
 | [Homebrew](.github/workflows/update-homebrew.yml) | `notify-tap` | `blacksmith-6vcpu-macos-15` |
 
@@ -355,16 +362,20 @@ GitHub Actions still schedules the jobs. Keep the Blacksmith GitHub App
 authorized for this repository. The release and tap jobs use their existing
 GitHub secrets on Blacksmith when triggered. Preserve DS-008 triggers and
 the existing checkout actions. Keep [Actionlint](.github/actionlint.yaml)
-in sync with the two runner labels.
+in sync with all four labels. The inactive [PR workflow](.github/disabled-workflows/close-prs.yml)
+also uses the 2-vCPU Linux label and stays disabled under DS-009.
 
-**Verified.** Actionlint passed. Comparing the parsed workflows with
-`65e5033` confirmed that only these three runner selections changed.
+**Initial verification.** Actionlint passed.
 In [CI run #3](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50380943507)
 on `63dec98`, the [6-vCPU Blacksmith Mac](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50380943507/job/155433310241)
 passed all 157 host tests and seven release contract tests. Web and TailRTC
 passed. The Linux host job was skipped as intended. The macOS 26 release
 build, signing, notarization and Homebrew dispatch remain untested.
 
-**Retire** when GitHub-hosted macOS capacity is reliable again or another
-provider replaces Blacksmith. Update the three labels and lint configuration,
-then verify runner assignment and the macOS tests before the next release.
+**Runner sizing.** Actionlint passed. Comparing the parsed workflows with
+`1af21ff` confirmed only Linux and Windows runner sizes changed. The
+manual Linux and Windows builds on 2 vCPUs remain untested.
+
+**Retire** when the fork moves off Blacksmith. Update the runner labels,
+checkout actions and lint configuration together, then verify runner
+assignment and tests on each platform.

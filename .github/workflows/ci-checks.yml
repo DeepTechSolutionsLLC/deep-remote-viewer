@@ -35,7 +35,7 @@ concurrency:
 jobs:
   changes:
     name: Detect Changed Paths
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     outputs:
       web: ${{ steps.filter.outputs.web }}
       tailrtc: ${{ steps.filter.outputs.tailrtc }}
@@ -119,7 +119,7 @@ jobs:
     name: Web Minifier & JS Tests
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     steps:
       - name: Checkout repository
         uses: useblacksmith/checkout@v1
@@ -137,7 +137,7 @@ jobs:
     name: TailRTC C Unit Tests (ASan/UBSan)
     needs: changes
     if: needs.changes.outputs.tailrtc == 'true'
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     steps:
       - name: Checkout repository
         uses: useblacksmith/checkout@v1
@@ -168,7 +168,7 @@ jobs:
     needs: changes
     # DS-008: Even a push that selects every component must skip the Linux host.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     container: archlinux:base-devel
     steps:
       - name: Checkout repository

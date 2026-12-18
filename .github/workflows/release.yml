@@ -42,7 +42,7 @@ env:
 
 jobs:
   meta:
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     permissions: {}
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -414,7 +414,7 @@ jobs:
     # if: needs.meta.outputs.signing_policy == 'release-signing'
     # needs: [meta, build-macos, build-windows, build-linux-arch]
     needs: [meta, build-macos]
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     permissions:
       contents: write
       id-token: write

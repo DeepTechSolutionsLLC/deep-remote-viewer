@@ -14,10 +14,11 @@ on:
       - 'tests/e2e/smoke/cdp.py'
       - 'tests/e2e/smoke/web_harness.py'
       - 'tests/e2e/smoke/__init__.py'
-      - 'tests/linux/test_tailhttp_contract.py'
+      # DS-008: Linux host checks run only on manual dispatch.
+      # - 'tests/linux/test_tailhttp_contract.py'
       - 'tests/macos/test_release_contract.py'
       - 'tailrtc/**'
-      - 'linux/**'
+      # - 'linux/**'
       - 'macos/**'
       - 'shared/**'
       - '.github/workflows/ci-checks.yml'
@@ -38,7 +39,6 @@ jobs:
     outputs:
       web: ${{ steps.filter.outputs.web }}
       tailrtc: ${{ steps.filter.outputs.tailrtc }}
-      linux: ${{ steps.filter.outputs.linux }}
       macos: ${{ steps.filter.outputs.macos }}
     steps:
       - name: Checkout repository
@@ -61,7 +61,6 @@ jobs:
             {
               echo "web=true"
               echo "tailrtc=true"
-              echo "linux=true"
               echo "macos=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
@@ -85,7 +84,6 @@ jobs:
 
           web=false
           tailrtc=false
-          linux=false
           macos=false
 
           while IFS= read -r f; do
@@ -96,7 +94,6 @@ jobs:
                 ;;
               web/*|scripts/minify-web*|scripts/minify_web_assets.py)
                 web=true
-                linux=true
                 macos=true
                 ;;
               tests/*.test.mjs|tests/clipboard-harness.mjs|tests/web_smoke.py|tests/e2e/smoke/*)
@@ -104,17 +101,9 @@ jobs:
                 ;;
               tailrtc/*)
                 tailrtc=true
-                linux=true
                 macos=true
                 ;;
-              shared/*)
-                linux=true
-                macos=true
-                ;;
-              linux/*|tests/linux/test_tailhttp_contract.py)
-                linux=true
-                ;;
-              macos/*|tests/macos/*|.github/workflows/release.yml)
+              shared/*|macos/*|tests/macos/*|.github/workflows/release.yml)
                 macos=true
                 ;;
             esac
@@ -123,7 +112,6 @@ jobs:
           {
             echo "web=$web"
             echo "tailrtc=$tailrtc"
-            echo "linux=$linux"
             echo "macos=$macos"
           } >> "$GITHUB_OUTPUT"
 
@@ -178,7 +166,8 @@ jobs:
   build-linux:
     name: Linux Host Build & Tests (Arch)
     needs: changes
-    if: needs.changes.outputs.linux == 'true'
+    # DS-008: Even a push that selects every component must skip the Linux host.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:

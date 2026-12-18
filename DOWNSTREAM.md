@@ -147,8 +147,8 @@ upstream is unsupported because the command and network ports are shared.
 **Verified.** The installed debug app passed the GUI smoke test and 500 seeded
 UI actions. Confirmed the served title, connected-title code, manifest, CLI and
 installed resources. Web minification and 125 JS tests passed. Windows language
-tests passed 2,821 checks compiled on macOS. Native Windows and Linux builds,
-physical phones, previously installed web apps, virtual display creation,
+tests passed 2,821 checks compiled on macOS. See DS-008 for native Windows
+and Linux CI results. Physical phones, previously installed web apps, virtual display creation,
 mounted release DMG and visual review in every locale remain untested.
 
 **Retire** if the product returns to upstream branding. Update DS-003 and
@@ -248,7 +248,7 @@ links locally. Published links depend on pushing the changes and publishing
 the release. **Retire** when installation and support return to upstream or a
 replacement guide covers the same fork-specific steps.
 
-## DS-008 — macOS-only release workflow
+## DS-008 — macOS-only releases and manual Windows and Linux builds
 
 **Implemented locally · 2026-12-19 · Fork only**
 
@@ -262,11 +262,32 @@ The active jobs validate the DS-005 tag, build and test on macOS, then
 prepare a GitHub draft and attest the artifacts. [release.sh](macos/release.sh)
 supplies the macOS-only `latest.json`. The draft requires the DMG, ZIP and
 manifest. It includes SHA-256 checksums and unversioned download aliases.
-Publishing the draft separately triggers DS-003. Regular push checks,
-including the separate unsigned Windows build, are unchanged.
+Publishing the draft separately triggers DS-003.
+
+**CI policy.** Keep the other host builds available for compatibility checks
+without running them on every relevant change to the macOS fork.
+
+- [Build Windows (Unsigned)](.github/workflows/build-windows.yml) runs only
+  via **Run workflow**. The push and pull request triggers are commented out.
+- [CI Checks](.github/workflows/ci-checks.yml) keeps path-based macOS, web
+  and shared TailRTC checks on pushes to `main`. Linux-only changes do not
+  trigger CI. **Run workflow** runs the full suite including the Arch Linux
+  host job. Web and TailRTC tests still use Ubuntu runners.
+
+**CI verification.** Before this change, the [Linux host job](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50370268471/job/155395263987)
+passed. The [Windows job](https://github.com/DeepTechSolutionsLLC/deep-tailremote/actions/runs/50370268265)
+passed compilation and tests, then failed packaging because the 599,040-byte
+installer exceeded the 500,000-byte limit. The limit remains in place.
+Actionlint passed and local trigger checks confirmed manual-only host builds.
+Across 11 simulated cases, selection of macOS, web and TailRTC checks matched
+the previous workflow. Manual GitHub dispatches remain untested.
 
 **Restore or retire.** Keep the blocks marked `DS-008` commented during
-upstream merges. To resume multi-platform releases, review and restore the
+upstream merges and preserve the Linux job's manual dispatch condition.
+To restore automatic host checks, re-enable the Windows triggers and restore
+Linux push paths, component detection and the path-based job condition from
+`f5e562e`. Verify both builds before enabling them on pushes.
+To resume multi-platform releases, review and restore the
 inputs, metadata, signing gates, Windows/SignPath and Arch jobs, downloads,
 combined manifest, aliases and provenance subjects together. Replace the
 macOS-only job dependencies and checksum commands when restoring their

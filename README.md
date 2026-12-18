@@ -243,6 +243,10 @@ See **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** for Apple notarization (`maco
 
 <br />
 
+## Contributing to DeepTailRemote
+
+Open a [pull request](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls) against the DeepTech fork. Describe the change and how you tested it.
+
 ## Upstream philosophy
 
 Broader Linux desktop support beyond Omarchy / Hyprland is next.

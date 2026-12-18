@@ -148,7 +148,11 @@ Consultez **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)** pour la notarisation Appl
 
 <br />
 
-## Philosophie
+## Contribuer à DeepTailRemote
+
+Ouvrez une [pull request](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls) dans le dépôt de DeepTech. Décrivez la modification et les tests effectués.
+
+## Philosophie du projet TailRemote d’origine
 
 La suite : un support plus large des environnements de bureau Linux au-delà d'Omarchy / Hyprland.
 

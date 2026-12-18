@@ -148,7 +148,11 @@ Apple 공증(`macos/release.sh`), 벤치마크, E2E 테스트 방법은 **[docs/
 
 <br />
 
-## 철학 및 로드맵
+## DeepTailRemote에 기여하기
+
+DeepTech 포크에 [풀 리퀘스트](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls)를 열고 변경 내용과 테스트 방법을 설명해 주세요.
+
+## 원본 TailRemote 프로젝트의 철학 및 로드맵
 
 다음 목표는 Omarchy / Hyprland를 넘어 더 넓은 Linux 데스크톱 환경 지원입니다.
 

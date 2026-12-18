@@ -148,7 +148,11 @@ Veja **[docs/DEVELOPMENT.md](../DEVELOPMENT.md)** para notarização Apple (`mac
 
 <br />
 
-## Filosofia
+## Contribuir com o DeepTailRemote
+
+Abra um [pull request](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls) no fork da DeepTech. Descreva a alteração e como você a testou.
+
+## Filosofia do projeto original TailRemote
 
 Próximo passo: suporte mais amplo para desktops Linux além do Omarchy / Hyprland.
 

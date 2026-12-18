@@ -148,7 +148,11 @@ Apple 公証（`macos/release.sh`）、ベンチマーク、E2E テスト手順�
 
 <br />
 
-## 設計思想とロードマップ
+## DeepTailRemote への貢献
+
+DeepTech のフォークに[プルリクエスト](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls)を作成し、変更内容とテスト方法を記載してください。
+
+## 開発元の TailRemote の設計思想とロードマップ
 
 次は Omarchy / Hyprland 以外のより幅広い Linux デスクトップ環境への対応を予定しています。
 

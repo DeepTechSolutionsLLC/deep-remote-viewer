@@ -148,7 +148,11 @@ Anleitungen für Apple-Notarisierung (`macos/release.sh`), Benchmarks und E2E-Te
 
 <br />
 
-## Philosophie
+## Zu DeepTailRemote beitragen
+
+Öffne einen [Pull Request](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls) im DeepTech-Fork. Beschreibe die Änderung und wie du sie getestet hast.
+
+## Philosophie des ursprünglichen TailRemote-Projekts
 
 Als Nächstes folgt eine breitere Linux-Desktop-Unterstützung über Omarchy / Hyprland hinaus.
 

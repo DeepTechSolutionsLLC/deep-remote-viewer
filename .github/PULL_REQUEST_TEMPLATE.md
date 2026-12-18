@@ -1,3 +1,7 @@
-> DeepTailRemote automatically closes external pull requests.
->
-> Please report bugs and feature requests in the [DeepTech repository](https://github.com/DeepTechSolutionsLLC/deep-tailremote/issues). Redact any private details from `tailremote status` before sharing it.
+## What changed and why?
+
+<!-- Link any related DeepTailRemote issues. -->
+
+## How did you test it?
+
+<!-- Include the platforms you tested. Redact private details from logs and tailremote status. -->

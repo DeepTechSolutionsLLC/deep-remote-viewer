@@ -148,7 +148,11 @@ Apple 公證（`macos/release.sh`）、基準測試與端對端測試指南請�
 
 <br />
 
-## 理念與規劃
+## 參與 DeepTailRemote 開發
+
+請向 DeepTech 的分支儲存庫提交 [Pull Request](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pulls)，並說明變更內容與測試方式。
+
+## 上游 TailRemote 專案的理念與規劃
 
 下一步將在 Omarchy / Hyprland 之外擴展對更多 Linux 桌面環境的支援。
 

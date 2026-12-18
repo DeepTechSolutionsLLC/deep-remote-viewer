@@ -238,9 +238,10 @@ plan. Verify no stale daemon or socket remains before changing the label.
 Prevent people and agents from installing upstream by mistake. The
 [README](README.md), [translations](docs/i18n), [development instructions](docs/DEVELOPMENT.md),
 [Windows instructions](windows/README.md), [SKILL.md](SKILL.md), [security policy](SECURITY.md),
-[issue templates](.github/ISSUE_TEMPLATE), [PR template](.github/PULL_REQUEST_TEMPLATE.md) and [PR message](.github/workflows/close-prs.yml)
-identify the fork. CLI and troubleshooting links in the native apps and viewer
-use the fork's guide. Historical results, licenses, contributor credits and
+[issue templates](.github/ISSUE_TEMPLATE) and [PR template](.github/PULL_REQUEST_TEMPLATE.md)
+identify the fork. DS-009 supersedes the automatic PR message. CLI and
+troubleshooting links in the native apps and viewer use the fork's guide.
+Historical results, licenses, contributor credits and
 upstream resources remain attributed to their original source.
 
 **Verified.** Checked all nine README installation sections, CLI help and guide
@@ -299,3 +300,28 @@ replacement release path. Keep these distribution choices out of upstream PRs.
 passed. A local simulation checked tag validation, macOS manifest generation,
 aliases, checksums, draft arguments and rejection of missing required assets.
 GitHub-hosted signing, notarization, attestations and publication remain untested.
+
+## DS-009 — Keep external pull requests open for review
+
+**Implemented locally · 2026-12-19 · Fork only**
+
+DeepTech reviews proposed changes from contributors and integrations such as
+[Blacksmith](https://github.com/DeepTechSolutionsLLC/deep-tailremote/pull/1).
+Keep [close-prs.yml](.github/disabled-workflows/close-prs.yml) outside
+`.github/workflows/` so opening or reopening a PR does not trigger the
+upstream rejection comment, closure or conversation lock. Keeping the file
+as a rename lets incoming edits follow it to the inactive directory.
+
+The [PR template](.github/PULL_REQUEST_TEMPLATE.md) asks for changes and tests.
+The [issue forms](.github/ISSUE_TEMPLATE) allow links to proposed fixes.
+The [README](README.md) and [translations](docs/i18n) distinguish this fork's
+contribution guidance from upstream's policy.
+
+**Verified locally.** Actionlint and YAML parsing passed. A simulated merge
+of Blacksmith PR #1 at `aa61e5c` applied its runner edit to the inactive
+file without a conflict. Neither tree contained an active PR closure or lock
+step. Opening a new external PR on GitHub remains untested.
+
+**Retire** if upstream removes the automation and the fork no longer needs
+separate guidance. During merges, check that no active workflow restores the
+close or lock steps. Keep this policy out of upstream contributions.

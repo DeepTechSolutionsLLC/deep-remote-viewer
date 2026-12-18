@@ -35,7 +35,7 @@ concurrency:
 jobs:
   changes:
     name: Detect Changed Paths
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     outputs:
       web: ${{ steps.filter.outputs.web }}
       tailrtc: ${{ steps.filter.outputs.tailrtc }}
@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Checkout repository
         if: github.event_name != 'workflow_dispatch'
-        uses: actions/checkout@v4
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
 
@@ -119,10 +119,10 @@ jobs:
     name: Web Minifier & JS Tests
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: useblacksmith/checkout@v1
 
       - name: Check web minifier
         run: python3 scripts/minify-web.py --check
@@ -137,10 +137,10 @@ jobs:
     name: TailRTC C Unit Tests (ASan/UBSan)
     needs: changes
     if: needs.changes.outputs.tailrtc == 'true'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: useblacksmith/checkout@v1
 
       - name: Cache Mbed TLS (Linux)
         uses: actions/cache@v4
@@ -168,11 +168,11 @@ jobs:
     needs: changes
     # DS-008: Even a push that selects every component must skip the Linux host.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     container: archlinux:base-devel
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: useblacksmith/checkout@v1
 
       - name: Install Arch build dependencies
         run: |
@@ -206,7 +206,7 @@ jobs:
     if: >-
       needs.changes.outputs.macos == 'true' &&
       (github.repository != 'LewisOrton/tailremote-dev' || github.event_name == 'workflow_dispatch')
-    runs-on: macos-15
+    runs-on: blacksmith-6vcpu-macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

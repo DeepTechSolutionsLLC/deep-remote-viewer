@@ -1,0 +1,16 @@
+[Unit]
+Description=Deep Remote Viewer Native Linux/Omarchy Host
+Documentation=https://github.com/DeepTechSolutionsLLC/deep-remote-viewer
+After=graphical-session.target pipewire.service wireplumber.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/drv up
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=hyprland-session.target

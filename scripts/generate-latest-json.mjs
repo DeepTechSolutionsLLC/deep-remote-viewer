@@ -31,27 +31,27 @@ const version = String(args.version || '').replace(/^v/, '');
 const tag = args.tag;
 if (!/^\d+\.\d+\.\d+$/.test(version) || !/^v\d+\.\d+\.\d+-build\.[1-9]\d*$/.test(tag) ||
     !tag.startsWith(`v${version}-build.`)) throw new Error('Expected matching vX.Y.Z-build.N tag');
-const repo = args.repo || 'DeepTechSolutionsLLC/deep-tailremote';
+const repo = args.repo || 'DeepTechSolutionsLLC/deep-remote-viewer';
 const artifactsDir = args['artifacts-dir'] || 'release-artifacts';
 const outputPath = args.output || 'latest.json';
 const notes = (typeof args.notes === 'string' && args.notes.trim()) ||
   (typeof args['notes-file'] === 'string' && existsSync(args['notes-file'])
     ? readFileSync(args['notes-file'], 'utf8').trim() : '') ||
-  `DeepTailRemote ${version}`;
+  `Deep Remote Viewer ${version}`;
 
 const files = existsSync(artifactsDir) ? readdirSync(artifactsDir) : [];
 
 const matchers = [
-  ['macos-arm64', (f) => f === `DeepTailRemote-${version}-arm64.zip`],
-  ['macos-x86_64', (f) => f === `DeepTailRemote-${version}-x86_64.zip`],
-  ['windows-x64-setup', (f) => f === `DeepTailRemote-${version}-windows-x64-setup.exe`],
-  ['windows-x64', (f) => f === `DeepTailRemote-${version}-windows-x64.zip`],
-  ['linux-arch-x86_64', (f) => /^tailremote-.*\.pkg\.tar\.zst$/.test(f)],
+  ['macos-arm64', (f) => f === `DeepRemoteViewer-${version}-arm64.zip`],
+  ['macos-x86_64', (f) => f === `DeepRemoteViewer-${version}-x86_64.zip`],
+  ['windows-x64-setup', (f) => f === `DeepRemoteViewer-${version}-windows-x64-setup.exe`],
+  ['windows-x64', (f) => f === `DeepRemoteViewer-${version}-windows-x64.zip`],
+  ['linux-arch-x86_64', (f) => /^drv-.*\.pkg\.tar\.zst$/.test(f)],
 ];
 
-const required = [`DeepTailRemote-${version}-arm64.zip`, `DeepTailRemote-${version}-arm64.dmg`];
+const required = [`DeepRemoteViewer-${version}-arm64.zip`, `DeepRemoteViewer-${version}-arm64.dmg`];
 if (!args['macos-only']) required.push(
-  `DeepTailRemote-${version}-windows-x64.zip`, `DeepTailRemote-${version}-windows-x64-setup.exe`);
+  `DeepRemoteViewer-${version}-windows-x64.zip`, `DeepRemoteViewer-${version}-windows-x64-setup.exe`);
 const missing = required.filter(name => !files.includes(name));
 if (missing.length) throw new Error('Missing release artifacts: ' + missing.join(', '));
 const platforms = {};

@@ -90,7 +90,7 @@ void tr_transfer_resolve_user_dir(const char *env_override, const char *subdir, 
         mkdir(out, 0755);
         return;
     }
-    snprintf(out, cap, "/tmp/tailremote-%s-%u", subdir, (unsigned)getuid());
+    snprintf(out, cap, "/tmp/drv-%s-%u", subdir, (unsigned)getuid());
     mkdir(out, 0700);
 }
 
@@ -332,7 +332,7 @@ int tr_transfer_open_temp(const char *dir, char *out_temp_path, size_t out_cap) 
         char rand_hex[25];
         if (!random_hex(rand_hex, 12)) return -1;
         char tmp[PATH_MAX];
-        int n = snprintf(tmp, sizeof(tmp), "%s/.tailremote.part.%s.tmp", dir, rand_hex);
+        int n = snprintf(tmp, sizeof(tmp), "%s/.drv.part.%s.tmp", dir, rand_hex);
         if (n <= 0 || (size_t)n >= sizeof(tmp) || (size_t)n >= out_cap) return -1;
 
         int flags = O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC;

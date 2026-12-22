@@ -1,0 +1,163 @@
+import AppKit
+import QuartzCore
+
+@MainActor
+final class HubWindow: NSWindow {
+    func repositionTrafficLights() {
+        let buttons: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
+        let xOffsets: [CGFloat] = [18, 38, 58]
+        // Position traffic lights at y=24pt from the top edge.
+        let targetCenterFromWindowTop: CGFloat = 24
+        if let titlebarView = standardWindowButton(.closeButton)?.superview,
+           let container = titlebarView.superview,
+           container.frame.height < HubTheme.titlebarHeight {
+            let delta = HubTheme.titlebarHeight - container.frame.height
+            var cf = container.frame
+            cf.size.height = HubTheme.titlebarHeight
+            if !((container.superview?.isFlipped) ?? false) {
+                cf.origin.y -= delta
+            }
+            container.frame = cf
+            titlebarView.frame = container.bounds
+        }
+        for (type, x) in zip(buttons, xOffsets) {
+            guard let btn = standardWindowButton(type), let superview = btn.superview else { continue }
+            var f = btn.frame
+            let targetTop = targetCenterFromWindowTop - f.height * 0.5
+            f.origin.x = x
+            f.origin.y = superview.isFlipped
+                ? targetTop
+                : max(2, superview.bounds.height - targetTop - f.height)
+            btn.setFrameOrigin(f.origin)
+        }
+    }
+
+    override func layoutIfNeeded() {
+        super.layoutIfNeeded()
+        repositionTrafficLights()
+    }
+}
+
+@MainActor
+final class MainWindowController: NSObject {
+    let model: HubViewModel
+    private(set) var window: HubWindow?
+    private var pollTimer: Timer?
+    private var peerTimer: Timer?
+    private var suppressNextBecomeKeyRefresh = false
+
+    init(model: HubViewModel) {
+        self.model = model
+    }
+
+    deinit {
+        pollTimer?.invalidate()
+        peerTimer?.invalidate()
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    func showSettings(_ page: SettingsPage? = nil) {
+        show(refreshPeers: false)
+        (window?.contentViewController as? HubViewController)?.workspace.showSettings(page)
+    }
+
+    func show(refreshPeers shouldRefresh: Bool = true) {
+        if window == nil {
+            let controller = HubViewController(model: model)
+            let win = HubWindow(contentViewController: controller)
+            win.title = AppLanguage.displayName
+            win.titleVisibility = .hidden
+            win.titlebarAppearsTransparent = true
+            win.titlebarSeparatorStyle = .none
+            win.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+            win.collectionBehavior.insert(.fullScreenNone)
+            win.isMovableByWindowBackground = true
+            win.isReleasedWhenClosed = false
+            win.setContentSize(NSSize(width: HubTheme.windowWidth, height: HubTheme.initialHeight))
+            win.contentMinSize = NSSize(width: HubTheme.minWidth, height: HubTheme.minHeight)
+            win.center()
+            #if !DRV_RELEASE_APP || DRV_UI_TEST
+            if !UITestHarness.isEnabled(CommandLine.arguments) {
+                win.setFrameAutosaveName("DeepRemoteViewerWorkspace")
+            }
+            #else
+            win.setFrameAutosaveName("DeepRemoteViewerWorkspace")
+            #endif
+            let nc = NotificationCenter.default
+            nc.addObserver(self, selector: #selector(windowDidResize(_:)), name: NSWindow.didResizeNotification, object: win)
+            nc.addObserver(self, selector: #selector(windowDidEndLiveResize(_:)), name: NSWindow.didEndLiveResizeNotification, object: win)
+            nc.addObserver(self, selector: #selector(windowDidBecomeKey(_:)), name: NSWindow.didBecomeKeyNotification, object: win)
+            nc.addObserver(self, selector: #selector(windowWillClose(_:)), name: NSWindow.willCloseNotification, object: win)
+            win.repositionTrafficLights()
+            window = win
+        }
+        #if !DRV_RELEASE_APP || DRV_UI_TEST
+        let uiTestMode = UITestHarness.isEnabled(CommandLine.arguments)
+        #else
+        let uiTestMode = false
+        #endif
+        if !uiTestMode { model.refreshLocal() }
+        (window?.contentViewController as? HubViewController)?.render(model.makeState())
+        suppressNextBecomeKeyRefresh = !shouldRefresh && !(window?.isKeyWindow ?? false)
+        NSApp.setActivationPolicy(.regular)
+        window?.makeKeyAndOrderFront(nil)
+        window?.repositionTrafficLights()
+        NSApp.activate(ignoringOtherApps: true)
+        if !uiTestMode { startPolling() }
+        if shouldRefresh && !uiTestMode {
+            model.refreshPeers()
+        }
+    }
+
+    @objc private func windowDidResize(_ notification: Notification) {
+        window?.repositionTrafficLights()
+    }
+
+    @objc private func windowDidEndLiveResize(_ notification: Notification) {
+        window?.repositionTrafficLights()
+    }
+
+    @objc private func windowDidBecomeKey(_ notification: Notification) {
+        #if !DRV_RELEASE_APP || DRV_UI_TEST
+        if UITestHarness.isEnabled(CommandLine.arguments) { return }
+        #endif
+        model.settings.refresh()
+        model.refreshLocal()
+        if suppressNextBecomeKeyRefresh {
+            suppressNextBecomeKeyRefresh = false
+            return
+        }
+        model.refreshViewingPeers()
+        model.refreshPeers()
+    }
+
+    @objc private func windowWillClose(_ notification: Notification) {
+        let closingWindow = notification.object as? NSWindow ?? window
+        if closingWindow === window {
+            pollTimer?.invalidate()
+            pollTimer = nil
+            peerTimer?.invalidate()
+            peerTimer = nil
+        }
+        // Hide Dock icon again once closed so Deep Remote Viewer stays quietly in the menu bar.
+        DispatchQueue.main.async {
+            let hasVisibleMainWindow = NSApp.windows.contains {
+                $0 !== closingWindow && $0.isVisible && $0.canBecomeMain && !($0 is NSPanel)
+            }
+            if !hasVisibleMainWindow {
+                NSApp.setActivationPolicy(.accessory)
+            }
+        }
+    }
+
+    private func startPolling() {
+        pollTimer?.invalidate()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.model.refreshLocal() }
+        }
+        peerTimer?.invalidate()
+        peerTimer = Timer.scheduledTimer(withTimeInterval: 8.0, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.model.refreshPeers(background: true) }
+        }
+    }
+}

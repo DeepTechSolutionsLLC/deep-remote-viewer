@@ -87,12 +87,12 @@ void tr_panel_update_direct_url_and_qr(tr_panel_state_t *st) {
 static bool autostart_desktop_path(char *out, size_t cap) {
     const char *xdg = getenv("XDG_CONFIG_HOME");
     if (xdg && xdg[0]) {
-        int n = snprintf(out, cap, "%s/autostart/tailremote.desktop", xdg);
+        int n = snprintf(out, cap, "%s/autostart/drv.desktop", xdg);
         return n > 0 && (size_t)n < cap;
     }
     const char *home = getenv("HOME");
     if (!home || !home[0]) return false;
-    int n = snprintf(out, cap, "%s/.config/autostart/tailremote.desktop", home);
+    int n = snprintf(out, cap, "%s/.config/autostart/drv.desktop", home);
     return n > 0 && (size_t)n < cap;
 }
 
@@ -121,8 +121,8 @@ bool tr_panel_autostart_set_enabled(bool enable) {
     fprintf(fp,
             "[Desktop Entry]\n"
             "Type=Application\n"
-            "Name=DeepTailRemote\n"
-            "Exec=tailremote up\n"
+            "Name=Deep Remote Viewer\n"
+            "Exec=drv up\n"
             "X-GNOME-Autostart-enabled=true\n");
     fclose(fp);
     return true;
@@ -392,7 +392,7 @@ static void populate_mock_peers(tr_panel_state_t *st) {
 
 void tr_panel_refresh_live_state(tr_panel_state_t *st, uint16_t host_port, bool fuzz_mode) {
     if (!st->version[0]) {
-        snprintf(st->version, sizeof(st->version), "%s", TAILREMOTE_VERSION);
+        snprintf(st->version, sizeof(st->version), "%s", DRV_VERSION);
     }
     if (st->direct_port == 0) {
         st->direct_port = 7444;
@@ -454,18 +454,18 @@ void tr_panel_populate_preview_state(tr_panel_state_t *st) {
     memset(st, 0, sizeof(*st));
     snprintf(st->hostname, sizeof(st->hostname), "omarchy-workstation");
     snprintf(st->url, sizeof(st->url), "https://omarchy-workstation.tail9a2f.ts.net:7443");
-    snprintf(st->version, sizeof(st->version), "%s", TAILREMOTE_VERSION);
+    snprintf(st->version, sizeof(st->version), "%s", DRV_VERSION);
     st->host_running = true;
     st->active_sessions = 0;
     st->display_count = 1;
     st->launch_at_login = true;
 
-    const char *preview_upd = getenv("TAILREMOTE_PREVIEW_UPDATE");
+    const char *preview_upd = getenv("DRV_PREVIEW_UPDATE");
     if (preview_upd && preview_upd[0]) {
         st->update_available = true;
         snprintf(st->update_latest, sizeof(st->update_latest), "%s", preview_upd);
         snprintf(st->update_release_url, sizeof(st->update_release_url),
-                 "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/tag/v%s", preview_upd);
+                 "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/tag/v%s", preview_upd);
     }
 
     st->share_tab = TR_TAB_TAILSCALE;

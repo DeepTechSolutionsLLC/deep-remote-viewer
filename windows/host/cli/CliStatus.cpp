@@ -117,7 +117,7 @@ int emitStatus(const JsonDoc& statusDoc, bool includePeers) {
     std::fprintf(stdout, "Device:   %s\n", status.str("name", "This PC").c_str());
     if (!version.empty()) {
         if (!availableVersion.empty() && availableVersion != version) {
-            std::fprintf(stdout, "Version:  %s (%s available; run `tailremote update`)\n",
+            std::fprintf(stdout, "Version:  %s (%s available; run `drv update`)\n",
                          version.c_str(), availableVersion.c_str());
         } else {
             std::fprintf(stdout, "Version:  %s\n", version.c_str());
@@ -307,7 +307,7 @@ int emitStatus(const JsonDoc& statusDoc, bool includePeers) {
         }
     }
     if (!actions.empty() || !hints.empty()) {
-        std::fputs("\nHelp:     https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md\n", stdout);
+        std::fputs("\nHelp:     https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-remote-viewer/main/SKILL.md\n", stdout);
     }
     std::fflush(stdout);
     return 0;
@@ -328,7 +328,7 @@ int runStatus() {
                 std::fprintf(stderr, "  - %s\n", line.c_str());
             }
         }
-        std::fputs("\nAction required:\n  - DeepTailRemote is not running. Run `tailremote start`.\n", stderr);
+        std::fputs("\nAction required:\n  - Deep Remote Viewer is not running. Run `drv start`.\n", stderr);
         std::fflush(stderr);
         return 1;
     }

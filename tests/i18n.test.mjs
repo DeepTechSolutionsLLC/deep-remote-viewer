@@ -71,8 +71,8 @@ async function withEnv({ languages = ['en-US'], storage, fetchImpl, baseUrl = 'h
   const origDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const origWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   const origFetch = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
-  const origBase = globalThis.__TAILREMOTE_I18N_BASE__;
-  const origTimeout = globalThis.__TAILREMOTE_I18N_TIMEOUT_MS__;
+  const origBase = globalThis.__DRV_I18N_BASE__;
+  const origTimeout = globalThis.__DRV_I18N_TIMEOUT_MS__;
 
   const dom = createFakeDom();
   const winListeners = new Map();
@@ -107,8 +107,8 @@ async function withEnv({ languages = ['en-US'], storage, fetchImpl, baseUrl = 'h
     configurable: true,
     value: fetchImpl,
   });
-  globalThis.__TAILREMOTE_I18N_BASE__ = baseUrl;
-  globalThis.__TAILREMOTE_I18N_TIMEOUT_MS__ = timeoutMs;
+  globalThis.__DRV_I18N_BASE__ = baseUrl;
+  globalThis.__DRV_I18N_TIMEOUT_MS__ = timeoutMs;
 
   try {
     const mod = await import(`${I18N_MODULE_URL}?case=${++caseSeq}`);
@@ -123,10 +123,10 @@ async function withEnv({ languages = ['en-US'], storage, fetchImpl, baseUrl = 'h
     restore('document', origDocument);
     restore('window', origWindow);
     restore('fetch', origFetch);
-    if (origBase === undefined) delete globalThis.__TAILREMOTE_I18N_BASE__;
-    else globalThis.__TAILREMOTE_I18N_BASE__ = origBase;
-    if (origTimeout === undefined) delete globalThis.__TAILREMOTE_I18N_TIMEOUT_MS__;
-    else globalThis.__TAILREMOTE_I18N_TIMEOUT_MS__ = origTimeout;
+    if (origBase === undefined) delete globalThis.__DRV_I18N_BASE__;
+    else globalThis.__DRV_I18N_BASE__ = origBase;
+    if (origTimeout === undefined) delete globalThis.__DRV_I18N_TIMEOUT_MS__;
+    else globalThis.__DRV_I18N_TIMEOUT_MS__ = origTimeout;
   }
 }
 
@@ -156,9 +156,9 @@ test('non-English cache hit applies synchronously with zero fetch', async () => 
   const storage = createMemoryStorage();
   const baseMod = await import(`${I18N_MODULE_URL}?case=${++caseSeq}`);
   storage.setItem(
-    `tailremote.i18n.ja.${baseMod.I18N_VERSION}`,
+    `drv.i18n.ja.${baseMod.I18N_VERSION}`,
     JSON.stringify({ 'conn.connect': '接続', 'stage.aria': 'リモートデスクトップ',
-      'conn.sameDevice': 'TailRemote メニュー', 'sas.requiresUnlock': 'DeepTailRemote 設定' }),
+      'conn.sameDevice': 'Deep Remote Viewer メニュー', 'sas.requiresUnlock': 'Deep Remote Viewer 設定' }),
   );
 
   await withEnv(
@@ -174,8 +174,8 @@ test('non-English cache hit applies synchronously with zero fetch', async () => 
       const pending = mod.initLanguage();
       assert.equal(dom.doc.documentElement.lang, 'ja');
       assert.equal(dom.elConnect.textContent, '接続');
-      assert.equal(mod.t('conn.sameDevice'), 'DeepTailRemote メニュー');
-      assert.equal(mod.t('sas.requiresUnlock'), 'DeepTailRemote 設定');
+      assert.equal(mod.t('conn.sameDevice'), 'Deep Remote Viewer メニュー');
+      assert.equal(mod.t('sas.requiresUnlock'), 'Deep Remote Viewer 設定');
       assert.equal(dom.elStage.attrs['aria-label'], 'リモートデスクトップ');
       assert.equal(dom.elPin.title, 'Pin toolbar (keep visible)');
       assert.equal(await pending, true);
@@ -194,6 +194,7 @@ test('non-English cache miss renders English immediately, fetches pack, caches, 
   await withEnv(
     {
       languages: ['zh-CN'],
+      baseUrl: null,
       fetchImpl: async (url) => {
         requests.push(url);
         return fetchPromise;
@@ -207,7 +208,7 @@ test('non-English cache miss renders English immediately, fetches pack, caches, 
       assert.equal(dom.doc.documentElement.lang, 'en');
       assert.equal(dom.elConnect.textContent, 'Connect');
       assert.equal(requests.length, 1);
-      assert.equal(requests[0], `https://test.local/i18n/zh-Hans.json?v=${mod.I18N_VERSION}`);
+      assert.equal(requests[0], `/i18n/zh-Hans.json?v=${mod.I18N_VERSION}`);
 
       resolveFetch({
         ok: true,
@@ -223,7 +224,7 @@ test('non-English cache miss renders English immediately, fetches pack, caches, 
       assert.equal(dom.elStage.attrs['aria-label'], '远程桌面');
       assert.deepEqual(changes, ['zh-Hans']);
 
-      const cached = JSON.parse(storage.getItem(`tailremote.i18n.zh-Hans.${mod.I18N_VERSION}`));
+      const cached = JSON.parse(storage.getItem(`drv.i18n.zh-Hans.${mod.I18N_VERSION}`));
       assert.equal(cached['conn.connect'], '连接');
     },
   );
@@ -232,8 +233,8 @@ test('non-English cache miss renders English immediately, fetches pack, caches, 
 test('stale-hash cache is ignored and evicted on fresh fetch while keeping other locales', async () => {
   const baseMod = await import(`${I18N_MODULE_URL}?case=${++caseSeq}`);
   const storage = createMemoryStorage({
-    'tailremote.i18n.ja.000000000000': JSON.stringify({ 'conn.connect': '古い' }),
-    [`tailremote.i18n.ko.${baseMod.I18N_VERSION}`]: JSON.stringify({ 'conn.connect': '연결' }),
+    'drv.i18n.ja.000000000000': JSON.stringify({ 'conn.connect': '古い' }),
+    [`drv.i18n.ko.${baseMod.I18N_VERSION}`]: JSON.stringify({ 'conn.connect': '연결' }),
   });
 
   await withEnv(
@@ -250,9 +251,9 @@ test('stale-hash cache is ignored and evicted on fresh fetch while keeping other
       assert.equal(dom.elConnect.textContent, 'Connect');
       assert.equal(await pending, true);
       assert.equal(dom.elConnect.textContent, '新しい接続');
-      assert.equal(storage.getItem('tailremote.i18n.ja.000000000000'), null);
-      assert.ok(storage.getItem(`tailremote.i18n.ja.${mod.I18N_VERSION}`));
-      assert.ok(storage.getItem(`tailremote.i18n.ko.${mod.I18N_VERSION}`));
+      assert.equal(storage.getItem('drv.i18n.ja.000000000000'), null);
+      assert.ok(storage.getItem(`drv.i18n.ja.${mod.I18N_VERSION}`));
+      assert.ok(storage.getItem(`drv.i18n.ko.${mod.I18N_VERSION}`));
     },
   );
 });

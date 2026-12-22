@@ -83,7 +83,7 @@ static void test_semver_comparisons(void) {
 static void test_manifest_parsing(void) {
     tr_update_info_t info;
 
-    /* Valid full latest.json with a downstream package */
+    /* Valid full latest.json with a DRV package */
     const char *full_json =
         "{"
         "  \"version\": \"2.2.0\","
@@ -91,7 +91,7 @@ static void test_manifest_parsing(void) {
         "  \"platforms\": {"
         "    \"linux-arch-x86_64\": {"
         "      \"version\": \"2.2.0\","
-        "      \"urls\": [\"https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/tailremote-2.2.0-1-x86_64.pkg.tar.zst\"],"
+        "      \"urls\": [\"https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/drv-2.2.0-1-x86_64.pkg.tar.zst\"],"
         "      \"sha256\": \"0123456789abcdef\""
         "    }"
         "  }"
@@ -101,8 +101,8 @@ static void test_manifest_parsing(void) {
     CHECK(strcmp(info.current, "2.1.0") == 0);
     CHECK(strcmp(info.latest, "2.2.0") == 0);
     CHECK(strcmp(info.notes, "Linux update notifications and bug fixes.") == 0);
-    CHECK(strcmp(info.release_url, "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/latest") == 0);
-    CHECK(strcmp(info.pkg_url, "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/tailremote-2.2.0-1-x86_64.pkg.tar.zst") == 0);
+    CHECK(strcmp(info.release_url, "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/latest") == 0);
+    CHECK(strcmp(info.pkg_url, "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/drv-2.2.0-1-x86_64.pkg.tar.zst") == 0);
 
     /* Up-to-date and downgrade cases */
     CHECK(tr_update_parse_manifest(full_json, strlen(full_json), "2.2.0", &info));
@@ -114,11 +114,11 @@ static void test_manifest_parsing(void) {
 
     /* Minimal manifest with custom releaseUrl */
     const char *min_json =
-        "{\"version\":\"v2.2.1\",\"releaseUrl\":\"https://tailremote.com/releases/v2.2.1\"}";
+        "{\"version\":\"v2.2.1\",\"releaseUrl\":\"https://example.test/releases/v2.2.1\"}";
     CHECK(tr_update_parse_manifest(min_json, strlen(min_json), "2.1.0", &info));
     CHECK(info.available == false);
     CHECK(strcmp(info.latest, "2.2.1") == 0);
-    CHECK(strcmp(info.release_url, "https://tailremote.com/releases/v2.2.1") == 0);
+    CHECK(strcmp(info.release_url, "https://example.test/releases/v2.2.1") == 0);
 
     /* Platform-specific version overrides top-level version */
     const char *plat_override =
@@ -132,7 +132,7 @@ static void test_manifest_parsing(void) {
         "{\"version\":\"2.2.0\",\"releaseUrl\":\"javascript:alert(1)\"}";
     CHECK(tr_update_parse_manifest(unsafe_url_json, strlen(unsafe_url_json), "2.1.0", &info));
     CHECK(info.available == false);
-    CHECK(strcmp(info.release_url, "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/latest") == 0);
+    CHECK(strcmp(info.release_url, "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/latest") == 0);
 
     /* Malformed JSON & invalid manifests */
     CHECK(!tr_update_parse_manifest("", 0, "2.1.0", &info));
@@ -149,16 +149,16 @@ static void test_command_formatting(void) {
     /* Trusted GitHub pkg URL is preserved and single-quoted */
     CHECK(tr_update_format_command(
         "2.2.0",
-        "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/tailremote-2.2.0-1-x86_64.pkg.tar.zst?download=1",
+        "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/drv-2.2.0-1-x86_64.pkg.tar.zst?download=1",
         cmd, sizeof(cmd)));
-    CHECK(strstr(cmd, "sudo pacman -U 'https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/tailremote-2.2.0-1-x86_64.pkg.tar.zst?download=1'") != NULL);
-    CHECK(strstr(cmd, "systemctl --user restart tailremote-host.service") != NULL);
+    CHECK(strstr(cmd, "sudo pacman -U 'https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/drv-2.2.0-1-x86_64.pkg.tar.zst?download=1'") != NULL);
+    CHECK(strstr(cmd, "systemctl --user restart drv-host.service") != NULL);
 
-    /* No fallback to an upstream, untrusted or guessed package. */
+    /* No fallback to an untrusted or guessed package. */
     CHECK(!tr_update_format_command("2.2.0", NULL, cmd, sizeof(cmd)));
-    CHECK(!tr_update_format_command("2.2.0", "https://github.com/LewisOrton/tailremote/releases/download/v2.2.0/a.pkg.tar.zst", cmd, sizeof(cmd)));
+    CHECK(!tr_update_format_command("2.2.0", "https://github.com/example/other/releases/download/v2.2.0/a.pkg.tar.zst", cmd, sizeof(cmd)));
     CHECK(!tr_update_format_command("2.2.0", "https://evil.example.com/pkg;rm -rf /", cmd, sizeof(cmd)));
-    CHECK(!tr_update_format_command("2.2.0", "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/a'b.pkg.tar.zst", cmd, sizeof(cmd)));
+    CHECK(!tr_update_format_command("2.2.0", "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/a'b.pkg.tar.zst", cmd, sizeof(cmd)));
 
     /* Invalid version fails */
     CHECK(!tr_update_format_command("2.2.0;id", NULL, cmd, sizeof(cmd)));
@@ -198,7 +198,7 @@ static void test_fetch_cancellation(void) {
 
     char url[128];
     snprintf(url, sizeof(url), "http://127.0.0.1:%u/latest.json", (unsigned)ntohs(addr.sin_port));
-    CHECK(setenv("TAILREMOTE_UPDATE_URL", url, 1) == 0);
+    CHECK(setenv("DRV_UPDATE_URL", url, 1) == 0);
 
     atomic_bool stop = false;
     cancel_ctx_t ctx = { .stop_flag = &stop, .result = true };
@@ -212,7 +212,7 @@ static void test_fetch_cancellation(void) {
     CHECK(pthread_join(th, NULL) == 0);
     int64_t elapsed = now_ms() - t0;
 
-    unsetenv("TAILREMOTE_UPDATE_URL");
+    unsetenv("DRV_UPDATE_URL");
     close(srv);
 
     CHECK(ctx.result == false);
@@ -221,8 +221,8 @@ static void test_fetch_cancellation(void) {
 
 static void test_terminal_argv_builder(void) {
     const char *argv[8];
-    const char *cmd = "sudo pacman -U 'https://dl.tailremote.com/releases/v2.2.0/pkg.zst'";
-    const char *script = "sudo pacman -U 'https://dl.tailremote.com/releases/v2.2.0/pkg.zst' || read";
+    const char *cmd = "sudo pacman -U 'https://download.example.test/releases/v2.2.0/pkg.zst'";
+    const char *script = "sudo pacman -U 'https://download.example.test/releases/v2.2.0/pkg.zst' || read";
 
     CHECK(tr_update_build_terminal_argv("omarchy-launch-floating-terminal-with-presentation",
                                         cmd, script, argv));
@@ -281,13 +281,13 @@ static void test_terminal_launch_fallthrough(void) {
     CHECK(setenv("PATH", tmpdir, 1) == 0);
 
     /* With only failing xdg-terminal-exec and ghostty in PATH, returns false so wl-copy fallback runs */
-    CHECK(!tr_update_launch_terminal("2.2.0", "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/tailremote-2.2.0-1-x86_64.pkg.tar.zst"));
+    CHECK(!tr_update_launch_terminal("2.2.0", "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/drv-2.2.0-1-x86_64.pkg.tar.zst"));
 
     /* Adding a working fallback terminal lets launch fall through and succeed */
     char foot_script[384];
     snprintf(foot_script, sizeof(foot_script), "#!/bin/sh\n: > '%s'\nexit 0\n", marker_path);
     write_exec_script(foot_path, foot_script);
-    CHECK(tr_update_launch_terminal("2.2.0", "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/v2.2.0-build.1/tailremote-2.2.0-1-x86_64.pkg.tar.zst"));
+    CHECK(tr_update_launch_terminal("2.2.0", "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/v2.2.0-build.1/drv-2.2.0-1-x86_64.pkg.tar.zst"));
     bool launched = false;
     for (int i = 0; i < 100; ++i) {
         if (access(marker_path, F_OK) == 0) {

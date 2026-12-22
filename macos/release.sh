@@ -36,15 +36,15 @@ arch=${ARCH:-$(uname -m)}
 version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Packaging/Info.plist)
 build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Packaging/Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]] || fail "Expected X.Y.Z and a positive build number"
-[[ "$arch" == arm64 ]] || fail "DeepTailRemote releases require arm64"
+[[ "$arch" == arm64 ]] || fail "Deep Remote Viewer releases require arm64"
 command -v node >/dev/null || fail "Node.js is required for latest.json"
 dist="$PWD/dist"
 mkdir -p "$dist"
 
 ../tailrtc/scripts/build_mbedtls_min.sh
-TAILREMOTE_UI_TEST=0 ./build.sh
-app="$PWD/.build/DeepTailRemote.app"
-base="DeepTailRemote-${version}-${arch}"
+DRV_UI_TEST=0 ./build.sh
+app="$PWD/.build/Deep Remote Viewer.app"
+base="DeepRemoteViewer-${version}-${arch}"
 zip_path="$dist/${base}.zip"
 tar_xz_path="$dist/${base}.tar.xz"
 dmg_path="$dist/${base}.dmg"
@@ -82,10 +82,10 @@ verify_codesign_metadata() {
 rm -f "$zip_path" "$tar_xz_path" "$dmg_path"
 rm -rf "$staging"
 mkdir -p "$staging"
-cp -R "$app" "$staging/DeepTailRemote.app"
+cp -R "$app" "$staging/Deep Remote Viewer.app"
 ln -s /Applications "$staging/Applications"
 
-hdiutil create -volname "DeepTailRemote" -srcfolder "$staging" -fs HFS+ -fsargs "-c c=64,a=16,e=16" -layout NONE -ov -format ULMO "$dmg_path" >/dev/null
+hdiutil create -volname "Deep Remote Viewer" -srcfolder "$staging" -fs HFS+ -fsargs "-c c=64,a=16,e=16" -layout NONE -ov -format ULMO "$dmg_path" >/dev/null
 rm -rf "$staging"
 
 codesign --force --sign "$SIGN_IDENTITY" --timestamp "$dmg_path"
@@ -118,7 +118,7 @@ else
     ls -lh "$dmg_path" "$zip_path"
 fi
 
-bin_bytes=$(stat -f%z "$app/Contents/MacOS/TailRemote")
+bin_bytes=$(stat -f%z "$app/Contents/MacOS/DeepRemoteViewer")
 web_bytes=$(find "$app/Contents/Resources/Web" -type f -exec stat -f%z {} + | awk '{s+=$1} END {print s+0}')
 dmg_bytes=$(stat -f%z "$dmg_path")
 xz_bytes=0

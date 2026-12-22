@@ -2,8 +2,8 @@
 import Foundation
 import PackageDescription
 
-let skipWebRTC = ProcessInfo.processInfo.environment["TAILREMOTE_SKIP_WEBRTC"] == "1"
-let localWebRTCPath = ProcessInfo.processInfo.environment["TAILREMOTE_WEBRTC_LOCAL_PATH"]
+let skipWebRTC = ProcessInfo.processInfo.environment["DRV_SKIP_WEBRTC"] == "1"
+let localWebRTCPath = ProcessInfo.processInfo.environment["DRV_WEBRTC_LOCAL_PATH"]
 
 var packageDeps: [Package.Dependency] = []
 var packageTargets: [Target] = []
@@ -99,21 +99,21 @@ packageTargets.append(contentsOf: [
         ]
     ),
     .target(name: "VirtualDisplay", linkerSettings: [.linkedFramework("CoreGraphics"), .linkedFramework("Foundation")]),
-    .executableTarget(name: "TailRemote", dependencies: ["CTailRTC", "VirtualDisplay"]),
-    .testTarget(name: "HostHTTPServerTests", dependencies: ["TailRemote"])
+    .executableTarget(name: "DeepRemoteViewer", dependencies: ["CTailRTC", "VirtualDisplay"]),
+    .testTarget(name: "HostHTTPServerTests", dependencies: ["DeepRemoteViewer"])
 ])
 
 if let webrtcDep {
     packageTargets.append(contentsOf: [
         .target(name: "RTCAudioDeviceSupport", dependencies: [webrtcDep]),
-        .testTarget(name: "MediaTransportTests", dependencies: ["TailRemote", "RTCAudioDeviceSupport", webrtcDep])
+        .testTarget(name: "MediaTransportTests", dependencies: ["DeepRemoteViewer", "RTCAudioDeviceSupport", webrtcDep])
     ])
 }
 
 let package = Package(
-    name: "DeepTailRemote",
+    name: "DeepRemoteViewer",
     platforms: [.macOS(.v13)],
-    products: [.executable(name: "TailRemote", targets: ["TailRemote"])],
+    products: [.executable(name: "DeepRemoteViewer", targets: ["DeepRemoteViewer"])],
     dependencies: packageDeps,
     targets: packageTargets
 )

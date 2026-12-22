@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import TailRemote
+@testable import DeepRemoteViewer
 
 final class HEVCLimitsTests: XCTestCase {
     func testVerifiedClientLevelOverridesConservativeSDPLevel93() {

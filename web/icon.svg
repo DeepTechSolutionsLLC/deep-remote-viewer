@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <title>DeepTailRemote</title>
+  <title>Deep Remote Viewer</title>
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2=".82" y2="1">
       <stop stop-color="#293f95"/><stop offset=".58" stop-color="#182668"/><stop offset="1" stop-color="#0b143d"/>

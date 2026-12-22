@@ -1,5 +1,5 @@
 import XCTest
-@testable import TailRemote
+@testable import DeepRemoteViewer
 
 final class PlatformDisplaysTests: XCTestCase {
     @MainActor

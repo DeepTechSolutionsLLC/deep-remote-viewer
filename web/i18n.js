@@ -1,4 +1,4 @@
-export const I18N_VERSION = 'b647256377b4';
+export const I18N_VERSION = 'da861dcbcb54';
 
 export const SUPPORTED_LOCALES = [
   'en',
@@ -13,9 +13,9 @@ export const SUPPORTED_LOCALES = [
 ];
 
 const SUPPORTED_SET = new Set(SUPPORTED_LOCALES);
-const DEFAULT_CDN_BASE = 'https://dl.tailremote.com/i18n';
+const DEFAULT_LOCALE_BASE = '/i18n';
 const DEFAULT_FETCH_TIMEOUT_MS = 4000;
-const STORAGE_PREFIX = 'tailremote.i18n.';
+const STORAGE_PREFIX = 'drv.i18n.';
 
 const EN_DICT = {
   "stage.aria": "Remote desktop",
@@ -58,7 +58,7 @@ const EN_DICT = {
   "conn.diagNoVideo": "Connected · waiting for video…",
   "conn.diagDecode": "Connected · starting video…",
   "conn.addVirtual": "Add virtual display",
-  "conn.sameDevice": "This is your own desktop. Choose another desktop from the DeepTailRemote menu.",
+  "conn.sameDevice": "This is your own desktop. Choose another desktop from the Deep Remote Viewer menu.",
   "conn.displayGone": "This display is no longer connected.",
   "conn.needScreenPerm": "Enable Screen Recording on the host to view its desktop.",
   "conn.noDisplay": "No display connected on this device.",
@@ -105,7 +105,7 @@ const EN_DICT = {
   "panel.off": "Off",
   "panel.on": "On",
   "panel.sendCad": "Send Ctrl+Alt+Del",
-  "sas.requiresUnlock": "Enable Remote Unlock in the Windows DeepTailRemote app to send Ctrl+Alt+Del.",
+  "sas.requiresUnlock": "Enable Remote Unlock in the Windows Deep Remote Viewer app to send Ctrl+Alt+Del.",
   "panel.advanced": "Advanced & diagnostics",
   "panel.codec": "Codec",
   "panel.automatic": "Automatic",
@@ -121,7 +121,7 @@ const EN_DICT = {
   "time.dayAgo": "{n}d ago",
   "wol.sentVia": "Wake packet sent via {host}",
   "wol.failed": "Could not wake device",
-  "panel.relayFixPrompt": "Read https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-tailremote/main/SKILL.md and diagnose why DeepTailRemote on {host} is relayed via {path}{detail}, then help me switch to a direct P2P connection.",
+  "panel.relayFixPrompt": "Read https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-remote-viewer/main/SKILL.md and diagnose why Deep Remote Viewer on {host} is relayed via {path}{detail}, then help me switch to a direct P2P connection.",
   "mode.retina": "Retina",
   "mode.retinaAria": "Retina scaling",
   "mode.retinaNote": "macOS uses 1× or 2× scaling.",
@@ -197,8 +197,7 @@ function validatePack(obj) {
   for (const [k, v] of Object.entries(obj)) {
     if (typeof v !== 'string') return null;
     if (!Object.prototype.hasOwnProperty.call(EN_DICT, k)) continue;
-    // Locale packs can come from the shared upstream CDN or an older cache.
-    out[k] = v.replace(/(?:Deep)?TailRemote/g, 'DeepTailRemote');
+    out[k] = v;
     count++;
   }
   return count > 0 ? out : null;
@@ -237,15 +236,15 @@ function writeCachedPack(lang, pack) {
 }
 
 function resolveBaseUrl() {
-  const custom = typeof globalThis !== 'undefined' ? globalThis.__TAILREMOTE_I18N_BASE__ : null;
+  const custom = typeof globalThis !== 'undefined' ? globalThis.__DRV_I18N_BASE__ : null;
   if (typeof custom === 'string' && custom.trim()) {
     return custom.trim().replace(/\/+$/, '');
   }
-  return DEFAULT_CDN_BASE;
+  return DEFAULT_LOCALE_BASE;
 }
 
 function resolveTimeoutMs() {
-  const custom = typeof globalThis !== 'undefined' ? globalThis.__TAILREMOTE_I18N_TIMEOUT_MS__ : null;
+  const custom = typeof globalThis !== 'undefined' ? globalThis.__DRV_I18N_TIMEOUT_MS__ : null;
   return Number.isFinite(custom) && custom > 0 ? custom : DEFAULT_FETCH_TIMEOUT_MS;
 }
 
@@ -432,7 +431,7 @@ export function initLanguage() {
 
 export function localizeError(raw, code, status) {
   if (code === 'vdd-not-installed') {
-    return "Virtual display isn't installed yet. Add it in DeepTailRemote on Windows.";
+    return "Virtual display isn't installed yet. Add it in Deep Remote Viewer on Windows.";
   }
   if (code === 'reverse-control') {
     return 'Another device is already controlling this host.';

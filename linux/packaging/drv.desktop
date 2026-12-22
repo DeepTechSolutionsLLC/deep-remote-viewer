@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Deep Remote Viewer
+Comment=Zero-client remote desktop over Tailscale
+Exec=/usr/bin/drv panel
+Icon=drv
+Terminal=false
+Categories=Network;RemoteAccess;

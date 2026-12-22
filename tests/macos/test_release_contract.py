@@ -11,9 +11,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_SH = REPO_ROOT / "macos" / "release.sh"
-RELEASE_YML = REPO_ROOT / ".github" / "disabled-workflows" / "release.yml"
 TEAM_ID = "SSA24RBZUK"
-DEV_ID = f"Developer ID Application: TailRemote Test ({TEAM_ID})"
+DEV_ID = f"Developer ID Application: DeepRemoteViewer Test ({TEAM_ID})"
 
 
 def _write_exe(path: Path, content: str) -> None:
@@ -21,35 +20,9 @@ def _write_exe(path: Path, content: str) -> None:
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 
-def _extract_step_block(yml: str, step_name: str) -> str:
-    marker = f"      - name: {step_name}\n"
-    start = yml.index(marker)
-    rest = yml[start + len(marker) :]
-    end = len(rest)
-    for idx, line in enumerate(rest.splitlines(keepends=True)):
-        if line.startswith("      - ") or (line.startswith("  ") and not line.startswith("    ")):
-            end = sum(len(l) for l in rest.splitlines(keepends=True)[:idx])
-            break
-    return rest[:end]
-
-
-def _extract_step_run(yml: str, step_name: str) -> str:
-    block = _extract_step_block(yml, step_name)
-    lines = block.splitlines()
-    for i, line in enumerate(lines):
-        if line.strip() == "run: |":
-            body = []
-            for sub in lines[i + 1 :]:
-                if sub and not sub.startswith("          "):
-                    break
-                body.append(sub[10:] if sub.startswith("          ") else "")
-            return "\n".join(body)
-    raise AssertionError(f"Could not find 'run: |' in step {step_name!r}")
-
-
 class MacOSReleaseContractTest(unittest.TestCase):
     def _run_release(self, env_overrides: dict[str, str | None], stub_env: dict[str, str] | None = None):
-        with tempfile.TemporaryDirectory(prefix="tailremote-release-test-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="drv-release-test-") as tmp:
             root = Path(tmp)
             (root / "scripts").mkdir()
             shutil.copy2(REPO_ROOT / "scripts/generate-latest-json.mjs", root / "scripts")
@@ -79,9 +52,9 @@ class MacOSReleaseContractTest(unittest.TestCase):
                 #!/bin/bash
                 set -euo pipefail
                 echo "build.sh SIGN_IDENTITY=${{SIGN_IDENTITY:-}} HARDENED_RUNTIME=${{HARDENED_RUNTIME:-}}" >> "{log_file}"
-                app="$PWD/.build/DeepTailRemote.app"
+                app="$PWD/.build/Deep Remote Viewer.app"
                 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Web"
-                printf 'binary' > "$app/Contents/MacOS/TailRemote"
+                printf 'binary' > "$app/Contents/MacOS/DeepRemoteViewer"
                 printf '<html></html>' > "$app/Contents/Resources/Web/index.html"
                 """,
             )
@@ -186,7 +159,7 @@ class MacOSReleaseContractTest(unittest.TestCase):
             env = {
                 "PATH": f"{stub_bin}:/usr/bin:/bin:/usr/sbin:/sbin",
                 "ARCH": "arm64",
-                "NOTARY_PROFILE": "tailremote-ci",
+                "NOTARY_PROFILE": "drv-ci",
                 "APPLE_TEAM_ID": TEAM_ID,
                 "STUB_IDENTITIES": f'  1) 0123456789ABCDEF "{DEV_ID}"\n     1 valid identities found',
                 "STUB_CODESIGN_META": default_meta,
@@ -211,14 +184,14 @@ class MacOSReleaseContractTest(unittest.TestCase):
             dist_files = sorted(p.name for p in (macos_dir / "dist").glob("*")) if (macos_dir / "dist").exists() else []
             return proc, calls, dist_files
 
-    def test_downstream_manifest_and_tag(self):
+    def test_release_manifest_and_tag(self):
         with (REPO_ROOT / "macos/Packaging/Info.plist").open("rb") as source:
             plist = plistlib.load(source)
         version = plist["CFBundleShortVersionString"]
         tag = f"v{version}-build.{plist['CFBundleVersion']}"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            base = f"DeepTailRemote-{version}-arm64"
+            base = f"DeepRemoteViewer-{version}-arm64"
             for ext in ("zip", "dmg"):
                 (root / f"{base}.{ext}").write_bytes(b"artifact")
             cmd = ["node", str(REPO_ROOT / "scripts/generate-latest-json.mjs"),
@@ -227,7 +200,7 @@ class MacOSReleaseContractTest(unittest.TestCase):
             manifest = json.loads((root / "latest.json").read_text())
             asset = manifest["platforms"]["macos-arm64"]
             self.assertEqual(asset["urls"], [
-                f"https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/{tag}/{base}.zip"
+                f"https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/{tag}/{base}.zip"
             ])
             self.assertEqual(asset["sha256"], hashlib.sha256(b"artifact").hexdigest())
             for bad_tag in (f"v{version}", f"v{version}-build.0", "v99.0.0-build.1"):
@@ -242,7 +215,7 @@ class MacOSReleaseContractTest(unittest.TestCase):
         self.assertIn("spctl -a -t exec -vvv", calls)
         self.assertIn("spctl -a -t open --context context:primary-signature -vvv", calls)
         self.assertIn("latest.json", dist_files)
-        self.assertTrue(any(f.startswith("DeepTailRemote-") and f.endswith("-arm64.dmg") for f in dist_files))
+        self.assertTrue(any(f.startswith("DeepRemoteViewer-") and f.endswith("-arm64.dmg") for f in dist_files))
         self.assertTrue(any(f.endswith(".zip") for f in dist_files))
         self.assertTrue(any(f.endswith(".tar.xz") for f in dist_files))
 
@@ -310,37 +283,7 @@ class MacOSReleaseContractTest(unittest.TestCase):
 
     def test_workflows_stay_disabled(self):
         active = REPO_ROOT / ".github" / "workflows"
-        self.assertFalse(any(active.glob("*.y*ml")), "Review incoming workflows under DS-008")
-        for name in ("ci-checks", "build-windows", "release", "update-homebrew", "close-prs"):
-            self.assertTrue((RELEASE_YML.parent / f"{name}.yml").is_file(), name)
-
-    def test_archived_release_workflow_enforces_fail_closed_macos_signing(self):
-        yml = RELEASE_YML.read_text(encoding="utf-8")
-
-        cert_run = _extract_step_run(yml, "Import Apple Developer ID certificate")
-        cert_proc = subprocess.run(
-            ["bash", "-euo", "pipefail", "-c", cert_run],
-            env={"PATH": "/usr/bin:/bin", "MACOS_CERT_P12": "", "MACOS_CERT_PASSWORD": ""},
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertNotEqual(cert_proc.returncode, 0)
-
-        notary_run = _extract_step_run(yml, "Store Apple notarytool profile")
-        notary_proc = subprocess.run(
-            ["bash", "-euo", "pipefail", "-c", notary_run],
-            env={"PATH": "/usr/bin:/bin", "APPLE_ID": "", "APPLE_TEAM_ID": "", "APPLE_APP_PASSWORD": ""},
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertNotEqual(notary_proc.returncode, 0)
-
-        build_step = _extract_step_block(yml, "Build and package macOS app")
-        self.assertIn("APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}", build_step)
-        self.assertIn("run: ./macos/release.sh", build_step)
-        self.assertIn("name: macos-arm64\n          if-no-files-found: error", yml)
+        self.assertFalse(active.exists(), "GitHub Actions must stay disabled")
 
 
 if __name__ == "__main__":

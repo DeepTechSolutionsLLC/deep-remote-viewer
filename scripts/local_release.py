@@ -1,4 +1,4 @@
-"""DeepTailRemote draft and tap publication. Invoke through mise from the repo root."""
+"""Deep Remote Viewer draft and tap publication. Invoke through mise from the repo root."""
 
 import argparse
 import base64
@@ -12,9 +12,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-REPO = "DeepTechSolutionsLLC/deep-tailremote"
+REPO = "DeepTechSolutionsLLC/deep-remote-viewer"
 TAP = "DeepTechSolutionsLLC/homebrew-tap"
-CASK = "Casks/deep-tailremote.rb"
+CASK = "Casks/deep-remote-viewer.rb"
 DIST = Path("macos/dist")
 TEAM = "SSA24RBZUK"
 
@@ -46,7 +46,7 @@ def sha(path):
 
 
 def artifacts(version, tag):
-    base = f"DeepTailRemote-{version}-arm64"
+    base = f"DeepRemoteViewer-{version}-arm64"
     dmg = DIST / f"{base}.dmg"
     archive = DIST / f"{base}.zip"
     manifest = DIST / "latest.json"
@@ -63,7 +63,7 @@ def artifacts(version, tag):
 def release_files(version, tag, prepare=False):
     dmg, archive, manifest = artifacts(version, tag)
     files = [dmg, archive, manifest]
-    tar = DIST / f"DeepTailRemote-{version}-arm64.tar.xz"
+    tar = DIST / f"DeepRemoteViewer-{version}-arm64.tar.xz"
     if tar.exists():
         files.append(tar)
     for path in files.copy():
@@ -86,13 +86,13 @@ def release_files(version, tag, prepare=False):
 
 def draft(version, tag, head, notes):
     if output("gh", "api", f"repos/{REPO}/commits/main", "--jq", ".sha") != head:
-        raise ValueError("Build the commit on the fork's remote main branch")
+        raise ValueError("Build the commit on the remote main branch")
     tags = output("gh", "api", f"repos/{REPO}/releases", "--paginate", "--jq", ".[].tag_name")
     refs = api(f"repos/{REPO}/git/matching-refs/tags/{tag}")
     if tag in tags.splitlines() or any(ref["ref"] == f"refs/tags/{tag}" for ref in refs):
         raise ValueError(f"Release or tag already exists for {tag}")
     env = os.environ.copy()
-    env.setdefault("NOTARY_PROFILE", "deeptailremote")
+    env.setdefault("NOTARY_PROFILE", "deep-remote-viewer")
     subprocess.run(["./macos/release.sh"], env=env, check=True)
     if notes:
         manifest = DIST / "latest.json"
@@ -101,7 +101,7 @@ def draft(version, tag, head, notes):
         manifest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
     files = release_files(version, tag, prepare=True)
-    title = f"DeepTailRemote {tag}"
+    title = f"Deep Remote Viewer {tag}"
     subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--target", head,
                     "--draft", "--title", title, "--notes", notes or title,
                     *files], check=True)
@@ -114,8 +114,8 @@ def verify_dmg(dmg, version, build, tmp):
     mount = tmp / "mount"
     subprocess.run(["hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, dmg], check=True)
     try:
-        app = mount / "DeepTailRemote.app"
-        requirement = team + ' and identifier "solutions.deeptech.tailremote"'
+        app = mount / "Deep Remote Viewer.app"
+        requirement = team + ' and identifier "solutions.deeptech.remoteviewer"'
         subprocess.run(["codesign", "--verify", "--deep", "--strict", "-R=" + requirement, app], check=True)
         subprocess.run(["spctl", "-a", "-t", "exec", app], check=True)
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
@@ -134,14 +134,14 @@ def prepare_cask(tmp, version, build, digest, url):
     current = next((entry for entry in entries if entry["path"] == CASK), None)
     path = tmp / CASK
     path.parent.mkdir()
-    payload = {"message": f"Update deep-tailremote to {version},{build}", "branch": "main"}
+    payload = {"message": f"Update deep-remote-viewer to {version},{build}", "branch": "main"}
     previous = None
     if current:
         payload["sha"] = current["sha"]
         blob = api(f"repos/{TAP}/git/blobs/{current['sha']}")
         previous = base64.b64decode(blob["content"])
         path.write_bytes(previous)
-    subprocess.run(["ruby", updater, "deep-tailremote", version, build, digest, url],
+    subprocess.run(["ruby", updater, "deep-remote-viewer", version, build, digest, url],
                    cwd=tmp, check=True)
     content = path.read_bytes()
     if content == previous:

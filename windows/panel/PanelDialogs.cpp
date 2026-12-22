@@ -531,7 +531,7 @@ void startUpdateInstall() {
                     if (sawInstalling) {
                         result->ok = true;
                     } else {
-                        result->error = "Lost connection to DeepTailRemote host during update.";
+                        result->error = "Lost connection to Deep Remote Viewer host during update.";
                     }
                     break;
                 }

@@ -14,7 +14,7 @@ namespace {
 struct Internet { HINTERNET value; ~Internet(){if(value) WinHttpCloseHandle(value);} };
 HINTERNET sharedSession() {
     static HINTERNET session = [] {
-        HINTERNET h = WinHttpOpen(L"TailRemote", WINHTTP_ACCESS_TYPE_NO_PROXY, nullptr, nullptr, 0);
+        HINTERNET h = WinHttpOpen(L"DeepRemoteViewer", WINHTTP_ACCESS_TYPE_NO_PROXY, nullptr, nullptr, 0);
         if (h) WinHttpSetTimeouts(h, 1500, 1500, 2000, 2000);
         return h;
     }();

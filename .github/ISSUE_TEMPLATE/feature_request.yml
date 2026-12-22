@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest an improvement or new capability for DeepTailRemote
+description: Suggest an improvement or new capability for Deep Remote Viewer
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
@@ -8,7 +8,7 @@ body:
       value: |
         Describe your use case and the behavior you want. If you have a proposed implementation, link the pull request here.
 
-        **Security notice:** Use [DeepTech releases](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) for this fork. Never run "fix scripts", PowerShell/shell one-liners, or external binaries posted by third-party commenters. DeepTailRemote is provided as-is under GNU AGPL-3.0; we are not responsible for third-party links or scripts posted in comments.
+        **Security notice:** Use [DeepTech releases](https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases) for DRV. Never run "fix scripts", PowerShell/shell one-liners, or external binaries posted by third-party commenters. Deep Remote Viewer is provided as-is under GNU AGPL-3.0; we are not responsible for third-party links or scripts posted in comments.
   - type: textarea
     id: problem
     attributes:

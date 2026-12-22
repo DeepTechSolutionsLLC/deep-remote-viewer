@@ -17,9 +17,9 @@ BEGIN
             VALUE "FileDescription", "@TV_FILE_DESCRIPTION@"
             VALUE "FileVersion", "@PROJECT_VERSION@"
             VALUE "InternalName", "@TV_INTERNAL_NAME@"
-            VALUE "LegalCopyright", "TailRemote Contributors (AGPL-3.0)"
+            VALUE "LegalCopyright", "DeepRemoteViewer Contributors (AGPL-3.0)"
             VALUE "OriginalFilename", "@TV_ORIGINAL_FILENAME@"
-            VALUE "ProductName", "DeepTailRemote"
+            VALUE "ProductName", "Deep Remote Viewer"
             VALUE "ProductVersion", "@PROJECT_VERSION@"
         END
     END

@@ -1,7 +1,15 @@
-# Changelog
+# Deep Remote Viewer changelog
 
-All notable changes to TailRemote are documented in this file.
-Each release section is the single source of truth for GitHub Release notes (extracted via `python3 scripts/extract-changelog.py <version>`).
+## Unreleased
+
+- Introduce the Deep Remote Viewer application identity, `drv` command and separate host settings.
+- Display sharing controls and device cards together on macOS. Choose a browser and manage Remote Unlock from Settings.
+- Serve translations from the host and remove the fixed Windows installer size limit.
+
+## Earlier releases
+
+The following historical notes describe the original project by Lewis Orton and contributors.
+Version numbers and performance measurements in these entries apply to those releases.
 
 ## v2.2.0 (2026-12-17)
 

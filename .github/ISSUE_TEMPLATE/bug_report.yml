@@ -10,7 +10,7 @@ body:
 
         **Note on Firefox:** Firefox has known upstream WebRTC limitations (lower frame rate, frame drops, and weaker hardware decoding compared to Chromium-based browsers). Please test in Chrome, Edge, Brave, or Vivaldi first, and do not open issues solely for Firefox streaming performance or dropped frames.
 
-        **Security notice:** Use [DeepTech releases](https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases) for this fork. Never run "fix scripts", PowerShell/shell one-liners, or external binaries posted by third-party commenters. DeepTailRemote is provided as-is under GNU AGPL-3.0; we are not responsible for third-party links or scripts posted in comments.
+        **Security notice:** Use [DeepTech releases](https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases) for DRV. Never run "fix scripts", PowerShell/shell one-liners, or external binaries posted by third-party commenters. Deep Remote Viewer is provided as-is under GNU AGPL-3.0; we are not responsible for third-party links or scripts posted in comments.
   - type: dropdown
     id: host_os
     attributes:
@@ -24,8 +24,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: DeepTailRemote Version
-      placeholder: "e.g. 2.1.0 (from menu bar / tray / tailremote --version)"
+      label: Deep Remote Viewer Version
+      placeholder: "e.g. 2.1.0 (from menu bar / tray / drv --version)"
     validations:
       required: true
   - type: dropdown
@@ -56,5 +56,5 @@ body:
     id: status
     attributes:
       label: "Diagnostic output (optional)"
-      description: "Paste the output of `tailremote status`, `Copy for AI` from the viewer overlay, or a plain-text crash stack trace (redact hostnames, IPs, and tokens). Do NOT attach `.dmp` memory dumps or public cloud-drive dump links here, as process dumps may contain private data; if a crash dump is needed, send it privately to `hello@lewiso.com` (deleted right after investigation)."
+      description: "Paste the output of `drv status`, `Copy for AI` from the viewer overlay, or a plain-text crash stack trace (redact hostnames, IPs, and tokens). Do NOT attach `.dmp` memory dumps or public cloud-drive dump links here, as process dumps may contain private data; if a crash dump is needed, send it privately to `hello@lewiso.com` (deleted right after investigation)."
       render: text

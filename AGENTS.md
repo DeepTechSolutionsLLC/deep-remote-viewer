@@ -1,48 +1,58 @@
-# Working on DeepTailRemote
+# Working on Deep Remote Viewer (DRV)
 
-Read [DOWNSTREAM.md](DOWNSTREAM.md) before editing or syncing with upstream.
-This fork tracks LewisOrton/tailremote. Prefer upstream behavior wherever possible.
-Reuse existing scripts and keep fork-specific automation separate. Keep changes suitable for upstream
-review separate from DeepTech packaging, identity, and distribution changes.
+DeepTech maintains DRV as an independent remote desktop application. Prioritize
+reliable connections, usability and maintainable features. Measure package sizes
+for diagnostics without imposing a fixed installer budget.
 
-- Use **DeepTailRemote** for all product branding, including `DeepTailRemote.app`,
-  installer volumes, release assets, the CLI's messages, native UI and viewer.
-  Preserve upstream attribution, the internal `TailRemote` executable and Swift
-  target, the `tailremote` command and the `deep-tailremote` cask token.
-- Keep release tags, plist versions, latest.json and the tap in sync (DS-003,
-  DS-005). Use only DeepTech credentials (DS-002) and fork update sources.
-  Keep the daemon, socket and settings separate from upstream (DS-006).
-- Update the registry in the same change as each intentional deviation.
-  Use a stable DS number and record the rationale, scope, affected files,
-  verification, upstream disposition, and removal conditions.
-- Distinguish decisions from shipped behavior. Record implementation and
-  test evidence only after the work is done. Keep untested cases explicit.
-- When integrating upstream, review active entries against the incoming
-  changes. Preserve implemented deviations and rerun the relevant checks.
-  If upstream supersedes a patch, link the upstream change and retire the
-  entry once the local patch is removed and the result verified.
-- Keep fork-specific files and changes out of upstream contributions.
-  Never record signing secrets or credentials in the registry.
+## Core engine maintenance
+
+Use [LewisOrton/tailremote](https://github.com/LewisOrton/tailremote) as a
+source of selected engine fixes. The shared starting point is
+`ad11d54aa2bdca07dc7a1bf3186b5a1128c199a8`. Keep this reference here only.
+There is no permanent upstream remote, fork-wide diff or patch registry.
+
+- Fetch a candidate by URL without tags and inspect its changes and dependencies.
+  Focus on TailRTC, TailHTTP, TailOpus and the corresponding host adapters.
+  Keep existing engine names, interfaces and file boundaries where practical.
+- Port only the relevant fixes. Keep the source commit and attribution in
+  the change description. Preserve AGPL and third-party notices. Leave
+  upstream UI, packaging, CI, release policy and distribution settings out.
+- Check protocol and API compatibility across the three hosts and the browser.
+  The wire value `service: "tailremote"` identifies compatible peers. Keep it
+  stable unless a coordinated protocol migration includes older devices.
+- Run engine tests, affected host tests and browser tests. Check audio and
+  video, input, clipboard, connection recovery and mixed versions as relevant.
+  Report which platforms and scenarios were actually exercised.
+
+## Product identity
+
+- Use **Deep Remote Viewer** in user-facing text and **DRV** in compact UI.
+  Use `Deep Remote Viewer.app`, executable and Swift target `DeepRemoteViewer`,
+  CLI `drv`, repository and Homebrew cask `deep-remote-viewer`.
+- Keep `solutions.deeptech.remoteviewer`, its `.daemon` service, the signed
+  peer check and `/var/run/deep-remote-viewer/input.sock` in sync. Never
+  silently transfer credentials, permission grants or privileged registrations.
+- Keep the host, browser, translations, packaging and support documentation
+  consistent. Ship translations from the same host as the viewer.
 
 ## macOS interface
 
-Use [layout B](docs/main-page-wireframes.html) for the Mac home screen and
-the [Settings design](docs/mac-redesign-wireframe.html) for preferences.
-Follow the placement and testing guidance in the [UX log](docs/VIEWER-PROPOSALS.md).
-Track proposals and local review there. Move accepted UX changes into the
-downstream registry after user testing and approval.
+Follow [layout B](docs/main-page-wireframes.html) for the home screen and
+[Settings](docs/mac-redesign-wireframe.html) for preferences. Use the
+[UX log](docs/VIEWER-PROPOSALS.md) for proposals, tests and user acceptance.
+Keep local verification separate from publication. Cover compact and wide
+windows, permission changes, localization, keyboard access and stale peer data.
 
-## Local development and distribution
+## Development and distribution
 
-- Use `mise run test` for local checks. `mise run dev` builds and launches
-  the debug app from `macos/.build` without testing or installing it.
-  See [development instructions](docs/DEVELOPMENT.md).
-- Keep release operations explicit. `mise run release` signs and notarizes
-  locally and uploads a GitHub draft. `mise run publish` makes it public
-  and updates the Homebrew tap. Neither is a test command. Follow DS-011.
-- Leave `.github/workflows/` absent. Archive upstream workflows under
-  `.github/disabled-workflows/` with their original filenames and contents
-  (DS-008). Keep the fork-only Homebrew workflow inactive too (DS-003).
-- After an upstream merge, compare the archive to the incoming upstream
-  workflow tree. Carry over changes, new files and removals, and check that
-  no workflow became active. Keep fork settings out of the archived YAML.
+- Follow the [development guide](docs/DEVELOPMENT.md). Use `mise run test`
+  for local checks and `mise run dev` to build and launch from `macos/.build`
+  without installing or running tests. Keep GitHub Actions disabled.
+- Sign only with DeepTech team `SSA24RBZUK`. Use Apple Development for debug
+  and Developer ID Application for distribution. Keep signing credentials in
+  Keychain and out of source control.
+- Keep plist versions, release tags, artifact names, checksums, `latest.json`
+  and the Homebrew tap consistent. Use DeepTech release sources exclusively.
+- Run release operations only when explicitly requested. `mise run release`
+  tests, signs and notarizes locally and uploads a GitHub draft. `mise run publish`
+  verifies and publishes the draft and updates the tap. Neither is a test command.

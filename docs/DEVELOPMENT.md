@@ -1,6 +1,6 @@
 # Development, Packaging & Testing
 
-This document covers building DeepTailRemote from source, signing/notarizing macOS releases, and running end-to-end tests.
+This document covers building Deep Remote Viewer from source, signing/notarizing macOS releases, and running end-to-end tests.
 
 ---
 
@@ -21,17 +21,17 @@ the JavaScript and macOS release tests. The release tests use fixtures.
 To run the debug app, add an Apple Development identity for
 DeepTech team `SSA24RBZUK` to Keychain. Set `SIGN_IDENTITY` to the certificate
 fingerprint if several identities match. Quit any running copy of
-DeepTailRemote first. The installed and debug builds share a bundle ID.
+Deep Remote Viewer first. The installed and debug builds share a bundle ID.
 
 ```sh
 mise run dev
 ```
 
 The dev task prepares Mbed TLS, runs [build.sh](../macos/build.sh) with
-`--debug`, and launches `macos/.build/DeepTailRemote.app` directly. It skips
-tests and leaves Applications folders and the `tailremote` CLI link alone.
+`--debug`, and launches `macos/.build/Deep Remote Viewer.app` directly. It skips
+tests and leaves Applications folders and the `drv` CLI link alone.
 Both builds use the same settings in
-`~/Library/Application Support/DeepTailRemote/settings.json`.
+`~/Library/Application Support/Deep Remote Viewer/settings.json`.
 
 ### Windows
 Requires CMake 3.24+ and Visual Studio 2022 Build Tools. See [windows/README.md](../windows/README.md) for full Windows setup and build instructions:
@@ -56,19 +56,21 @@ Production macOS, Windows, and Linux builds use the in-tree C `tailrtc/` engine.
 ```sh
 # macOS: build slim WebRTC.xcframework for the reference receiver / benchmark harness
 ./scripts/webrtc/build-macos.sh
-TAILREMOTE_WEBRTC_LOCAL_PATH=/path/to/WebRTC.xcframework swift test --package-path macos
+DRV_WEBRTC_LOCAL_PATH=/path/to/WebRTC.xcframework swift test --package-path macos
 ```
 
 ---
 
 ## Packaging & Notarization (macOS Release)
 
-The fork runs release tasks on the Mac. All GitHub workflows in this
-checkout are archived. See [DS-011](../DOWNSTREAM.md#ds-011--local-mise-tasks).
+Release tasks run locally on the Mac. GitHub Actions stay disabled.
+The app version X.Y.Z and build N produce tag `vX.Y.Z-build.N`, cask
+version `X.Y.Z,N` and assets such as `DeepRemoteViewer-X.Y.Z-arm64.dmg`.
+Increment the marketing version to offer in-app updates. A build-only
+increment identifies a rebuild for Homebrew.
 
-1. Set the version and positive build number in [Info.plist](../macos/Packaging/Info.plist)
-   using [DS-005](../DOWNSTREAM.md#ds-005--versions-and-updates). Start from a
-   clean checkout of the fork's published `main` commit. The tasks do not
+1. Set the version and positive build number in [Info.plist](../macos/Packaging/Info.plist).
+   Start from a clean checkout of the published `main` commit. The tasks do not
    commit or push application changes.
 2. Use a DeepTech **Developer ID Application** identity in Keychain.
    Unset a development `SIGN_IDENTITY` override. If selecting a release
@@ -76,7 +78,7 @@ checkout are archived. See [DS-011](../DOWNSTREAM.md#ds-011--local-mise-tasks).
    and optionally xz for the additional archive.
 3. Authenticate `gh` with write access to both DeepTech repositories.
    Store notarization credentials interactively once with
-   `xcrun notarytool store-credentials deeptailremote`. To use another
+   `xcrun notarytool store-credentials deep-remote-viewer`. To use another
    existing profile, set `NOTARY_PROFILE`.
 4. Keep a trusted checkout of `DeepTechSolutionsLLC/homebrew-tap` at
    `../homebrew-tap` or set `HOMEBREW_TAP_DIR` to its root. Publication
@@ -101,7 +103,7 @@ mise run publish
 ```
 
 This command makes the matching draft **public** and writes
-`Casks/deep-tailremote.rb` directly to the tap's `main` branch via GitHub's
+`Casks/deep-remote-viewer.rb` directly to the tap's `main` branch via GitHub's
 Contents API. It checks GitHub asset digests against the local files, verifies
 the manifest, signatures, Gatekeeper assessments, team, bundle and versions,
 and prepares the cask before publication. The tap updater rejects downgrades

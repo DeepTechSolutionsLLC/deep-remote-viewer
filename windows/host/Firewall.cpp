@@ -14,9 +14,9 @@ namespace {
 
 using Microsoft::WRL::ComPtr;
 
-constexpr wchar_t kLegacyRuleName[] = L"DeepTailRemote";
-constexpr wchar_t kUdpRuleName[] = L"DeepTailRemote (UDP)";
-constexpr wchar_t kTcpRuleName[] = L"DeepTailRemote (TCP)";
+constexpr wchar_t kLegacyRuleName[] = L"Deep Remote Viewer";
+constexpr wchar_t kUdpRuleName[] = L"Deep Remote Viewer (UDP)";
+constexpr wchar_t kTcpRuleName[] = L"Deep Remote Viewer (TCP)";
 constexpr long kAllProfiles =
     NET_FW_PROFILE2_DOMAIN | NET_FW_PROFILE2_PRIVATE | NET_FW_PROFILE2_PUBLIC;
 

@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 import XCTest
 
-@testable import TailRemote
+@testable import DeepRemoteViewer
 
 @MainActor
 final class HubWorkspaceTests: XCTestCase {

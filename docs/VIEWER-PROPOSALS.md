@@ -1,6 +1,6 @@
-# DeepTailRemote viewer proposals
+# Deep Remote Viewer viewer proposals
 
-UX-01 through UX-03 and UX-09 through UX-11 were accepted for main on 2026-12-23. See [DS-012 through DS-014](../DOWNSTREAM.md#ds-012--mac-sharing-panel-device-cards-and-settings). UX-04 through UX-08 are proposals. Use [layout B, Side by side](main-page-wireframes.html) for the Mac main window and its compact layout. The [earlier design](mac-redesign-wireframe.html) remains a reference for Settings and proposed viewer features. The [earlier viewer study](viewer-wireframe.html) also covers mobile.
+UX-01 through UX-03 and UX-09 through UX-11 were accepted for main on 2026-12-23. UX-04 through UX-08 are proposals. Use [layout B, Side by side](main-page-wireframes.html) for the Mac main window and its compact layout. The [earlier design](mac-redesign-wireframe.html) remains a reference for Settings and proposed viewer features. The [earlier viewer study](viewer-wireframe.html) also covers mobile.
 
 ## Extending the design
 
@@ -11,11 +11,11 @@ Choose the destination by asking which device the action changes.
 - **Settings** replaces the content in the same window. Use This Mac for host preferences and Viewer for preferences on the controlling Mac. A frequent choice such as the browser can also appear above the device cards. Both controls must share the same stored preference.
 - **Active viewer** owns controls that depend on the current session. Keep phone layout and gesture preferences on the phone.
 
-Add a stable UX ID below with scope, placement and acceptance checks. Update the [wireframe](main-page-wireframes.html) when navigation or layout changes. Only expose working controls in the app. Reuse [HubWorkspace](../macos/Sources/TailRemote/UI/HubWorkspace.swift), [DeviceOutline](../macos/Sources/TailRemote/UI/DeviceOutline.swift) and [SettingsView](../macos/Sources/TailRemote/UI/SettingsWindow.swift). Check wide and compact layouts, translated labels, keyboard access, and missing or stale data. Add behavior tests and extend the [GUI harness](../macos/Sources/TailRemote/UI/UITestHarness.swift) for new flows.
+Add a stable UX ID below with scope, placement and acceptance checks. Update the [wireframe](main-page-wireframes.html) when navigation or layout changes. Only expose working controls in the app. Reuse [HubWorkspace](../macos/Sources/DeepRemoteViewer/UI/HubWorkspace.swift), [DeviceOutline](../macos/Sources/DeepRemoteViewer/UI/DeviceOutline.swift) and [SettingsView](../macos/Sources/DeepRemoteViewer/UI/SettingsWindow.swift). Check wide and compact layouts, translated labels, keyboard access, and missing or stale data. Add behavior tests and extend the [GUI harness](../macos/Sources/DeepRemoteViewer/UI/UITestHarness.swift) for new flows.
 
 ## Regression checklist
 
-DS-012 covers UX-01, UX-10 and UX-11. DS-013 covers UX-03. DS-014 covers UX-02 and UX-09. Acceptance for main does not imply a published release.
+Acceptance for main does not imply a published release.
 
 | ID | Try in the macOS app | Expected result |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ DS-012 covers UX-01, UX-10 and UX-11. DS-013 covers UX-03. DS-014 covers UX-02 a
 
 On 2026-12-23, `mise run test` passed 188 Swift, 125 JavaScript and 13 Python tests plus web minification. [Hub tests](../macos/Tests/HostHTTPServerTests/HubWorkspaceTests.swift) cover card identity, refresh, stale actions, service reporting, missing permissions, QR invalidation and the 540-point breakpoint. A new test initially inherited the Mac’s permission grants. Explicit permission fixtures fixed it and the complete rerun passed.
 
-`mise run dev` launched the signed debug app from `macos/.build`. Signature verification and `python3 tests/macos/ui_smoke_fuzz.py --app macos/.build/DeepTailRemote.app` passed with 240 fuzz steps and no new crash reports. The smoke test checked sharing and browser control placement at 740 and 500 points, network changes, the port popover, Settings and appearance. An additional 400-step run on the Swift debug executable passed with seed 42891. I checked sample data in wide and compact layouts, including French labels, permission setup and LAN controls. The local device endpoint reported desktop hardware and enabled service registration on the latest launch. Registration alone does not establish lock-screen access.
+`mise run dev` launched the signed debug app from `macos/.build`. Signature verification and `python3 tests/macos/ui_smoke_fuzz.py --app macos/.build/Deep Remote Viewer.app` passed with 240 fuzz steps and no new crash reports. The smoke test checked sharing and browser control placement at 740 and 500 points, network changes, the port popover, Settings and appearance. An additional 400-step run on the Swift debug executable passed with seed 42891. I checked sample data in wide and compact layouts, including French labels, permission setup and LAN controls. The local device endpoint reported desktop hardware and enabled service registration on the latest launch. Registration alone does not establish lock-screen access.
 
 [Settings tests](../macos/Tests/HostHTTPServerTests/SettingsTests.swift) check appearance persistence, simulate service changes and use an isolated pasteboard. [Browser tests](../macos/Tests/HostHTTPServerTests/ViewerBrowserTests.swift) cover routing and preferences with isolated defaults. Scanning the new QR presentation with a physical phone, two-Mac status changes, live service registration and removal, locked sessions, login window and reboot access, external browser launch and window reuse against a real peer remain unverified.
 
@@ -52,11 +52,8 @@ On 2026-12-23, `mise run test` passed 188 Swift, 125 JavaScript and 13 Python te
 
 ## Reference for UX-04
 
-[Upstream #66](https://github.com/LewisOrton/tailremote/issues/66#issuecomment-7725035550) links to [anwarulislam/tailremote PR #1](https://github.com/anwarulislam/tailremote/pull/1). Reviewed [native forwarding](https://github.com/anwarulislam/tailremote/blob/9542990c140220fd0a13d64b335894fe00cb6f19/macos/Sources/TailRemote/Platform/ViewerShortcuts.swift) and the corresponding web changes by source inspection only. The native event tap checks the active browser, focused element and enclosing web origin against a trusted route. The web viewer decodes the forwarded events. A matching window title alone is insufficient. Evaluate compatibility with older hosts and unsupported browsers. Leave the contributor's packaging and workflow out.
+Earlier review of keyboard forwarding was by source inspection only. The native event tap checks the active browser, focused element and enclosing web origin against a trusted route. The web viewer decodes the forwarded events. A matching window title alone is insufficient. Evaluate compatibility with older hosts and unsupported browsers. Leave the contributor's packaging and workflow out.
 
-## Moving a proposal into the registry
+## Accepting a proposal
 
-1. Keep the UX ID stable. Link any future implementation issue or PR here. Record decisions separately from test results.
-2. Recheck upstream before implementation. If upstream already covers the request, link it and close the proposal once verified.
-3. After user testing and approval, update [DOWNSTREAM.md](../DOWNSTREAM.md) in the same change. Extend an existing entry only when the scope matches (review DS-004 for icons and DS-006 for isolation). Otherwise allocate the next free DS number. Link both ways.
-4. Record rationale, scope, affected files, upstream disposition, removal conditions, actual test evidence and untested cases. Keep implementation, local verification and release status distinct.
+Keep the UX ID stable. Record the scope, tests, remaining gaps and user approval here. Distinguish acceptance on main from a published release.

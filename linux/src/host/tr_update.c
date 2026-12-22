@@ -201,7 +201,7 @@ bool tr_update_is_safe_url(const char *url) {
 
 static bool is_trusted_pkg_url(const char *url) {
     if (!tr_update_is_safe_url(url)) return false;
-    static const char prefix[] = "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/download/";
+    static const char prefix[] = "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/download/";
     return strncmp(url, prefix, sizeof(prefix) - 1) == 0;
 }
 
@@ -256,7 +256,7 @@ bool tr_update_parse_manifest(const char *json, size_t json_len,
         snprintf(out->release_url, sizeof(out->release_url), "%s", rel_url);
     } else {
         snprintf(out->release_url, sizeof(out->release_url),
-                 "https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/latest");
+                 "https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/latest");
     }
 
     if (tr_jv_is_obj(linux_plat)) {
@@ -289,11 +289,11 @@ bool tr_update_format_command(const char *latest_version, const char *pkg_url,
         return false;
     }
 
-    // A version alone cannot identify the downstream build tag.
+    // A version alone cannot identify the release build tag.
     if (!pkg_url || !is_trusted_pkg_url(pkg_url)) return false;
 
     int n = snprintf(out, cap,
-                     "sudo pacman -U '%s' && systemctl --user restart tailremote-host.service",
+                     "sudo pacman -U '%s' && systemctl --user restart drv-host.service",
                      pkg_url);
     return n > 0 && (size_t)n < cap;
 }
@@ -377,14 +377,14 @@ bool tr_update_fetch(const char *current_version, const atomic_bool *stop_flag,
     if (!out || !current_version || !current_version[0]) return false;
     if (stop_flag && atomic_load(stop_flag)) return false;
 
-    const char *url = getenv("TAILREMOTE_UPDATE_URL");
+    const char *url = getenv("DRV_UPDATE_URL");
     if (!url || !url[0]) {
         url = TR_UPDATE_DEFAULT_URL;
     }
     if (!tr_update_is_safe_url(url)) return false;
 
     char ua[96];
-    snprintf(ua, sizeof(ua), "DeepTailRemote-Updater/%s", current_version);
+    snprintf(ua, sizeof(ua), "DeepRemoteViewer-Updater/%s", current_version);
 
     const char *argv[] = {
         "curl",

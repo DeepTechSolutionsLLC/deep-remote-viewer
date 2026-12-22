@@ -302,7 +302,7 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
         tr_text_style_t f_empty = f_hint;
         f_empty.align = TR_PANGO_ALIGN_CENTER;
         tr_panel_draw_text_box(g, cr,
-                               st->peers_scanning ? "Scanning devices..." : "No DeepTailRemote devices found",
+                               st->peers_scanning ? "Scanning devices..." : "No Deep Remote Viewer devices found",
                                l->peers_card.x + 16.0, l->peers_card.y + l->peers_card.h * 0.5 - 12.0,
                                l->peers_card.w - 32.0, 24.0, &f_empty, pal->fg_muted);
     } else {
@@ -499,7 +499,7 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
                                                   tr_panel_rgba_make(0, 0, 0, 0), 0.0);
             }
             char ver_str[72];
-            snprintf(ver_str, sizeof(ver_str), "v%s", st->version[0] ? st->version : TAILREMOTE_VERSION);
+            snprintf(ver_str, sizeof(ver_str), "v%s", st->version[0] ? st->version : DRV_VERSION);
             tr_panel_draw_text_box(g, cr, ver_str, (double)TR_OUTER_MARGIN, l->footer_version.y,
                                    l->footer_version.w, l->footer_version.h,
                                    &f_ver, ver_hot ? pal->fg_secondary : pal->fg_muted);

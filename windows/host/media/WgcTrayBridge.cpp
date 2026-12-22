@@ -69,14 +69,14 @@ struct Security {
 bool pipeName(std::wstring& out) {
     DWORD session{};
     if (!ProcessIdToSessionId(GetCurrentProcessId(), &session)) return false;
-    out = L"\\\\.\\pipe\\TailRemote.WgcBridge." + std::to_wstring(session);
+    out = L"\\\\.\\pipe\\DeepRemoteViewer.WgcBridge." + std::to_wstring(session);
     return true;
 }
 
 bool resourceName(const GUID& id, std::wstring& out) {
     wchar_t guid[40]{};
     if (!StringFromGUID2(id, guid, static_cast<int>(std::size(guid)))) return false;
-    out = std::wstring(L"Local\\TailRemote.WgcBridge.") + guid;
+    out = std::wstring(L"Local\\DeepRemoteViewer.WgcBridge.") + guid;
     return true;
 }
 
@@ -261,7 +261,7 @@ void runWgcTrayBridgeServer(const std::atomic_bool& quitting) {
     Security security;
     std::wstring name;
     if (!security.init() || !pipeName(name)) {
-        OutputDebugStringW(L"DeepTailRemote WGC tray bridge unavailable\n");
+        OutputDebugStringW(L"Deep Remote Viewer WGC tray bridge unavailable\n");
         return;
     }
     constexpr DWORD kMaxBridgeClients = 8;

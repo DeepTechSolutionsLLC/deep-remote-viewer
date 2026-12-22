@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>solutions.deeptech.tailremote</string>
+    <string>solutions.deeptech.remoteviewer</string>
     <key>CFBundleExecutable</key>
-    <string>TailRemote</string>
+    <string>DeepRemoteViewer</string>
     <key>CFBundleName</key>
-    <string>DeepTailRemote</string>
+    <string>Deep Remote Viewer</string>
     <key>CFBundleDisplayName</key>
-    <string>DeepTailRemote</string>
+    <string>Deep Remote Viewer</string>
     <key>CFBundleIconFile</key>
-    <string>DeepTailRemote.icns</string>
+    <string>DeepRemoteViewer.icns</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -25,7 +25,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>DeepTailRemote connects your browser to this Mac over your Tailscale network.</string>
+    <string>Deep Remote Viewer connects your browser to this Mac over your Tailscale network.</string>
     <key>NSAudioCaptureUsageDescription</key>
     <string>Stream this Mac’s system audio when the viewer turns sound on.</string>
 </dict>

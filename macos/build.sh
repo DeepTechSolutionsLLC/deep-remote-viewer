@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 
 configuration=${CONFIGURATION:-release}
-ui_test=${TAILREMOTE_UI_TEST:-0}
+ui_test=${DRV_UI_TEST:-0}
 for arg in "$@"; do
     case "$arg" in
         --release) configuration=release ;;
@@ -55,9 +55,9 @@ build_flags=(
 )
 if [[ "$configuration" == "release" ]]; then
     export TAILRTC_DTLS_SERVER_ONLY=1
-    build_flags+=(-Xswiftc -DTAILREMOTE_RELEASE_APP -Xswiftc -Osize -Xswiftc -whole-module-optimization -Xswiftc -Xfrontend -Xswiftc -enable-single-module-llvm-emission -Xswiftc -Xfrontend -Xswiftc -disable-reflection-metadata -Xswiftc -Xfrontend -Xswiftc -disable-async-frame-push-pop-metadata -Xswiftc -enforce-exclusivity=unchecked -Xcc -Oz -Xcc -flto=thin -Xcc -ffunction-sections -Xcc -fdata-sections -Xcc -fno-unwind-tables -Xcc -fno-asynchronous-unwind-tables -Xlinker -dead_strip -Xlinker -dead_strip_dylibs -Xlinker -no_exported_symbols -Xlinker -no_function_starts -Xlinker -no_compact_unwind -Xlinker -merge_zero_fill_sections)
+    build_flags+=(-Xswiftc -DDRV_RELEASE_APP -Xswiftc -Osize -Xswiftc -whole-module-optimization -Xswiftc -Xfrontend -Xswiftc -enable-single-module-llvm-emission -Xswiftc -Xfrontend -Xswiftc -disable-reflection-metadata -Xswiftc -Xfrontend -Xswiftc -disable-async-frame-push-pop-metadata -Xswiftc -enforce-exclusivity=unchecked -Xcc -Oz -Xcc -flto=thin -Xcc -ffunction-sections -Xcc -fdata-sections -Xcc -fno-unwind-tables -Xcc -fno-asynchronous-unwind-tables -Xlinker -dead_strip -Xlinker -dead_strip_dylibs -Xlinker -no_exported_symbols -Xlinker -no_function_starts -Xlinker -no_compact_unwind -Xlinker -merge_zero_fill_sections)
     if [[ "$ui_test" == "1" ]]; then
-        build_flags+=(-Xswiftc -DTAILREMOTE_UI_TEST)
+        build_flags+=(-Xswiftc -DDRV_UI_TEST)
     fi
     swift_frontend_help="$(swiftc -frontend -help-hidden 2>/dev/null || true)"
     for flag in \
@@ -100,24 +100,24 @@ if [[ "$configuration" == "release" ]]; then
     fi
     rm -rf "$ld_probe_dir"
 fi
-swift build -c "$configuration" --arch "$arch" --product TailRemote "${build_flags[@]}"
+swift build -c "$configuration" --arch "$arch" --product DeepRemoteViewer "${build_flags[@]}"
 products=$(swift build -c "$configuration" --arch "$arch" --show-bin-path)
-app="$PWD/.build/DeepTailRemote.app"
+app="$PWD/.build/Deep Remote Viewer.app"
 
 rm -rf "$app/Contents/Frameworks"
 mkdir -p "$app/Contents/"{MacOS,Resources,Library/LaunchDaemons}
 cp Packaging/Info.plist "$app/Contents/Info.plist"
 rm -f "$app/Contents/Resources/Assets.car"
-cp Packaging/DeepTailRemote.icns "$app/Contents/Resources/"
-cp Packaging/solutions.deeptech.tailremote.daemon.plist "$app/Contents/Library/LaunchDaemons/"
-cp "$products/TailRemote" "$app/Contents/MacOS/"
+cp Packaging/DeepRemoteViewer.icns "$app/Contents/Resources/"
+cp Packaging/solutions.deeptech.remoteviewer.daemon.plist "$app/Contents/Library/LaunchDaemons/"
+cp "$products/DeepRemoteViewer" "$app/Contents/MacOS/"
 rsync -a --delete ../web/ "$app/Contents/Resources/Web/"
 
 if [[ "$configuration" == "release" ]]; then
-    # Served dynamically (180x180 PNG cached from DeepTailRemote.icns) by Server.swift.
+    # Served dynamically (180x180 PNG cached from DeepRemoteViewer.icns) by Server.swift.
     rm -f "$app/Contents/Resources/Web/icon-180.png"
     python3 ../scripts/minify-web.py "$app/Contents/Resources/Web"
-    strip -N "$app/Contents/MacOS/TailRemote"
+    strip -N "$app/Contents/MacOS/DeepRemoteViewer"
 fi
 
 sign_flags=(--force --sign "$identity")
@@ -129,7 +129,7 @@ else
     sign_flags+=(--timestamp=none)
 fi
 codesign "${sign_flags[@]}" "$app"
-codesign --verify --deep --strict -R='anchor apple generic and identifier "solutions.deeptech.tailremote" and certificate leaf[subject.OU] = "SSA24RBZUK"' "$app"
+codesign --verify --deep --strict -R='anchor apple generic and identifier "solutions.deeptech.remoteviewer" and certificate leaf[subject.OU] = "SSA24RBZUK"' "$app"
 # Finder tracks the bundle's modification time when refreshing its icon.
 touch "$app"
 printf '%s\n' "$app"

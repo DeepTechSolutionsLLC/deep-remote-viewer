@@ -6,8 +6,8 @@
 #include "tr_tailscale.h"
 #include "wol/tr_wol.h"
 
-#ifndef TAILREMOTE_VERSION
-#define TAILREMOTE_VERSION "2.2.0"
+#ifndef DRV_VERSION
+#define DRV_VERSION "2.2.0"
 #endif
 
 typedef enum {

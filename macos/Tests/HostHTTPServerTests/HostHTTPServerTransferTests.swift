@@ -1,7 +1,7 @@
 import Foundation
 import os
 import XCTest
-@testable import TailRemote
+@testable import DeepRemoteViewer
 
 extension HostHTTPServerTests {
     func testHTTPTransferPacerStateMachine() {

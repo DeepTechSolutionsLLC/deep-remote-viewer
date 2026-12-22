@@ -1,10 +1,10 @@
-# Maintainer: DeepTailRemote <https://github.com/DeepTechSolutionsLLC/deep-tailremote>
-pkgname=tailremote-bin
+# Maintainer: Deep Remote Viewer <https://github.com/DeepTechSolutionsLLC/deep-remote-viewer>
+pkgname=drv-bin
 pkgver=@VERSION@
 pkgrel=1
 pkgdesc="Pure-C11 remote desktop host for Hyprland, Omarchy & Wayland over Tailscale"
 arch=('x86_64' 'aarch64')
-url="https://github.com/DeepTechSolutionsLLC/deep-tailremote"
+url="https://github.com/DeepTechSolutionsLLC/deep-remote-viewer"
 license=('AGPL-3.0-only')
 depends=('wayland' 'libpipewire' 'wl-clipboard' 'curl' 'openssl')
 optdepends=(
@@ -13,35 +13,35 @@ optdepends=(
     'waybar: Omarchy status bar module'
     'tailscale: zero-config Tailnet HTTPS access'
 )
-provides=('tailremote')
-conflicts=('tailremote')
-install=arch/tailremote.install
+provides=('drv')
+conflicts=('drv')
+install=arch/drv.install
 
-source_x86_64=("${pkgname}-${pkgver}-x86_64.tar.gz::${url}/releases/download/v${pkgver}/tailremote-linux-x86_64.tar.gz")
-source_aarch64=("${pkgname}-${pkgver}-aarch64.tar.gz::${url}/releases/download/v${pkgver}/tailremote-linux-aarch64.tar.gz")
+source_x86_64=("${pkgname}-${pkgver}-x86_64.tar.gz::${url}/releases/download/v${pkgver}/drv-linux-x86_64.tar.gz")
+source_aarch64=("${pkgname}-${pkgver}-aarch64.tar.gz::${url}/releases/download/v${pkgver}/drv-linux-aarch64.tar.gz")
 sha256sums_x86_64=('@SHA256_X86_64@')
 sha256sums_aarch64=('@SHA256_AARCH64@')
 
 package() {
-    install -Dm755 "${srcdir}/tailremote" "${pkgdir}/usr/bin/tailremote"
-    install -Dm644 "${srcdir}/tailremote-host.service" \
-        "${pkgdir}/usr/lib/systemd/user/tailremote-host.service"
-    install -Dm755 "${srcdir}/waybar-tailremote.sh" \
-        "${pkgdir}/usr/share/tailremote/waybar-tailremote.sh"
-    install -Dm644 "${srcdir}/tailremote.desktop" \
-        "${pkgdir}/usr/share/applications/tailremote.desktop"
+    install -Dm755 "${srcdir}/drv" "${pkgdir}/usr/bin/drv"
+    install -Dm644 "${srcdir}/drv-host.service" \
+        "${pkgdir}/usr/lib/systemd/user/drv-host.service"
+    install -Dm755 "${srcdir}/waybar-drv.sh" \
+        "${pkgdir}/usr/share/drv/waybar-drv.sh"
+    install -Dm644 "${srcdir}/drv.desktop" \
+        "${pkgdir}/usr/share/applications/drv.desktop"
     if [[ -d "${srcdir}/web" ]]; then
-        install -dm755 "${pkgdir}/usr/share/tailremote/web"
-        cp -a "${srcdir}/web/." "${pkgdir}/usr/share/tailremote/web/"
+        install -dm755 "${pkgdir}/usr/share/drv/web"
+        cp -a "${srcdir}/web/." "${pkgdir}/usr/share/drv/web/"
         if [[ -f "${srcdir}/web/icon.svg" ]]; then
             install -dm755 "${pkgdir}/usr/share/icons/hicolor/scalable/apps"
-            ln -s /usr/share/tailremote/web/icon.svg \
-                "${pkgdir}/usr/share/icons/hicolor/scalable/apps/tailremote.svg"
+            ln -s /usr/share/drv/web/icon.svg \
+                "${pkgdir}/usr/share/icons/hicolor/scalable/apps/drv.svg"
         fi
         if [[ -f "${srcdir}/web/icon-180.png" ]]; then
             install -dm755 "${pkgdir}/usr/share/icons/hicolor/180x180/apps"
-            ln -s /usr/share/tailremote/web/icon-180.png \
-                "${pkgdir}/usr/share/icons/hicolor/180x180/apps/tailremote.png"
+            ln -s /usr/share/drv/web/icon-180.png \
+                "${pkgdir}/usr/share/icons/hicolor/180x180/apps/drv.png"
         fi
     fi
     install -dm755 "${pkgdir}/usr/share/licenses/${pkgname}"

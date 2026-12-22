@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeepTailRemote • Mac redesign study</title>
+<title>Deep Remote Viewer • Mac redesign study</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:var(--foreground,CanvasText);font:14px/1.4 -apple-system,BlinkMacSystemFont,var(--font-sans,system-ui)}
@@ -121,7 +121,7 @@ input[type=number]{width:85px;padding:4px}
 <div class="window">
 <header>
 <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-<strong>DeepTailRemote</strong>
+<strong>Deep Remote Viewer</strong>
 <button class="small" id="top"></button>
 </header>
 <dialog id="serviceDialog" aria-labelledby="changeTitle"></dialog>
@@ -208,7 +208,7 @@ function shareView(){
 }
 function settingsView(){
  let detail='';
- if(page==='General') detail=field('Appearance','monitor',select('appearance','Appearance',['System','Light','Dark'],prefs.appearance))+field('Launch at login','online',toggle('login','Launch at login',prefs.login))+field('DeepTailRemote','monitor','v2.2.0')+button('update','Check for updates');
+ if(page==='General') detail=field('Appearance','monitor',select('appearance','Appearance',['System','Light','Dark'],prefs.appearance))+field('Launch at login','online',toggle('login','Launch at login',prefs.login))+field('Deep Remote Viewer','monitor','v2.2.0')+button('update','Check for updates');
  if(page==='Browser') detail=field('Open devices in','globe',browser())+field('Reuse viewer windows','windows',toggle('reuse','Reuse viewer windows',prefs.reuse))+'<p class="explain">Use this browser for all devices on m4mini. Reuse requires Accessibility access and a matching window.</p>';
  if(page==='Keyboard') detail=field('Forward shortcuts','keyboard',toggle('keyboard','Forward shortcuts',prefs.keyboard))+'<p class="explain">Forward Command shortcuts only while a trusted viewer has focus. Requires Accessibility access on m4mini.</p>'+field('Keep ⌘ Tab and ⌘ Q local','laptop',toggle('local','Keep app switching and quit local',prefs.local))+field('Pause forwarding','keyboard','⌃ ⇧ ⌘ .');
  if(page==='Windows') detail=field('Start with','windows',select('target','Start with',['Entire desktop','Finder · Downloads','Safari · Project notes','Terminal · zsh'],target))+'<p class="explain">Bring the chosen window forward on '+devices[current].name+'. The entire desktop stays visible.</p>';

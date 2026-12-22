@@ -22,7 +22,7 @@ struct InstallResult {
 };
 
 // Returns pinned 26.12.3 spec for Windows x64,
-// optionally overridden by https://github.com/DeepTechSolutionsLLC/deep-tailremote/releases/latest/download/latest.json drivers section.
+// optionally overridden by https://github.com/DeepTechSolutionsLLC/deep-remote-viewer/releases/latest/download/latest.json drivers section.
 DriverSpec resolveDriverSpec();
 
 // Queries the Virtual Display Driver (Root\MttVDD) device state.
@@ -55,14 +55,14 @@ bool isProcessElevated();
 InstallResult downloadAndInstallDriverSilent(int initialWidth, int initialHeight, bool createDisplay);
 
 // Downloads driver zip (GitHub -> CF R2 fallback), verifies SHA-256 & Authenticode,
-// and launches elevated `TailRemote.exe --install-vdd` via UAC.
+// and launches elevated `DeepRemoteViewer.exe --install-vdd` via UAC.
 InstallResult downloadAndInstallDriver(HWND parentHwnd,
                                        int initialWidth,
                                        int initialHeight,
                                        bool createDisplay,
                                        const std::function<void(const std::string&)>& onStage = nullptr);
 
-// Elevated entry point for `TailRemote.exe --install-vdd <stageDir> <initialCount> <width> <height>`.
+// Elevated entry point for `DeepRemoteViewer.exe --install-vdd <stageDir> <initialCount> <width> <height>`.
 int runInstallVdd(const std::vector<std::wstring>& args);
 
 } // namespace tv::vdd

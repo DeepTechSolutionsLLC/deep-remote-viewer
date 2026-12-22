@@ -28,7 +28,7 @@ class LocalReleaseTests(unittest.TestCase):
         self.api = self.enter_patch("local_release.api")
         self.head = "a" * 40
         self.tag = "v2.3.4-build.5"
-        self.zip = self.dist / "DeepTailRemote-2.3.4-arm64.zip"
+        self.zip = self.dist / "DeepRemoteViewer-2.3.4-arm64.zip"
         self.zip.write_bytes(b"updater")
         self.zip.with_suffix(".dmg").write_bytes(b"installer")
         url = f"https://github.com/{local.REPO}/releases"
@@ -57,7 +57,7 @@ class LocalReleaseTests(unittest.TestCase):
                                    "--target", self.head, "--draft"])
         self.assertIn(notes, cmd)
         self.assertEqual(json.loads((self.dist / "latest.json").read_text())["notes"], notes)
-        self.assertIn(self.dist / "DeepTailRemote-arm64.dmg", cmd)
+        self.assertIn(self.dist / "DeepRemoteViewer-arm64.dmg", cmd)
         self.assertIn(self.dist / "SHA256SUMS.txt", cmd)
 
     def test_existing_tag_or_wrong_commit_stops_before_build(self):
@@ -96,7 +96,7 @@ class LocalReleaseTests(unittest.TestCase):
         self.api.return_value = self.fixture()
         def mount(cmd, **kwargs):
             if cmd[:2] == ["hdiutil", "attach"]:
-                info = cmd[-2] / "DeepTailRemote.app/Contents/Info.plist"
+                info = cmd[-2] / "Deep Remote Viewer.app/Contents/Info.plist"
                 info.parent.mkdir(parents=True)
                 info.write_bytes(plistlib.dumps({"CFBundleShortVersionString": "2.3.4",
                                                 "CFBundleVersion": "6"}))
@@ -128,7 +128,7 @@ class LocalReleaseTests(unittest.TestCase):
         self.api.side_effect = [[{"path": local.CASK, "sha": "old-sha"}],
                                 {"content": base64.b64encode(b"old").decode()}]
         def update(cmd, cwd, **kwargs):
-            self.assertEqual(cmd[:3], ["ruby", updater, "deep-tailremote"])
+            self.assertEqual(cmd[:3], ["ruby", updater, "deep-remote-viewer"])
             self.assertEqual((cwd / local.CASK).read_bytes(), b"old")
             (cwd / local.CASK).write_bytes(b"new")
         self.run.side_effect = update

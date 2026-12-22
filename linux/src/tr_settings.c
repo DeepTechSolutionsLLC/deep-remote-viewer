@@ -31,18 +31,18 @@ bool tr_settings_config_dir(char *out, size_t cap) {
     if (!out || cap == 0) return false;
     const char *xdg = getenv("XDG_CONFIG_HOME");
     if (xdg && xdg[0]) {
-        int n = snprintf(out, cap, "%s/deeptailremote", xdg);
+        int n = snprintf(out, cap, "%s/deep-remote-viewer", xdg);
         return n > 0 && (size_t)n < cap;
     }
     const char *home = getenv("HOME");
     if (!home || !home[0]) return false;
-    int n = snprintf(out, cap, "%s/.config/deeptailremote", home);
+    int n = snprintf(out, cap, "%s/.config/deep-remote-viewer", home);
     return n > 0 && (size_t)n < cap;
 }
 
 bool tr_settings_path(char *out, size_t cap) {
     if (!out || cap == 0) return false;
-    const char *override = getenv("TAILREMOTE_SETTINGS_PATH");
+    const char *override = getenv("DRV_SETTINGS_PATH");
     if (override && override[0]) {
         int n = snprintf(out, cap, "%s", override);
         return n > 0 && (size_t)n < cap;

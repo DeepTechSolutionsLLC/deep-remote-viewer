@@ -104,7 +104,7 @@ final class TailRTCSession: MediaTransportSession {
         var encoderDisplayName: String = "VideoToolbox Low Latency"
     }
 
-    private static let logger = Logger(subsystem: "solutions.deeptech.remoteviewer", category: "TailRTC")
+    private static let logger = Logger(subsystem: AppIdentity.current.bundleID, category: "TailRTC")
     private static let maxPendingInboundDCBytes = 4 * 1024 * 1024
     private static let maxPendingInboundDCItems: Int = 256
     private static let livenessPollIntervalNs: UInt64 = 1_000_000_000

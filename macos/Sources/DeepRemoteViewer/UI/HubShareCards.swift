@@ -171,7 +171,7 @@ final class PortEditorViewController: NSViewController {
         textField.translatesAutoresizingMaskIntoConstraints = false
         textField.bezelStyle = .roundedBezel
         textField.font = NSFont.monospacedSystemFont(ofSize: 12.5, weight: .regular)
-        textField.placeholderString = "7444"
+        textField.placeholderString = String(DirectNetworkConfig.defaultPort)
         textField.stringValue = String(initialPort)
         textField.target = self
         textField.action = #selector(submitDraftAction(_:))
@@ -216,8 +216,7 @@ final class PortEditorViewController: NSViewController {
         guard !isApplying else { return }
         let lang = AppLanguage.shared
         let trimmed = textField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let num = Int(trimmed), (1024...65535).contains(num),
-              num != Int(TSAccess.localPort), num != TSAccess.remotePort else {
+        guard let num = Int(trimmed), AppIdentity.allowsDirectPort(num) else {
             setError(lang.t("direct.portInvalid"))
             return
         }

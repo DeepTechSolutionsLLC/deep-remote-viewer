@@ -27,14 +27,14 @@
 @implementation TVVirtualMonitor {
     CGVirtualDisplay *_display;
 }
-- (instancetype)initWithName:(NSString *)name {
+- (instancetype)initWithName:(NSString *)name serial:(uint32_t)serial {
     if ((self = [super init])) {
         CGVirtualDisplayDescriptor *descriptor = [CGVirtualDisplayDescriptor new];
         [descriptor setDispatchQueue:dispatch_get_main_queue()];
         descriptor.name = name;
         descriptor.vendorID = 0x5456;
         descriptor.productID = 1;
-        descriptor.serialNum = 1;
+        descriptor.serialNum = serial;
         descriptor.maxPixelsWide = 8192;
         descriptor.maxPixelsHigh = 8192;
         descriptor.sizeInMillimeters = CGSizeMake(520, 325);

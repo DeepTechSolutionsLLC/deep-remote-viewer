@@ -5,7 +5,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Releasing the last reference disconnects the monitor from WindowServer.
 @interface TVVirtualMonitor : NSObject
-- (nullable instancetype)initWithName:(NSString *)name;
+- (nullable instancetype)initWithName:(NSString *)name serial:(uint32_t)serial;
 @property(nonatomic, readonly) CGDirectDisplayID displayID;
 - (BOOL)setWidth:(NSUInteger)width height:(NSUInteger)height highDensity:(BOOL)highDensity
     NS_SWIFT_NAME(configure(width:height:hiDPI:));

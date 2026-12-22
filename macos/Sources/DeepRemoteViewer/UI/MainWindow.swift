@@ -335,6 +335,10 @@ final class HubViewController: NSViewController {
                 updater.retryInstall()
             }
         case .idle, .checking:
+            if AppIdentity.current.isDev {
+                next = HubTheme.makeLabel("DRV Dev", size: 12, weight: .medium, monospaced: true, color: .secondaryLabelColor)
+                break
+            }
             let btn = makeFooterHoverControl(hoverTint: .labelColor, hoverAlpha: 0.06)
             let versionLabel = HubTheme.makeLabel("v\(state.appVersion)", size: 12, weight: .medium, monospaced: true, color: .secondaryLabelColor)
             versionLabel.setContentCompressionResistancePriority(.required, for: .horizontal)

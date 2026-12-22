@@ -34,13 +34,14 @@ See [network setup and troubleshooting](SKILL.md) and the [security policy](SECU
 ## Develop on macOS
 
 With Xcode and a DeepTech development signing identity configured, quit any
-running DRV instance, then run the following from the repository root.
+running copy of **Deep Remote Viewer Dev**. Production can stay open. From the repository root run
 
 ```sh
 mise run dev
 ```
 
-This launches `macos/.build/Deep Remote Viewer.app` directly. Run
+This launches `macos/.build/Deep Remote Viewer Dev.app` directly. Use
+`mise exec -- drv-dev status` for Dev and `drv status` for production. Run
 `mise run test` separately. See [development and packaging](docs/DEVELOPMENT.md)
 for requirements, Windows and Linux builds, GUI checks and release steps.
 

@@ -125,7 +125,7 @@ enum SemVer {
 }
 
 struct InstalledAppBundle: Equatable, Sendable {
-    static let expectedBundleIdentifier = "solutions.deeptech.remoteviewer"
+    static let expectedBundleIdentifier = AppIdentity.production.bundleID
     static let expectedPackageType = "APPL"
 
     let bundleURL: URL

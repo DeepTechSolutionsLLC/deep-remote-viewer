@@ -27,18 +27,58 @@ the JavaScript and macOS release tests. The release tests use fixtures.
 
 To run the debug app, add an Apple Development identity for
 DeepTech team `SSA24RBZUK` to Keychain. Set `SIGN_IDENTITY` to the certificate
-fingerprint if several identities match. Quit any running copy of
-Deep Remote Viewer first. The installed and debug builds share a bundle ID.
+fingerprint if several identities match. Quit only the previous Dev instance.
+Production can stay open.
 
 ```sh
 mise run dev
+mise exec -- drv-dev status
+mise exec -- drv-dev stop
 ```
 
-The dev task prepares Mbed TLS, runs [build.sh](../macos/build.sh) with
-`--debug`, and launches `macos/.build/Deep Remote Viewer.app` directly. It skips
-tests and leaves Applications folders and the `drv` CLI link alone.
-Both builds use the same settings in
-`~/Library/Application Support/Deep Remote Viewer/settings.json`.
+The dev task runs [build.sh](../macos/build.sh) with `--debug` and launches
+`macos/.build/Deep Remote Viewer Dev.app`. It skips tests and installation.
+The checkout's mise environment adds `macos/.build/bin` for `drv-dev`.
+The installed `drv` and the Homebrew cask always target production.
+
+| macOS | Production | Development |
+|---|---|---|
+| App | Deep Remote Viewer | Deep Remote Viewer Dev |
+| Bundle ID | `solutions.deeptech.remoteviewer` | `solutions.deeptech.remoteviewer.dev` |
+| Local API | 17581 | 17582 |
+| Tailscale HTTPS | 7443 | 7445 |
+| LAN / VPN default | 7444 | 7446 |
+| Input socket | `/var/run/deep-remote-viewer/input.sock` | `/var/run/deep-remote-viewer-dev/input.sock` |
+
+Each app stores `settings.json` under its own name in
+`~/Library/Application Support`. Leave `DRV_SETTINGS_PATH` unset unless
+testing with a separate file per process. Direct access links and cookies are
+independent. Use different LAN ports if overriding the defaults. Both apps
+discover production peers on 7443. Open the Dev host's own link or QR code
+to reach it on 7445. If that port already serves another application,
+DRV reports the conflict and leaves the existing route alone.
+
+Grant Screen Recording and Accessibility separately for Dev. Its launch at
+login and Remote Unlock settings are opt-in. Its daemon label appends
+`.daemon` to the Dev bundle ID. Dev never checks for or installs releases.
+The apps share the physical desktop, keyboard, pointer and system clipboard.
+
+#### Test both macOS hosts together
+
+Quit both apps first. Both test bundles use Apple Development signing,
+including the one built with production settings. These commands do not
+publish, install or notarize either app.
+
+```sh
+./macos/build.sh --debug
+./macos/build.sh --release --ui-test
+python3 tests/macos/dual_host_smoke.py
+```
+
+The test starts both apps on loopback with temporary settings, checks CLI
+routing and stops Dev while verifying production still responds. It skips
+login registration, Serve configuration and saved display restoration.
+Use a regular release build for distribution.
 
 ### Windows
 Requires CMake 3.24+ and Visual Studio 2022 Build Tools. See [windows/README.md](../windows/README.md) for full Windows setup and build instructions:

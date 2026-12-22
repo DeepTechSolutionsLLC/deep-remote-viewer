@@ -113,7 +113,7 @@ enum HTTPBodyError: Error {
 }
 
 enum HTTPFileIO {
-    private static let queue = DispatchQueue(label: "solutions.deeptech.remoteviewer.http.fileio", qos: .utility, attributes: .concurrent)
+    private static let queue = DispatchQueue(label: AppIdentity.current.bundleID + ".http.fileio", qos: .utility, attributes: .concurrent)
 
     @inline(never)
     private static func runErased(_ operation: @escaping @Sendable () throws -> any Sendable) async throws -> any Sendable {

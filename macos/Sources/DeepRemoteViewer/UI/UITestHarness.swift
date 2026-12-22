@@ -8,7 +8,7 @@ enum UITestHarness {
     static let preferences = ViewerPreferences(defaults: UserDefaults(suiteName: suite)!)
 
     static func isEnabled(_ args: [String]) -> Bool {
-        args.contains("--ui-smoke") || args.contains("--ui-fuzz")
+        args.contains("--ui-smoke") || args.contains("--ui-fuzz") || args.contains("--ui-host")
     }
 
     private static func log(_ msg: String) {

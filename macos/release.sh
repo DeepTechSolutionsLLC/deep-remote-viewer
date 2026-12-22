@@ -42,7 +42,7 @@ dist="$PWD/dist"
 mkdir -p "$dist"
 
 ../tailrtc/scripts/build_mbedtls_min.sh
-DRV_UI_TEST=0 ./build.sh
+DRV_UI_TEST=0 ./build.sh --release
 app="$PWD/.build/Deep Remote Viewer.app"
 base="DeepRemoteViewer-${version}-${arch}"
 zip_path="$dist/${base}.zip"

@@ -51,6 +51,7 @@ class MacOSReleaseContractTest(unittest.TestCase):
                 f"""
                 #!/bin/bash
                 set -euo pipefail
+                [[ "$1" == "--release" && "$DRV_UI_TEST" == "0" ]]
                 echo "build.sh SIGN_IDENTITY=${{SIGN_IDENTITY:-}} HARDENED_RUNTIME=${{HARDENED_RUNTIME:-}}" >> "{log_file}"
                 app="$PWD/.build/Deep Remote Viewer.app"
                 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Web"

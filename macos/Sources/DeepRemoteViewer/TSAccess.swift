@@ -3,10 +3,10 @@ import Foundation
 /// Deep Remote Viewer receives HTTPS signaling through a private Tailscale Serve route.
 /// The media socket is negotiated separately using the host's tailnet address.
 struct TSAccess: Sendable {
-    static let localPort: UInt16 = 17581
+    static let localPort = AppIdentity.current.localPort
     static let localAuthority = "127.0.0.1:\(localPort)"
     static let localURL = URL(string: "http://\(localAuthority)")!
-    static let remotePort = 7443
+    static let remotePort = AppIdentity.current.remotePort
 
     let url: URL
     let addresses: [String]
@@ -91,9 +91,12 @@ struct TSAccess: Sendable {
             self.LastSeen = dict["LastSeen"] as? String
         }
 
-        var url: URL? {
+        // Discovery must still reach release peers on Windows, Linux and macOS.
+        var url: URL? { url(port: AppIdentity.production.remotePort) }
+
+        func url(port: Int) -> URL? {
             let host = DNSName.trimmingCharacters(in: CharacterSet(charactersIn: "."))
-            return host.isEmpty ? nil : URL(string: "https://\(host):\(TSAccess.remotePort)")
+            return host.isEmpty ? nil : URL(string: "https://\(host):\(port)")
         }
 
         var networkPath: String? {
@@ -278,7 +281,7 @@ struct TSAccess: Sendable {
             throw AccessError.tunRequired
         }
         guard let node = state.Self, let addresses = node.TailscaleIPs,
-              !addresses.isEmpty, let url = node.url, let host = url.host else {
+              !addresses.isEmpty, let url = node.url(port: remotePort), let host = url.host else {
             throw AccessError("A Tailscale address and DNS name are required for HTTPS.")
         }
         guard node.Online else {

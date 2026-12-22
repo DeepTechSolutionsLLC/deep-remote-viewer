@@ -7,6 +7,10 @@ import ServiceManagement
 @MainActor
 enum DeepRemoteViewerApp {
     static func main() {
+        if Bundle.main.bundleURL.pathExtension == "app", Bundle.main.bundleIdentifier != AppIdentity.current.bundleID {
+            fputs("The application bundle does not match this build.\n", stderr)
+            exit(1)
+        }
         if CommandLine.arguments.contains("--daemon") {
             PrivilegedInputDaemon.run()
         }
@@ -50,9 +54,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if !DRV_RELEASE_APP || DRV_UI_TEST
         let uiTestMode = UITestHarness.isEnabled(CommandLine.arguments)
+        let localHostTest = CommandLine.arguments.contains("--ui-host")
         if uiTestMode { preferences = UITestHarness.preferences }
         #else
         let uiTestMode = false
+        let localHostTest = false
         #endif
         NSApp.appearance = preferences.appearance.appKitAppearance
         let headlessLaunch = CommandLine.arguments.contains("--headless")
@@ -61,12 +67,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = Self.makeStatusBarIcon()
         statusItem.button?.toolTip = AppLanguage.displayName
+        if AppIdentity.current.isDev {
+            statusItem.button?.title = " Dev"
+            statusItem.button?.imagePosition = .imageLeading
+        }
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
 
         let defaults = UserDefaults.standard
-        if !uiTestMode && !defaults.bool(forKey: "ConfiguredLoginItem") {
+        if !AppIdentity.current.isDev && !uiTestMode && !defaults.bool(forKey: "ConfiguredLoginItem") {
             let loginItem = SMAppService.mainApp
             do {
                 if loginItem.status != .enabled && loginItem.status != .requiresApproval {
@@ -81,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let resources = Bundle.main.resourceURL!.appendingPathComponent("Web")
         server = HostHTTPServer(
             webRoot: resources,
-            port: uiTestMode ? 0 : TSAccess.localPort,
+            port: uiTestMode && !localHostTest ? 0 : TSAccess.localPort,
             handler: { [host] request in
                 await host.handle(request)
             },
@@ -132,6 +142,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     fputs("[ui-test] server failed\n", stderr)
                     exit(1)
                 }
+                // The paired host test drives the real loopback API and CLI without
+                // starting Serve, registering at login, or restoring saved displays.
+                if localHostTest { return }
                 UITestHarness.run(delegate: self, args: CommandLine.arguments)
             }
             return
@@ -174,7 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     )
     private var wakeObserver: NSObjectProtocol?
     private var pathMonitor: NWPathMonitor?
-    private let pathMonitorQueue = DispatchQueue(label: "solutions.deeptech.remoteviewer.path-monitor", qos: .utility)
+    private let pathMonitorQueue = DispatchQueue(label: AppIdentity.current.bundleID + ".path-monitor", qos: .utility)
     private var lastNetworkPathStatus: NWPath.Status?
 
     private func startTailnetObservers() {

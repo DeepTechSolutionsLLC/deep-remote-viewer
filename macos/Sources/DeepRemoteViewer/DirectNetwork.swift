@@ -3,7 +3,7 @@ import Foundation
 import Security
 
 struct DirectNetworkConfig: Equatable, Sendable {
-    static let defaultPort: UInt16 = 7444
+    static let defaultPort = AppIdentity.current.directPort
 
     var enabled: Bool = false
     var port: UInt16 = defaultPort
@@ -419,7 +419,7 @@ enum SettingsStore {
             return URL(fileURLWithPath: override)
         }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appending(path: "Deep Remote Viewer/settings.json")
+        return AppIdentity.current.settingsURL(in: support)
     }
 
     static func loadDirectNetwork(from url: URL = defaultURL) -> DirectNetworkConfig {

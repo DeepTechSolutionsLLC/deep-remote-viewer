@@ -138,7 +138,7 @@ final class PlatformDisplays {
             if let m = CGDisplayCopyDisplayMode(pid) { savedModes[pid] = m }
         }
         let origin = monitor.map { CGDisplayBounds($0.displayID).origin } ?? CGPoint(x: rightEdge, y: 0)
-        guard let display = monitor ?? TVVirtualMonitor(name: "Deep Remote Viewer Display"),
+        guard let display = monitor ?? TVVirtualMonitor(name: AppIdentity.current.name + " Display", serial: AppIdentity.current.isDev ? 2 : 1),
               display.configure(width: UInt(spec.width), height: UInt(spec.height), hiDPI: spec.hiDPI) else {
             throw PlatformError("macOS could not activate the requested virtual display mode.")
         }
@@ -365,7 +365,7 @@ final class PlatformDisplays {
         let name = name ?? NSScreen.screens.first { $0.platformDisplayID == id }?.localizedName
         let swap = PlatformDisplayMode.swapsAxes(display: id, mode: mode)
         var info: [String: Any] = [
-            "id": key, "name": name ?? (virtual ? "Deep Remote Viewer Display" : "Display"),
+            "id": key, "name": name ?? (virtual ? AppIdentity.current.name + " Display" : "Display"),
             "width": swap ? mode.height : mode.width, "height": swap ? mode.width : mode.height,
             "pixelWidth": swap ? mode.pixelHeight : mode.pixelWidth,
             "pixelHeight": swap ? mode.pixelWidth : mode.pixelHeight, "refreshRate": mode.refreshRate,

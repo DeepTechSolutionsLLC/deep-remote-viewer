@@ -102,7 +102,7 @@ final class AppUpdater {
     }
 
     func startAutomaticChecks() {
-        guard periodicTimer == nil else { return }
+        guard !AppIdentity.current.isDev, periodicTimer == nil else { return }
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .now() + .seconds(6), repeating: .seconds(24 * 60 * 60), leeway: .seconds(60))
         timer.setEventHandler { [weak self] in
@@ -122,6 +122,10 @@ final class AppUpdater {
         showAlerts: Bool = true,
         completion: (@MainActor (String?) -> Void)? = nil
     ) {
+        guard !AppIdentity.current.isDev else {
+            completion?("Updates are disabled in development builds.")
+            return
+        }
         switch state {
         case .checking, .downloading, .verifying, .installing:
             completion?(nil)
@@ -293,6 +297,7 @@ final class AppUpdater {
     }
 
     func install(release: UpdateRelease) {
+        guard !AppIdentity.current.isDev else { return }
         let opID = cancelActiveOperation()
         lastAvailableRelease = release
         let target: InstalledAppBundle

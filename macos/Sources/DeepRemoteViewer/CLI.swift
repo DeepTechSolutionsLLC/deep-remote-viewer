@@ -2,7 +2,8 @@ import AppKit
 import Foundation
 
 enum DeepRemoteViewerCLI {
-    private static let notRunningMsg = "Deep Remote Viewer is not running. Run `drv start` first."
+    private static let identity = AppIdentity.current
+    private static let notRunningMsg = "\(identity.name) is not running. Run `\(identity.cli) start` first."
 
     static func shouldHandle(_ args: [String]) -> Bool {
         guard args.count >= 2 else { return false }
@@ -17,7 +18,7 @@ enum DeepRemoteViewerCLI {
     static func activateExistingIfRunning() {
         let myPID = ProcessInfo.processInfo.processIdentifier
         let existing = NSRunningApplication
-            .runningApplications(withBundleIdentifier: InstalledAppBundle.expectedBundleIdentifier)
+            .runningApplications(withBundleIdentifier: AppIdentity.current.bundleID)
             .contains { $0.processIdentifier != myPID }
         guard existing else { return }
         let status = (try? runOpen(["-a", resolveAppBundleURL().path])) ?? 0
@@ -59,23 +60,23 @@ enum DeepRemoteViewerCLI {
     @inline(never)
     private static func printHelp() {
         puts("""
-        Deep Remote Viewer - Remote desktop over Tailscale
+        \(identity.name) - Remote desktop over Tailscale
 
         Usage:
-          drv                         Open the Deep Remote Viewer desktop window
-          drv start [--headless]      Launch host in background and wait until ready
-          drv stop                    Stop the running Deep Remote Viewer host
-          drv status                  Show host status, URL, displays, and online peers
-          drv url                     Print this device's HTTPS remote desktop URL
-          drv update                  Check for updates and install if available
-          drv display add --width W --height H [--hidpi]
+          \(identity.cli)                         Open the \(identity.name) desktop window
+          \(identity.cli) start [--headless]      Launch host in background and wait until ready
+          \(identity.cli) stop                    Stop the running \(identity.name) host
+          \(identity.cli) status                  Show host status, URL, displays, and online peers
+          \(identity.cli) url                     Print this device's HTTPS remote desktop URL
+          \(identity.cli) update                  \(identity.isDev ? "Disabled for development builds" : "Check for updates and install if available")
+          \(identity.cli) display add --width W --height H [--hidpi]
                                              Create a virtual display
-          drv display remove          Remove the virtual display
-          drv direct on [--port N]    Enable Direct Network (LAN / VPN) listener
-          drv direct off              Disable Direct Network listener
-          drv direct rotate-token     Generate a new Direct Network access token
-          drv wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC
-          drv --help                  Show this help message
+          \(identity.cli) display remove          Remove the virtual display
+          \(identity.cli) direct on [--port N]    Enable Direct Network (LAN / VPN) listener
+          \(identity.cli) direct off              Disable Direct Network listener
+          \(identity.cli) direct rotate-token     Generate a new Direct Network access token
+          \(identity.cli) wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC
+          \(identity.cli) --help                  Show this help message
 
         Troubleshooting & agent guide: https://raw.githubusercontent.com/DeepTechSolutionsLLC/deep-remote-viewer/main/SKILL.md
         """)
@@ -93,7 +94,7 @@ enum DeepRemoteViewerCLI {
         do {
             _ = try runOpen(["-g", "-a", appURL.path, "--args", "--headless"])
         } catch {
-            return fail("Could not launch Deep Remote Viewer: " + error.localizedDescription)
+            return fail("Could not launch \(identity.name): " + error.localizedDescription)
         }
 
         var lastStatus: NSDictionary?
@@ -112,18 +113,18 @@ enum DeepRemoteViewerCLI {
         if let lastStatus {
             return emitStatus(lastStatus, includePeers: false)
         }
-        return failC("Timed out waiting for Deep Remote Viewer host on 127.0.0.1:17581.")
+        return fail("Timed out waiting for \(identity.name) host on \(TSAccess.localAuthority).")
     }
 
     @inline(never)
     private static func runStop() -> Int32 {
-        let running = NSRunningApplication.runningApplications(withBundleIdentifier: InstalledAppBundle.expectedBundleIdentifier)
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: AppIdentity.current.bundleID)
         let myPID = ProcessInfo.processInfo.processIdentifier
         var stopped = 0
         for app in running where app.processIdentifier != myPID {
             if app.terminate() { stopped += 1 }
         }
-        puts(stopped > 0 ? "Stopped Deep Remote Viewer." : "Deep Remote Viewer is not running.")
+        puts(stopped > 0 ? "Stopped \(identity.name)." : "\(identity.name) is not running.")
         return 0
     }
 
@@ -144,7 +145,7 @@ enum DeepRemoteViewerCLI {
         guard let status = fetchStatus() else {
             fputs("Status:   Not running\n", stderr)
             emitPeers(stream: stderr)
-            fputs("\nAction required:\n  - Deep Remote Viewer is not running. Run `drv start`.\n", stderr)
+            fputs("\nAction required:\n  - \(identity.name) is not running. Run `\(identity.cli) start`.\n", stderr)
             return 1
         }
         return emitStatus(status, includePeers: true)
@@ -152,6 +153,7 @@ enum DeepRemoteViewerCLI {
 
     @inline(never)
     private static func runUpdate() -> Int32 {
+        guard !identity.isDev else { return fail("Updates are disabled in development builds.") }
         switch localRequest(method: "POST", path: "/api/update/check", body: nil, timeout: 15) {
         case .notRunning:
             return fail(notRunningMsg)
@@ -230,7 +232,7 @@ enum DeepRemoteViewerCLI {
     @inline(never)
     private static func runDisplay(args: [String]) -> Int32 {
         guard let action = args.first else {
-            return failC("Usage: drv display add --width W --height H [--hidpi] | remove")
+            return fail("Usage: \(identity.cli) display add --width W --height H [--hidpi] | remove")
         }
         switch action {
         case "add":
@@ -277,7 +279,7 @@ enum DeepRemoteViewerCLI {
     @inline(never)
     private static func runDirect(args: [String]) -> Int32 {
         guard let action = args.first else {
-            return failC("Usage: drv direct on [--port N] | off | rotate-token")
+            return fail("Usage: \(identity.cli) direct on [--port N] | off | rotate-token")
         }
         var setEnabled: Bool?
         var setPort: Int?
@@ -308,8 +310,8 @@ enum DeepRemoteViewerCLI {
             var cfg = SettingsStore.loadDirectNetwork()
             if let enabled = setEnabled { cfg.enabled = enabled }
             if let port = setPort {
-                guard (1024...65535).contains(port), port != Int(TSAccess.localPort), port != TSAccess.remotePort else {
-                    return failC("Direct port must be between 1024 and 65535 (excluding 7443 and 17581).")
+                guard AppIdentity.allowsDirectPort(port) else {
+                    return fail(AppIdentity.portError)
                 }
                 cfg.port = UInt16(port)
             }
@@ -326,7 +328,7 @@ enum DeepRemoteViewerCLI {
                 urls.append(DirectNetwork.shareURL(ip: iface.address, port: cfg.port, token: cfg.token))
             }
             let state = cfg.enabled ? "enabled" : "disabled"
-            outKV("Direct:   ", state + " (port " + String(cfg.port) + "; starts on next `drv start`)")
+            outKV("Direct:   ", state + " (port " + String(cfg.port) + "; starts on next `\(identity.cli) start`)")
             if cfg.enabled, !urls.isEmpty { printSectionC("URLs:", urls) }
             return 0
         case .transportError(let message):
@@ -359,7 +361,7 @@ enum DeepRemoteViewerCLI {
                 broadcastOverride = args[i + 1]
                 i += 2
             } else if arg == "--help" || arg == "-h" {
-                puts("Usage: drv wake <peer|mac> [--broadcast <ip>]")
+                puts("Usage: \(identity.cli) wake <peer|mac> [--broadcast <ip>]")
                 return 0
             } else if arg.hasPrefix("-") {
                 return fail("Unknown flag: " + arg)
@@ -371,7 +373,7 @@ enum DeepRemoteViewerCLI {
             }
         }
         guard let target, !target.isEmpty else {
-            return failC("Usage: drv wake <peer|mac> [--broadcast <ip>]")
+            return fail("Usage: \(identity.cli) wake <peer|mac> [--broadcast <ip>]")
         }
         if let broadcastOverride, !WakeOnLAN.isValidBroadcastIPv4(broadcastOverride) {
             return fail("Invalid broadcast IPv4 address: " + broadcastOverride)
@@ -392,7 +394,7 @@ enum DeepRemoteViewerCLI {
                     return fail(error.localizedDescription)
                 }
             }
-            return fail("No cached MAC address found for '" + target + "'. Run `drv status` while the peer is online first, or pass a MAC address (XX:XX:XX:XX:XX:XX).")
+            return fail("No cached MAC address found for '" + target + "'. Run `\(identity.cli) status` while the peer is online first, or pass a MAC address (XX:XX:XX:XX:XX:XX).")
         }
 
         do {
@@ -434,18 +436,18 @@ enum DeepRemoteViewerCLI {
 
         var actions: [String] = []
         if !screenRecording {
-            actions.append("Enable Screen Recording for Deep Remote Viewer in System Settings -> Privacy & Security -> Screen Recording.")
+            actions.append("Enable Screen Recording for \(identity.name) in System Settings -> Privacy & Security -> Screen Recording.")
         }
         if !accessibility {
-            actions.append("Enable Accessibility for Deep Remote Viewer in System Settings -> Privacy & Security -> Accessibility.")
+            actions.append("Enable Accessibility for \(identity.name) in System Settings -> Privacy & Security -> Accessibility.")
         }
         let tailscaleReady = url?.isEmpty == false && networkError == nil
         let directReady = directEnabled && boolVal(direct, "listening") && !directURLs.isEmpty && direct?["error"] == nil
         if !tailscaleReady && !directReady {
-            actions.append(rawStr(direct, "error") ?? networkError ?? "Connect Tailscale and enable HTTPS on your tailnet, or enable Direct Network (`drv direct on`).")
+            actions.append(rawStr(direct, "error") ?? networkError ?? "Connect Tailscale and enable HTTPS on your tailnet, or enable Direct Network (`\(identity.cli) direct on`).")
         }
         if displays.isEmpty {
-            actions.append("No display detected. Run `drv display add --width 1920 --height 1080 --hidpi` to create a virtual display.")
+            actions.append("No display detected. Run `\(identity.cli) display add --width 1920 --height 1080 --hidpi` to create a virtual display.")
         }
 
         let ready = actions.isEmpty
@@ -472,7 +474,7 @@ enum DeepRemoteViewerCLI {
         outKV("Device:   ", rawStr(status, "name") ?? "Mac")
         if let version, !version.isEmpty {
             if let availableVersion, !availableVersion.isEmpty, availableVersion != version {
-                outKV("Version:  ", version + " (" + availableVersion + " available; run `drv update`)")
+                outKV("Version:  ", version + " (" + availableVersion + " available; run `\(identity.cli) update`)")
             } else {
                 outKV("Version:  ", version)
             }
@@ -676,26 +678,26 @@ enum DeepRemoteViewerCLI {
 
     @inline(never)
     private static func localRequest(method: UnsafePointer<CChar>, path: String, body: Data?, timeout: TimeInterval = 5) -> LocalRequestResult {
-        guard let url = URL(string: "http://127.0.0.1:17581" + path) else { return .transportError("Invalid local API URL.") }
+        guard let url = URL(string: "http://\(TSAccess.localAuthority)" + path) else { return .transportError("Invalid local API URL.") }
         let methodStr = String(cString: method)
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         req.httpMethod = methodStr
         if methodStr != "GET" && methodStr != "HEAD" {
-            req.setValue("http://127.0.0.1:17581", forHTTPHeaderField: "Origin")
+            req.setValue("http://\(TSAccess.localAuthority)", forHTTPHeaderField: "Origin")
         }
         if let body {
             req.httpBody = body
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         let sem = DispatchSemaphore(value: 0)
-        var result: LocalRequestResult = .transportError("Could not reach local Deep Remote Viewer host.")
+        var result: LocalRequestResult = .transportError("Could not reach local \(identity.name) host.")
         URLSession.shared.dataTask(with: req) { data, response, error in
             if let http = response as? HTTPURLResponse {
                 result = .response(http.statusCode, data)
             } else if let urlErr = error as? URLError, urlErr.code == .cannotConnectToHost {
                 result = .notRunning
             } else {
-                result = .transportError(error?.localizedDescription ?? "Could not reach local Deep Remote Viewer host.")
+                result = .transportError(error?.localizedDescription ?? "Could not reach local \(identity.name) host.")
             }
             sem.signal()
         }.resume()
@@ -725,11 +727,11 @@ enum DeepRemoteViewerCLI {
         if bundleURL.pathExtension == "app" {
             return bundleURL
         }
-        let systemApp = URL(fileURLWithPath: "/Applications/Deep Remote Viewer.app")
+        let systemApp = URL(fileURLWithPath: "/Applications/\(identity.name).app")
         if FileManager.default.fileExists(atPath: systemApp.path) {
             return systemApp
         }
-        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Deep Remote Viewer.app")
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/\(identity.name).app")
     }
 
     @inline(never)

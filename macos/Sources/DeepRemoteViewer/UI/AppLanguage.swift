@@ -51,7 +51,15 @@ final class AppLanguage {
 
     func t(_ key: String, _ args: [String: String] = [:]) -> String {
         let code = resolvedCode
-        let raw = Self.strings[code]?[key] ?? Self.strings["en"]?[key] ?? key
+        let template = Self.strings[code]?[key] ?? Self.strings["en"]?[key] ?? key
+        if key == "direct.portHint" || key == "direct.portInvalid" {
+            return template
+                .replacingOccurrences(of: "{servePorts}", with: AppIdentity.servePorts.map(String.init).joined(separator: ", "))
+                .replacingOccurrences(of: "{controlPorts}", with: AppIdentity.controlPorts.map(String.init).joined(separator: ", "))
+        }
+        let raw = AppIdentity.current.isDev
+            ? template.replacingOccurrences(of: "Deep Remote Viewer", with: Self.displayName)
+            : template
         guard !args.isEmpty else { return raw }
         var out = raw
         for (k, v) in args {

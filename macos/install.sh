@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-./build.sh
+DRV_UI_TEST=0 ./build.sh --release
 app="$HOME/Applications/Deep Remote Viewer.app"
 mkdir -p "$HOME/Applications"
 if [[ -e "$app" ]] && [[ "$(defaults read "$app/Contents/Info" CFBundleIdentifier)" != solutions.deeptech.remoteviewer ]]; then

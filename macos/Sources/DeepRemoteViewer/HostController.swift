@@ -22,7 +22,10 @@ final class HostController {
         guard let self else { return false }
         return await self.dropProbe.pasteAt(normX: normX, normY: normY, displayID: displayID)
     }
-    private var deviceName: String { Host.current().localizedName ?? "Mac" }
+    private var deviceName: String {
+        let name = Host.current().localizedName ?? "Mac"
+        return AppIdentity.current.isDev ? name + " (Dev)" : name
+    }
     var access: TSAccess?
     var networkError: String?
     var displayError: String?
@@ -68,8 +71,8 @@ final class HostController {
         var next = directConfig
         if let enabled { next.enabled = enabled }
         if let port {
-            guard port >= 1024, port != TSAccess.localPort, port != UInt16(TSAccess.remotePort) else {
-                throw PlatformError("Direct port must be between 1024 and 65535 (excluding 7443 and 17581).", status: 400)
+            guard AppIdentity.allowsDirectPort(Int(port)) else {
+                throw PlatformError(AppIdentity.portError, status: 400)
             }
             next.port = port
         }

@@ -35,6 +35,17 @@ There is no permanent upstream remote, fork-wide diff or patch registry.
 - Keep the host, browser, translations, packaging and support documentation
   consistent. Ship translations from the same host as the viewer.
 
+### macOS development identity
+
+- Build **Deep Remote Viewer Dev** with `--debug`. Use `drv-dev` in the checkout
+  and `solutions.deeptech.remoteviewer.dev` with its own daemon and socket.
+  Keep the shared executable name. Use [AppIdentity](macos/Sources/DeepRemoteViewer/AppIdentity.swift)
+  for runtime names, ports, cookie and storage paths. Keep packaging in sync.
+- Allow both builds to run together. Keep login registration opt-in and the
+  release updater disabled in Dev. Homebrew and release assets use production
+  only. Verify both local hosts with the [paired smoke test](tests/macos/dual_host_smoke.py)
+  after changing identity or networking. See [development](docs/DEVELOPMENT.md).
+
 ## macOS interface
 
 Follow [layout B](docs/main-page-wireframes.html) for the home screen and

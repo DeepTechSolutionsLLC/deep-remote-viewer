@@ -7,9 +7,9 @@ import ServiceManagement
 /// Manages the embedded SMAppService LaunchDaemon used to inject HID events on the macOS Lock Screen.
 @MainActor
 enum PrivilegedDaemonService {
-    static let plistName = "solutions.deeptech.remoteviewer.daemon.plist"
-    nonisolated static let socketDirectory = "/var/run/deep-remote-viewer"
-    nonisolated static let socketPath = "/var/run/deep-remote-viewer/input.sock"
+    static let plistName = AppIdentity.current.daemonID + ".plist"
+    nonisolated static let socketDirectory = AppIdentity.current.socketDirectory
+    nonisolated static let socketPath = socketDirectory + "/input.sock"
 
     static var service: SMAppService {
         SMAppService.daemon(plistName: plistName)
@@ -327,8 +327,8 @@ enum PrivilegedInputDaemon {
         chmod(path, 0o666)
         NSLog("Deep Remote Viewer daemon: listening on %@", path)
 
-        let acceptQueue = DispatchQueue(label: "solutions.deeptech.remoteviewer.daemon.accept", qos: .userInteractive)
-        let clientQueue = DispatchQueue(label: "solutions.deeptech.remoteviewer.daemon.client", qos: .userInteractive, attributes: .concurrent)
+        let acceptQueue = DispatchQueue(label: AppIdentity.current.daemonID + ".accept", qos: .userInteractive)
+        let clientQueue = DispatchQueue(label: AppIdentity.current.daemonID + ".client", qos: .userInteractive, attributes: .concurrent)
         acceptQueue.async {
             while true {
                 let clientFD = Darwin.accept(serverFD, nil, nil)

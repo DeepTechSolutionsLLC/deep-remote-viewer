@@ -183,8 +183,8 @@ extension AppLanguage {
         Click to change port
         Direct Network Port
         Apply
-        1024-65535 (excluding 7443 and 17581)
-        Enter a port between 1024 and 65535 (not 7443 or 17581).
+        1024-65535 (excluding {servePorts} and {controlPorts})
+        Enter a port between 1024 and 65535 (not {servePorts} or {controlPorts}).
         My Devices
         Looking for your other Macs…
         No other devices yet
@@ -291,8 +291,8 @@ extension AppLanguage {
         点击修改端口
         直连网络端口
         应用
-        1024-65535（不含 7443 与 17581）
-        请输入 1024 至 65535 之间的端口（不能为 7443 或 17581）。
+        1024-65535（不含 {servePorts} 与 {controlPorts}）
+        请输入 1024 至 65535 之间的端口（不能为 {servePorts} 或 {controlPorts}）。
         我的设备
         正在查找其他设备…
         暂无其他设备
@@ -399,8 +399,8 @@ extension AppLanguage {
         點擊變更連接埠
         直連網路連接埠
         套用
-        1024-65535（不含 7443 與 17581）
-        請輸入 1024 至 65535 之間的連接埠（不可為 7443 或 17581）。
+        1024-65535（不含 {servePorts} 與 {controlPorts}）
+        請輸入 1024 至 65535 之間的連接埠（不可為 {servePorts} 或 {controlPorts}）。
         我的裝置
         正在搜尋其他裝置…
         尚無其他裝置
@@ -507,8 +507,8 @@ extension AppLanguage {
         クリックしてポートを変更
         ダイレクトネットワークポート
         適用
-        1024-65535（7443 と 17581 を除く）
-        1024〜65535 のポートを入力してください（7443・17581 は不可）。
+        1024-65535（{servePorts} と {controlPorts} を除く）
+        1024〜65535 のポートを入力してください（{servePorts}・{controlPorts} は不可）。
         マイデバイス
         他のデバイスを検索中…
         他のデバイスがまだありません
@@ -615,8 +615,8 @@ extension AppLanguage {
         클릭하여 포트 변경
         직접 네트워크 포트
         적용
-        1024-65535 (7443, 17581 제외)
-        1024~65535 사이의 포트를 입력하세요 (7443, 17581 제외).
+        1024-65535 ({servePorts}, {controlPorts} 제외)
+        1024~65535 사이의 포트를 입력하세요 ({servePorts}, {controlPorts} 제외).
         내 기기
         다른 Mac 검색 중…
         다른 기기가 아직 없습니다
@@ -723,8 +723,8 @@ extension AppLanguage {
         Klicken zum Ändern des Ports
         Direct-Network-Port
         Anwenden
-        1024-65535 (ohne 7443 und 17581)
-        Gib einen Port zwischen 1024 und 65535 ein (nicht 7443 oder 17581).
+        1024-65535 (ohne {servePorts} und {controlPorts})
+        Gib einen Port zwischen 1024 und 65535 ein (nicht {servePorts} oder {controlPorts}).
         Meine Geräte
         Suche nach anderen Macs…
         Noch keine anderen Geräte
@@ -831,8 +831,8 @@ extension AppLanguage {
         Cliquer pour modifier le port
         Port du réseau direct
         Appliquer
-        1024-65535 (hors 7443 et 17581)
-        Saisissez un port entre 1024 et 65535 (hors 7443 et 17581).
+        1024-65535 (hors {servePorts} et {controlPorts})
+        Saisissez un port entre 1024 et 65535 (hors {servePorts} et {controlPorts}).
         Mes appareils
         Recherche d’autres Mac…
         Aucun autre appareil
@@ -939,8 +939,8 @@ extension AppLanguage {
         Haz clic para cambiar el puerto
         Puerto de red directa
         Aplicar
-        1024-65535 (excepto 7443 y 17581)
-        Introduce un puerto entre 1024 y 65535 (no 7443 ni 17581).
+        1024-65535 (excepto {servePorts} y {controlPorts})
+        Introduce un puerto entre 1024 y 65535 (no {servePorts} ni {controlPorts}).
         Mis dispositivos
         Buscando otros Mac…
         Aún no hay otros dispositivos
@@ -1047,8 +1047,8 @@ extension AppLanguage {
         Clique para alterar a porta
         Porta de rede direta
         Aplicar
-        1024-65535 (exceto 7443 e 17581)
-        Digite uma porta entre 1024 e 65535 (não 7443 nem 17581).
+        1024-65535 (exceto {servePorts} e {controlPorts})
+        Digite uma porta entre 1024 e 65535 (não {servePorts} nem {controlPorts}).
         Meus dispositivos
         Procurando seus outros Macs…
         Nenhum outro dispositivo ainda

@@ -85,7 +85,7 @@ actor HostHTTPServer {
     typealias UploadCreator = @Sendable (String, String, String?, String?, Bool, String?) async throws -> (url: URL, handle: FileHandle?, relativePath: String, releaseLease: (@Sendable () -> Void)?)
     typealias DownloadLookup = @Sendable (String) async -> (url: URL, name: String)?
 
-    private static let directCookieName = "drv_direct"
+    private static let directCookieName = AppIdentity.current.cookieName
     private static let authWindowSeconds: TimeInterval = 60
     private static let authMaxFailures = 5
 
@@ -191,6 +191,9 @@ actor HostHTTPServer {
             return
         }
 
+        guard AppIdentity.allowsDirectPort(Int(config.port)) else {
+            throw PlatformError(AppIdentity.portError, status: 400)
+        }
         let listenerAlive: Bool
         if let directListener {
             listenerAlive = await directListener.listeningPort != nil
@@ -207,7 +210,7 @@ actor HostHTTPServer {
         }
 
         // Start the new listener before stopping the existing one.
-        let newServer = TailHTTPServer(host: "0.0.0.0", port: config.port, reuse: true, pacer: pacer)
+        let newServer = TailHTTPServer(host: "0.0.0.0", port: config.port, pacer: pacer)
         let newTask = Task {
             do { try await newServer.run { request in await self.httpResponseDirect(to: request) } }
             catch is CancellationError { }

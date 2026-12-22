@@ -345,7 +345,7 @@ bool tr_omarchy_detect_ai_cli(char *out_name, size_t cap) {
 pid_t tr_omarchy_copy_text_spawn(const char *text) {
     if (!text || !*text || !tr_proc_find_in_path("wl-copy")) return -1;
 
-    int mfd = memfd_create("tr-clip", MFD_CLOEXEC);
+    int mfd = memfd_create("drv-clip", MFD_CLOEXEC);
     if (mfd < 0) return -1;
 
     size_t len = strlen(text);

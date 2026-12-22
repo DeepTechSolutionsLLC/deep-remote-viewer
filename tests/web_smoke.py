@@ -372,22 +372,22 @@ def main() -> int:
 
             cdp.evaluate(
                 """(() => {
-                  window.__trMock = { sw: 1280, sh: 832, dpr: 2, stageW: 1280, stageH: 800, fs: true };
+                  window.__drvMock = { sw: 1280, sh: 832, dpr: 2, stageW: 1280, stageH: 800, fs: true };
                   Object.defineProperty(window, 'screen', {
                     configurable: true,
-                    get: () => ({ width: window.__trMock.sw, height: window.__trMock.sh, availWidth: window.__trMock.sw, availHeight: window.__trMock.sh }),
+                    get: () => ({ width: window.__drvMock.sw, height: window.__drvMock.sh, availWidth: window.__drvMock.sw, availHeight: window.__drvMock.sh }),
                   });
                   Object.defineProperty(window, 'devicePixelRatio', {
                     configurable: true,
-                    get: () => window.__trMock.dpr,
+                    get: () => window.__drvMock.dpr,
                   });
                   const viewer = document.getElementById('viewer');
                   const stage = document.getElementById('stage');
                   Object.defineProperty(document, 'fullscreenElement', {
                     configurable: true,
-                    get: () => (window.__trMock.fs ? viewer : null),
+                    get: () => (window.__drvMock.fs ? viewer : null),
                   });
-                  stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: window.__trMock.stageW, height: window.__trMock.stageH });
+                  stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: window.__drvMock.stageW, height: window.__drvMock.stageH });
                 })()""",
                 session_id,
             )
@@ -460,7 +460,7 @@ def main() -> int:
             # 3) External 1920x1080 display fullscreen (already matched)
             cdp.evaluate(
                 """(() => {
-                  window.__trMock = { sw: 1920, sh: 1080, dpr: 1, stageW: 1920, stageH: 1080, fs: true };
+                  window.__drvMock = { sw: 1920, sh: 1080, dpr: 1, stageW: 1920, stageH: 1080, fs: true };
                   window.dispatchEvent(new Event('resize'));
                   document.dispatchEvent(new Event('fullscreenchange'));
                 })()""",
@@ -488,7 +488,7 @@ def main() -> int:
             # 4) Delayed stale /api/status across panel close + reopen while mode POST is in flight
             cdp.evaluate(
                 """(() => {
-                  window.__trMock = { sw: 1280, sh: 832, dpr: 2, stageW: 1280, stageH: 800, fs: true };
+                  window.__drvMock = { sw: 1280, sh: 832, dpr: 2, stageW: 1280, stageH: 800, fs: true };
                   window.dispatchEvent(new Event('resize'));
                   document.dispatchEvent(new Event('fullscreenchange'));
                 })()""",

@@ -1,15 +1,15 @@
 import { localizeError, localizeUnexpectedResponse } from './i18n.js';
 
 export async function api(path, method = 'GET', body) {
-  if (method === 'GET' && path === '/api/status' && body === undefined && window.__trInitialStatus) {
-    const initial = window.__trInitialStatus;
-    window.__trInitialStatus = null;
+  if (method === 'GET' && path === '/api/status' && body === undefined && window.__drvInitialStatus) {
+    const initial = window.__drvInitialStatus;
+    window.__drvInitialStatus = null;
     return initial;
   }
   let response;
-  if (method === 'GET' && path === '/api/status' && body === undefined && window.__trStatusFetch) {
-    const prefetched = window.__trStatusFetch;
-    window.__trStatusFetch = null;
+  if (method === 'GET' && path === '/api/status' && body === undefined && window.__drvStatusFetch) {
+    const prefetched = window.__drvStatusFetch;
+    window.__drvStatusFetch = null;
     response = await prefetched;
   } else {
     response = await fetch(path, {

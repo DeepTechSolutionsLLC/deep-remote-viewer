@@ -50,7 +50,8 @@ if [[ "$(uname -s)" == "Darwin" && -d "$APPLE_ALT_DIR" ]]; then
 fi
 SCRIPT_HASH="$(sha256_file "$SCRIPT_DIR/build_mbedtls_min.sh")"
 ARCH_ID="$(uname -s)-${TARGET_ARCH}-macos${OSX_DEPLOYMENT_TARGET}"
-EXPECTED_STAMP="${MBEDTLS_VERSION}:${MBEDTLS_SHA256}:${CONFIG_HASH}:${ALT_HASH}:${SCRIPT_HASH}:${ARCH_ID}"
+# CMake and pkg-config embed the absolute installation path.
+EXPECTED_STAMP="${MBEDTLS_VERSION}:${MBEDTLS_SHA256}:${CONFIG_HASH}:${ALT_HASH}:${SCRIPT_HASH}:${ARCH_ID}:${INSTALL_DIR}"
 
 if [[ -f "$INSTALL_DIR/lib/libmbedtls.a" && \
       -f "$INSTALL_DIR/lib/libmbedtls_srv.a" && \

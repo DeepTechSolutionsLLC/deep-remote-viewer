@@ -651,7 +651,7 @@ void registerCommonRoutes(http::Server& srv, bool isDirect, const bool& test,
             if (!html.empty() && pos != std::string::npos) {
                 auto statusDoc = buildStatusDoc(r);
                 std::string safeJson = escapeInlineJson(statusDoc.dump());
-                html.insert(pos, "<script>window.__trInitialStatus=" + safeJson + ";</script>");
+                html.insert(pos, "<script>window.__drvInitialStatus=" + safeJson + ";</script>");
                 res.set_header("Cache-Control", "no-store");
                 res.set_content(std::move(html), "text/html; charset=utf-8");
                 return;

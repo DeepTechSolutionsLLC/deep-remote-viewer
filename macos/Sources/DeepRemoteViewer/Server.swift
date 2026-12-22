@@ -85,7 +85,7 @@ actor HostHTTPServer {
     typealias UploadCreator = @Sendable (String, String, String?, String?, Bool, String?) async throws -> (url: URL, handle: FileHandle?, relativePath: String, releaseLease: (@Sendable () -> Void)?)
     typealias DownloadLookup = @Sendable (String) async -> (url: URL, name: String)?
 
-    private static let directCookieName = "tr_direct"
+    private static let directCookieName = "drv_direct"
     private static let authWindowSeconds: TimeInterval = 60
     private static let authMaxFailures = 5
 
@@ -638,7 +638,7 @@ actor HostHTTPServer {
         guard let html = String(data: body, encoding: .utf8),
               let range = html.range(of: "<script"),
               let json = String(data: statusJSON, encoding: .utf8) else { return nil }
-        var script = "<script>window.__trInitialStatus="
+        var script = "<script>window.__drvInitialStatus="
         script.reserveCapacity(json.count + 48)
         for scalar in json.unicodeScalars {
             switch scalar.value {

@@ -102,7 +102,7 @@ static int auth_rate_limit_retry_after(tr_host_t *host, const char *ip) {
     return retry_after;
 }
 
-#define TR_CLEAR_AUTH_COOKIE_HDR "Set-Cookie: tr_auth=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0\r\n"
+#define TR_CLEAR_AUTH_COOKIE_HDR "Set-Cookie: drv_auth=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0\r\n"
 
 static void auth_send_rate_limited(tailhttp_conn_t *conn, int retry_after, bool clear_cookie) {
     if (retry_after < 1) retry_after = 1;
@@ -406,7 +406,7 @@ static void host_handle_request(tr_host_t *host, tailhttp_conn_t *conn,
                              "Cache-Control: no-store\r\n"
                              "Referrer-Policy: no-referrer\r\n"
                              "X-Frame-Options: DENY\r\n"
-                             "Set-Cookie: tr_auth=%s; HttpOnly; SameSite=Lax; Path=/\r\n",
+                             "Set-Cookie: drv_auth=%s; HttpOnly; SameSite=Lax; Path=/\r\n",
                              cur_tok);
                     tailhttp_send_bytes(conn, 302, "text/plain", "", 0, hdr);
                     return;
@@ -436,7 +436,7 @@ static void host_handle_request(tr_host_t *host, tailhttp_conn_t *conn,
                 snprintf(cookie_hdr, sizeof(cookie_hdr),
                          "Cache-Control: no-store\r\n"
                          "Referrer-Policy: no-referrer\r\n"
-                         "Set-Cookie: tr_auth=%s; HttpOnly; SameSite=Strict; Path=/\r\n",
+                         "Set-Cookie: drv_auth=%s; HttpOnly; SameSite=Strict; Path=/\r\n",
                          cur_tok);
                 tr_host_handle_index_html(host, conn, req, is_direct_req, true, cookie_hdr);
                 return;
@@ -466,14 +466,14 @@ static void host_handle_request(tr_host_t *host, tailhttp_conn_t *conn,
             auth_clear_failures(host, req->peer_ip);
             char cookie_hdr[256];
             snprintf(cookie_hdr, sizeof(cookie_hdr),
-                     "Set-Cookie: tr_auth=%s; HttpOnly; SameSite=Strict; Path=/\r\n",
+                     "Set-Cookie: drv_auth=%s; HttpOnly; SameSite=Strict; Path=/\r\n",
                      cur_tok);
             tailhttp_send_json(conn, 200, "{}", 2, cookie_hdr);
             return;
         }
 
         char cookie_val[128] = {0};
-        if (tailhttp_cookie(req, "tr_auth", cookie_val, sizeof(cookie_val))) {
+        if (tailhttp_cookie(req, "drv_auth", cookie_val, sizeof(cookie_val))) {
             int retry_after = auth_rate_limit_retry_after(host, req->peer_ip);
             if (retry_after > 0) {
                 auth_send_rate_limited(conn, retry_after, false);

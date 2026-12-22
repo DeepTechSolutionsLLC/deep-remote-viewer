@@ -308,7 +308,7 @@ def run_clipboard_smoke(cdp: CDPClient, session_id: str, url: str) -> CheckResul
     stale_local = f"drv-smoke-stale-local-{nonce}"
     fresh_local = f"drv-smoke-fresh-local-{nonce}"
     png_filename = f"smoke-clip-{nonce}.png"
-    transfer_id = f"tr-smoke-{nonce}"
+    transfer_id = f"drv-smoke-{nonce}"
     expected_png = base64.b64decode(_SMOKE_PNG_B64)
     uploaded_local_paths: list[Path] = []
 

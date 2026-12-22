@@ -31,7 +31,7 @@ function formatEta(sec) {
 }
 
 function makeTransferId() {
-  return `tr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  return `drv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function sendUploadXhr({ file, isDir = false, name = '', relPath, destination, destPath = '', transferId, onProgress, onRegister }) {

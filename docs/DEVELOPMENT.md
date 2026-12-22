@@ -4,6 +4,13 @@ This document covers building Deep Remote Viewer from source, signing/notarizing
 
 ---
 
+## LAN and VPN sessions
+
+DRV uses its own browser cookies for direct access. After switching to DRV,
+open the current host link or scan its QR code to start a new session.
+The host ignores cookies from earlier apps. Browser codec capabilities are
+cached separately and measured again on first use.
+
 ## Build from Source
 
 ### macOS

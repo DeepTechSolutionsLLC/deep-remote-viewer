@@ -301,7 +301,7 @@ export function createClipboardHarness({ session = { id: 'sess-A' }, clipboard =
       const record = { method: this.method, url: this.url, headers: { ...this.headers }, body };
       xhrCalls.push(record);
       const name = decodeURIComponent(this.headers['X-Filename'] || 'file');
-      const tid = this.headers['X-Transfer-Id'] || 'tr-mock';
+      const tid = this.headers['X-Transfer-Id'] || 'drv-mock';
       const complete = () => {
         this.status = 200;
         this.responseText = JSON.stringify({ name, path: `${tid}/${name}` });

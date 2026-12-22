@@ -30,9 +30,9 @@
         u.searchParams.delete('token');
         history.replaceState(null, '', u.pathname + u.search + u.hash);
       }
-      if (!window.__trInitialStatus) {
-        window.__trStatusFetch = fetch('/api/status', { cache: 'no-store' });
-        window.__trStatusFetch.catch(() => {});
+      if (!window.__drvInitialStatus) {
+        window.__drvStatusFetch = fetch('/api/status', { cache: 'no-store' });
+        window.__drvStatusFetch.catch(() => {});
       }
     </script>
     <script type="module" src="/app.js"></script>

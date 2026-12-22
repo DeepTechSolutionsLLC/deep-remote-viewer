@@ -319,7 +319,7 @@ void tr_host_handle_index_html(tr_host_t *host, tailhttp_conn_t *conn, const tai
         return;
     }
 
-    const char *prefix = "<script>window.__trInitialStatus=";
+    const char *prefix = "<script>window.__drvInitialStatus=";
     const char *suffix = ";</script>";
     size_t head_len = (size_t)(script_pos - html);
     size_t tail_len = (size_t)r - head_len;

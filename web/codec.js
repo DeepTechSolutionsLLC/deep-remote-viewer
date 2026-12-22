@@ -34,7 +34,7 @@ function fittedSize(width, height, fps, blockSize, frame, second, maxSide = Infi
   ];
 }
 
-const MC_CACHE_KEY = 'tr.mc.v1';
+const MC_CACHE_KEY = 'drv.mc.v1';
 
 function readMediaCapCache() {
   try {

@@ -37,7 +37,7 @@ static bool extractDirectCookie(const Req& req, std::string& out) {
         size_t semi = header.find(';', pos);
         std::string part = trim(header.substr(pos, semi == std::string::npos ? std::string::npos : semi - pos));
         auto eq = part.find('=');
-        if (eq != std::string::npos && part.substr(0, eq) == "tr_direct") {
+        if (eq != std::string::npos && part.substr(0, eq) == "drv_direct") {
             out = part.substr(eq + 1);
             return true;
         }
@@ -100,12 +100,12 @@ bool originMatches(const std::string& actual, const std::string& expected) {
     return !actual.empty() && toLowerCopy(actual) == toLowerCopy(expected);
 }
 std::string makeDirectCookie(const std::string& token, bool secure) {
-    std::string c = "tr_direct=" + token + "; HttpOnly; SameSite=Lax; Path=/";
+    std::string c = "drv_direct=" + token + "; HttpOnly; SameSite=Lax; Path=/";
     if (secure) c += "; Secure";
     return c;
 }
 std::string makeClearDirectCookie(bool secure) {
-    std::string c = "tr_direct=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0";
+    std::string c = "drv_direct=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0";
     if (secure) c += "; Secure";
     return c;
 }

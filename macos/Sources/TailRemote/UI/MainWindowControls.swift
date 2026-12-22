@@ -21,6 +21,7 @@ final class ThemedView: NSView {
     var isFlippedView = false
     var isPill = false
     var onRefreshShortcut: (() -> Void)?
+    var onSettingsShortcut: (() -> Void)?
     var style: Style {
         didSet { refreshAppearance() }
     }
@@ -58,6 +59,12 @@ final class ThemedView: NSView {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if let onSettingsShortcut,
+           event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           event.charactersIgnoringModifiers == "," {
+            onSettingsShortcut()
+            return true
+        }
         if let onRefreshShortcut,
            event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
            event.charactersIgnoringModifiers?.lowercased() == "r" {
@@ -104,10 +111,9 @@ final class ThemedView: NSView {
     }
 }
 
-/// Lightweight custom-drawn NSView for vector indicators (signal bars, progress ring).
+/// Lightweight update progress indicator.
 final class CustomDrawView: NSView {
     enum Content {
-        case signalBars(active: Int, isRelayed: Bool)
         case progressRing(Double)
     }
 
@@ -126,14 +132,6 @@ final class CustomDrawView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         switch content {
-        case .signalBars(let active, let isRelayed):
-            let activeColor: NSColor = isRelayed ? .systemOrange : .systemGreen
-            let inactiveColor = NSColor.labelColor.withAlphaComponent(0.18)
-            for idx in 0..<3 {
-                let rect = NSRect(x: CGFloat(idx) * 4.0, y: 0, width: 2.5, height: CGFloat(4 + idx * 3))
-                (idx < active ? activeColor : inactiveColor).setFill()
-                NSBezierPath(roundedRect: rect, xRadius: 1, yRadius: 1).fill()
-            }
         case .progressRing(let progress):
             let center = CGPoint(x: bounds.midX, y: bounds.midY)
             let radius: CGFloat = 6.5
@@ -408,7 +406,6 @@ final class ModernButton: HubActionControl {
     private let titleLabel: NSTextField
     private let trailingIconView = NSImageView()
     private let spinner = NSProgressIndicator()
-    private var minWidthConstraint: NSLayoutConstraint?
 
     init(
         variant: Variant,
@@ -492,7 +489,6 @@ final class ModernButton: HubActionControl {
         ]
         if let mw = minWidth ?? (variant == .icon ? 36 : nil) {
             let c = widthAnchor.constraint(greaterThanOrEqualToConstant: mw)
-            minWidthConstraint = c
             constraints.append(c)
         }
         NSLayoutConstraint.activate(constraints)
@@ -505,37 +501,6 @@ final class ModernButton: HubActionControl {
     }
 
     required convenience init?(coder: NSCoder) { fatalError() }
-
-    @discardableResult
-    func setStableWidth(
-        forTitles titles: [String],
-        leadingSymbols: [String] = [],
-        trailingSymbols: [String] = [],
-        minWidth: CGFloat = 0
-    ) -> CGFloat {
-        let font = titleLabel.font ?? NSFont.systemFont(ofSize: compact ? 12.5 : 13, weight: .semibold)
-        let maxTextWidth = titles
-            .map { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) }
-            .max() ?? 0
-        let maxLeadingWidth = leadingSymbols
-            .compactMap { HubTheme.symbolImage($0, size: compact ? 12.5 : 13, weight: .semibold)?.size.width }
-            .max() ?? 0
-        let maxTrailingWidth = trailingSymbols
-            .compactMap { HubTheme.symbolImage($0, size: 10, weight: .bold)?.size.width }
-            .max() ?? 0
-        let hPad: CGFloat = variant == .icon ? 0 : (compact ? 11 : 14)
-        let leadingPart: CGFloat = maxLeadingWidth > 0 ? ceil(maxLeadingWidth) + contentStack.spacing : 0
-        let trailingPart: CGFloat = maxTrailingWidth > 0 ? ceil(maxTrailingWidth) + contentStack.spacing : 0
-        let target = max(minWidth, maxTextWidth + leadingPart + trailingPart + hPad * 2 + 2)
-        if let minWidthConstraint {
-            minWidthConstraint.constant = target
-        } else {
-            let c = widthAnchor.constraint(greaterThanOrEqualToConstant: target)
-            c.isActive = true
-            minWidthConstraint = c
-        }
-        return target
-    }
 
     func configure(
         title: String,

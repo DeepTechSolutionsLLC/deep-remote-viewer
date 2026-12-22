@@ -123,77 +123,6 @@ enum QRCodeImage {
         guard let cg = cgCtx.makeImage() else { return nil }
         return NSImage(cgImage: cg, size: NSSize(width: canvasSize, height: canvasSize))
     }
-
-    @MainActor
-    static func makeCrispView(image: NSImage? = nil) -> NSView {
-        let view = NSView()
-        view.wantsLayer = true
-        view.translatesAutoresizingMaskIntoConstraints = false
-        view.layer?.magnificationFilter = .linear
-        view.layer?.minificationFilter = .trilinear
-        view.layer?.contentsGravity = .resizeAspect
-        setCrispImage(image, on: view)
-        return view
-    }
-
-    @MainActor
-    static func setCrispImage(_ image: NSImage?, on view: NSView) {
-        view.layer?.contents = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-    }
-}
-
-@MainActor
-private struct QRCodeBadge {
-    static let badgeSize: CGFloat = 88
-
-    let view = ThemedView()
-    private let qrView = QRCodeImage.makeCrispView()
-    private var currentURL: String?
-
-    init() {
-        view.pinSize(width: Self.badgeSize, height: Self.badgeSize)
-        view.layer?.cornerRadius = 8
-        view.layer?.cornerCurve = .continuous
-        view.addSubview(qrView)
-        qrView.pinCenter(in: view)
-        let qrWidth = qrView.widthAnchor.constraint(equalToConstant: Self.badgeSize)
-        let qrHeight = qrView.heightAnchor.constraint(equalToConstant: Self.badgeSize)
-        NSLayoutConstraint.activate([qrWidth, qrHeight])
-        view.onAppearance = { container, dark in
-            container.layer?.backgroundColor = dark ? NSColor.white.cgColor : nil
-            let size: CGFloat = dark ? (Self.badgeSize - 8) : Self.badgeSize
-            qrWidth.constant = size
-            qrHeight.constant = size
-        }
-    }
-
-    mutating func update(url: String?) {
-        if let url {
-            if url != currentURL {
-                currentURL = url
-                let image = QRCodeImage.make(from: url)
-                QRCodeImage.setCrispImage(image, on: qrView)
-                view.isHidden = (image == nil)
-            }
-        } else {
-            currentURL = nil
-            QRCodeImage.setCrispImage(nil, on: qrView)
-            view.isHidden = true
-        }
-    }
-}
-
-@MainActor
-private func configureShareCopyButton(_ button: ModernButton, copied: Bool, lang: AppLanguage) {
-    button.variant = copied ? .success : .primary
-    button.setStableWidth(
-        forTitles: [lang.t("share.copyLink"), lang.t("share.copied")],
-        leadingSymbols: ["link", "checkmark"]
-    )
-    button.configure(
-        title: copied ? lang.t("share.copied") : lang.t("share.copyLink"),
-        leadingSymbol: copied ? "checkmark" : "link"
-    )
 }
 
 @MainActor
@@ -316,38 +245,19 @@ final class PortEditorViewController: NSViewController {
 @MainActor
 final class TailscaleShareCard {
     let view = NSView()
-    var onCopyLink: (() -> Void)? {
-        get { copyButton.onClick }
-        set { copyButton.onClick = newValue }
-    }
     var onCopyErrorForAI: (() -> Void)? {
         get { aiCopyButton.onClick }
         set { aiCopyButton.onClick = newValue }
     }
 
-    private let deviceNameLabel = HubTheme.makeLabel("", size: 15, weight: .semibold)
-    private let subtitleLabel = HubTheme.makeLabel("", size: 12.5, color: .secondaryLabelColor)
+    private let subtitleLabel = HubTheme.makeLabel("", size: 12, color: .secondaryLabelColor, singleLine: false)
     private let consoleButton = ModernButton(variant: .secondary, compact: true, title: AppLanguage.shared.t("tailscale.openConsole"))
     private let aiCopyButton = ModernButton(variant: .secondary, compact: true, title: AppLanguage.shared.t("ai.copy"))
-    private let copyButton = ModernButton(variant: .primary, compact: false)
-    private var qrBadge = QRCodeBadge()
 
     init() {
-        let iconBadge = IconBadge(
-            size: 40,
-            cornerRadius: 11,
-            symbol: HostController.localDeviceType == "desktop" ? "desktopcomputer" : "laptopcomputer",
-            symbolSize: 18,
-            symbolWeight: .medium,
-            tone: .accent
-        )
         view.translatesAutoresizingMaskIntoConstraints = false
-        deviceNameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-
-        let titleStack = HubTheme.makeStack([deviceNameLabel, subtitleLabel], orientation: .vertical, alignment: .leading, spacing: 2)
-        let headerRow = HubTheme.makeStack([iconBadge.view, titleStack], orientation: .horizontal, alignment: .centerY, spacing: 12)
-
+        subtitleLabel.alignment = .center
+        subtitleLabel.preferredMaxLayoutWidth = 162
         consoleButton.onClick = {
             if let url = URL(string: "https://login.tailscale.com/admin/dns") {
                 NSWorkspace.shared.open(url)
@@ -355,27 +265,22 @@ final class TailscaleShareCard {
         }
         aiCopyButton.isHidden = true
 
-        let leftStack = HubTheme.makeStack([headerRow, consoleButton, aiCopyButton, copyButton], orientation: .vertical, alignment: .leading, spacing: 12)
-        let spacer = HubTheme.makeSpacer(minWidth: 8, priority: .init(1))
-        let mainRow = HubTheme.makeStack([leftStack, spacer, qrBadge.view], orientation: .horizontal, alignment: .centerY, spacing: 14)
-        view.addSubview(mainRow)
-        mainRow.pinEdges(to: view)
+        let controls = HubTheme.makeStack([subtitleLabel, consoleButton, aiCopyButton],
+                                          orientation: .vertical, alignment: .width, spacing: 8)
+        view.addSubview(controls)
+        controls.pinEdges(to: view)
     }
 
     func update(state: HubState, lang: AppLanguage) {
         let httpsRequired = state.networkError?.contains("login.tailscale.com/admin/dns") == true
         let showAI = state.networkError.map { !AITroubleshoot.isSimpleTailscalePrerequisite($0) } ?? false
 
-        deviceNameLabel.stringValue = state.deviceName
         if let error = state.networkError {
             let tunRequired = error == TSAccess.AccessError.tunRequired.errorDescription
             subtitleLabel.stringValue = httpsRequired
                 ? lang.t("tailscale.httpsRequired")
                 : (tunRequired ? lang.t("tailscale.tunRequired") : (showAI ? lang.t("ai.tailscaleFailed") : error))
             subtitleLabel.textColor = .systemOrange
-        } else if state.remoteURL != nil {
-            subtitleLabel.stringValue = lang.t("share.scanOrCopy")
-            subtitleLabel.textColor = .secondaryLabelColor
         } else {
             subtitleLabel.stringValue = lang.t("share.connecting")
             subtitleLabel.textColor = .secondaryLabelColor
@@ -390,13 +295,6 @@ final class TailscaleShareCard {
         if showAI {
             configureAICopyButton(aiCopyButton, copied: state.aiCopiedTarget == .tailscale, lang: lang)
         }
-
-        let hasURL = state.remoteURL != nil
-        copyButton.isHidden = !hasURL
-        if hasURL {
-            configureShareCopyButton(copyButton, copied: state.copied, lang: lang)
-        }
-        qrBadge.update(url: state.remoteURL)
     }
 }
 
@@ -407,38 +305,24 @@ final class DirectShareCard: NSObject {
     let view = NSView()
     var onToggleEnabled: ((Bool) -> Void)?
     var onSelectAddress: ((String) -> Void)?
-    var onCopyLink: (() -> Void)?
-    var onRotateToken: (() -> Void)?
     var onSetPort: ((UInt16, @escaping @MainActor (String?) -> Void) -> Void)?
     var onCopyErrorForAI: (() -> Void)? {
         get { aiCopyButton.onClick }
         set { aiCopyButton.onClick = newValue }
     }
 
-    private let iconBadge = IconBadge(
-        size: 40,
-        cornerRadius: 11,
-        symbol: "network",
-        symbolSize: 18,
-        symbolWeight: .medium,
-        tone: .accent
-    )
-    private let titleLabel = HubTheme.makeLabel("", size: 15, weight: .semibold)
     let portPill = HubActionControl()
     private let portLabel = HubTheme.makeLabel("", size: 11, weight: .medium, monospaced: true, color: .secondaryLabelColor)
-    private let subtitleLabel = HubTheme.makeLabel("", size: 12.5, color: .secondaryLabelColor)
+    private let subtitleLabel = HubTheme.makeLabel("", size: 12, color: .secondaryLabelColor, singleLine: false)
     private let enableSwitch = NSSwitch()
 
-    private let expandedStack = HubTheme.makeStack(orientation: .vertical, alignment: .width, spacing: 16)
+    private let expandedStack = HubTheme.makeStack(orientation: .vertical, alignment: .width)
     private let noInterfaceLabel = HubTheme.makeLabel("", size: 12, color: .secondaryLabelColor)
     private let interfacePicker = HubActionControl()
     private let interfaceLabel = HubTheme.makeLabel("", size: 12.5, weight: .medium, monospaced: true)
     private let interfaceChevron = HubTheme.makeSymbolView("chevron.up.down", size: 10, weight: .semibold, tint: .secondaryLabelColor)
-    private let copyButton = ModernButton(variant: .primary, compact: false)
-    private let rotateButton = ModernButton(variant: .icon, compact: false, leadingSymbol: "arrow.clockwise")
     private let aiCopyButton = ModernButton(variant: .secondary, compact: true, title: AppLanguage.shared.t("ai.copy"))
     private let aiRow = HubTheme.makeStack(orientation: .horizontal, alignment: .centerY, spacing: 8)
-    private var qrBadge = QRCodeBadge()
 
     private var currentInterfaces: [DirectNetworkInterface] = []
     private var selectedInterfaceAddress: String?
@@ -461,17 +345,14 @@ final class DirectShareCard: NSObject {
         portPill.hoverFill = (.labelColor, 0.06, 0.11)
         portPill.onClick = { [weak self] in self?.togglePortPopover() }
 
-        let titleRow = HubTheme.makeStack([titleLabel, portPill], orientation: .horizontal, alignment: .centerY, spacing: 6)
-        subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-
-        let headerTextStack = HubTheme.makeStack([titleRow, subtitleLabel], orientation: .vertical, alignment: .leading, spacing: 2)
-
+        subtitleLabel.preferredMaxLayoutWidth = 162
+        subtitleLabel.alignment = .center
         enableSwitch.controlSize = .small
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.target = self
         enableSwitch.action = #selector(switchToggled(_:))
 
-        let topRow = HubTheme.makeStack([iconBadge.view, headerTextStack, HubTheme.makeSpacer(minWidth: 8), enableSwitch], orientation: .horizontal, alignment: .centerY, spacing: 12)
+        let topRow = HubTheme.makeStack([portPill, HubTheme.makeSpacer(), enableSwitch], orientation: .horizontal, alignment: .centerY, spacing: 6)
 
         interfacePicker.wantsLayer = true
         interfacePicker.translatesAutoresizingMaskIntoConstraints = false
@@ -512,36 +393,26 @@ final class DirectShareCard: NSObject {
         }
         interfacePicker.onClick = { [weak self] in self?.showInterfaceMenu() }
 
-        copyButton.onClick = { [weak self] in self?.onCopyLink?() }
-        copyButton.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        rotateButton.customAccessibilityLabel = AppLanguage.shared.t("direct.rotateHelp")
-        rotateButton.setContentHuggingPriority(.required, for: .horizontal)
-        rotateButton.onClick = { [weak self] in self?.onRotateToken?() }
-
-        let buttonRow = HubTheme.makeStack([copyButton, rotateButton], orientation: .horizontal, alignment: .centerY, spacing: 8)
-        let leftControls = HubTheme.makeStack([noInterfaceLabel, interfacePicker, buttonRow], orientation: .vertical, alignment: .width, spacing: 12)
-        leftControls.setContentHuggingPriority(.defaultHigh, for: .horizontal)
-        let bodyRow = HubTheme.makeStack([leftControls, HubTheme.makeSpacer(minWidth: 8, priority: .init(1)), qrBadge.view], orientation: .horizontal, alignment: .centerY, spacing: 14)
-
-        expandedStack.addArrangedSubview(HubTheme.makeDivider(alpha: 0.45))
-        expandedStack.addArrangedSubview(bodyRow)
+        expandedStack.addArrangedSubview(noInterfaceLabel)
+        expandedStack.addArrangedSubview(interfacePicker)
 
         aiRow.addArrangedSubview(aiCopyButton)
         aiRow.addArrangedSubview(HubTheme.makeSpacer(priority: .init(1)))
         aiRow.isHidden = true
 
-        let rootStack = HubTheme.makeStack([topRow, aiRow, expandedStack], orientation: .vertical, alignment: .width, spacing: 12)
+        let rootStack = HubTheme.makeStack([topRow, subtitleLabel, aiRow, expandedStack], orientation: .vertical, alignment: .width, spacing: 8)
         view.addSubview(rootStack)
         rootStack.pinEdges(to: view)
     }
 
     func update(state: HubState, lang: AppLanguage) {
-        titleLabel.stringValue = lang.t("direct.title")
+        enableSwitch.setAccessibilityLabel(lang.t("direct.title"))
+        enableSwitch.toolTip = lang.t(state.directEnabled ? "direct.active" : "direct.inactive")
         currentPort = state.directPort
         portLabel.stringValue = ":\(state.directPort)"
         portPill.customAccessibilityLabel = "\(lang.t("direct.portTitle")) :\(state.directPort)"
         portPill.toolTip = lang.t("direct.portTooltip")
-        iconBadge.configure(symbol: "network", tone: state.directEnabled ? .accent : .muted)
+        subtitleLabel.isHidden = state.directEnabled && state.directError == nil
 
         if state.directError != nil {
             subtitleLabel.stringValue = lang.t("ai.directFailed")
@@ -550,13 +421,8 @@ final class DirectShareCard: NSObject {
             configureAICopyButton(aiCopyButton, copied: state.aiCopiedTarget == .direct, lang: lang)
         } else {
             aiRow.isHidden = true
-            if state.directEnabled {
-                subtitleLabel.stringValue = lang.t("direct.active")
-                subtitleLabel.textColor = .secondaryLabelColor
-            } else {
-                subtitleLabel.stringValue = lang.t("direct.inactive")
-                subtitleLabel.textColor = .secondaryLabelColor
-            }
+            subtitleLabel.stringValue = lang.t("direct.inactive")
+            subtitleLabel.textColor = .secondaryLabelColor
         }
 
         enableSwitch.state = state.directEnabled ? .on : .off
@@ -579,17 +445,10 @@ final class DirectShareCard: NSObject {
                 ?? state.directInterfaces[0]
             selectedInterfaceAddress = selected.address
             interfaceLabel.stringValue = selected.label
+            interfacePicker.toolTip = selected.label
             interfacePicker.customAccessibilityLabel = selected.label
             interfaceChevron.isHidden = state.directInterfaces.count <= 1
         }
-
-        let shareURL = state.directShareURL
-        configureShareCopyButton(copyButton, copied: state.directCopied, lang: lang)
-        copyButton.isEnabled = (shareURL != nil)
-        let rotateHelp = lang.t("direct.rotateHelp")
-        rotateButton.toolTip = rotateHelp
-        rotateButton.customAccessibilityLabel = rotateHelp
-        qrBadge.update(url: state.directQRURL)
     }
 
     @objc private func switchToggled(_ sender: NSSwitch) {

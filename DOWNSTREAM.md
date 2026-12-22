@@ -22,10 +22,11 @@ listed. Keep retired decisions with their historical evidence.
 | `mise run release` | Test, sign, notarize and upload a GitHub draft | DS-002, DS-005, DS-011 |
 | `mise run publish` | Verify and publish that draft, then update the tap | DS-003, DS-011 |
 
-## Audit index · 2026-12-19
+## Audit index · 2026-12-23
 
 The original 17 packaging decisions are listed below. DS-008 through DS-011
-cover automation. Live release and cask installation remain unverified.
+cover automation. DS-012 through DS-014 cover the accepted Mac interface,
+browser routing and Remote Unlock controls. Live release and cask installation remain unverified.
 
 | # | Decision | Registry |
 |---|---|---|
@@ -344,7 +345,13 @@ attestation, platform-specific Windows/Linux builds or the UI smoke run.
 before building. With the running-app check and `open` simulated, it built
 and signed the real debug app, passed strict signature verification and
 targeted the checkout bundle. The installed app and CLI link were unchanged.
-Launching the new GUI remains untested. A release dry run retained the test step.
+A release dry run retained the test step.
+
+**2026-12-23 follow-up.** [build.sh](macos/build.sh) now asks xcrun for
+the macOS SDK explicitly. The previous implicit lookup used a missing
+Command Line Tools SDK. The signed debug GUI launched from the checkout
+and passed the checks in DS-012. This build fix is suitable for upstream.
+Retire it once upstream handles explicit SDK selection on this setup.
 
 Earlier, `mise run test` passed 168 Swift, 125 JavaScript and
 13 Python tests. The [publication tests](tests/macos/test_local_release.py)
@@ -357,3 +364,82 @@ unchanged. No live draft, notarization, publication or tap write was attempted.
 **Retire** when upstream tooling covers the same test gates, DeepTech
 packaging, GitHub draft review and tap publication. Recheck DS-002,
 DS-003 and DS-005 before replacing these tasks.
+
+## DS-012 — Mac sharing panel, device cards and Settings
+
+**Accepted · 2026-12-23 · UX-01, UX-10, UX-11**
+
+Keep sharing, local access controls and remote connection actions visible
+together. [Layout B](docs/main-page-wireframes.html) puts sharing beside
+a scrollable list of cards. At 540 points or less, or while permissions
+are missing, sharing moves above the list. Resolve actions by device ID
+on refresh. Settings uses the same window. The appearance preference
+defaults to System and supports Light and Dark.
+
+**Scope.** See [the UX log](docs/VIEWER-PROPOSALS.md) and
+[Mac UI sources](macos/Sources/TailRemote/UI). HubWorkspace.swift,
+DeviceOutline.swift, HubShareCards.swift, HubViewModel.swift, MainWindow.swift,
+MainWindowController.swift, MainWindowComponents.swift and MainWindowControls.swift
+implement the home screen. SettingsWindow.swift, ViewerBrowser.swift,
+AppLanguageStrings.swift and [App.swift](macos/Sources/TailRemote/App.swift)
+handle preferences, localization and navigation. HostController.swift
+checks whether a battery is installed before identifying a Mac as a laptop.
+
+**Verified on m4mini for DS-012 through DS-014.** `mise run test` passed
+188 Swift, 125 JavaScript and 13 Python tests plus web minification.
+The signed debug build passed strict signature verification, GUI smoke and
+240 fuzz steps. A separate debug run passed 400 steps. The
+[GUI harness](macos/Sources/TailRemote/UI/UITestHarness.swift) checked
+placement at 740 and 500 points. [HubWorkspaceTests](macos/Tests/HostHTTPServerTests/HubWorkspaceTests.swift)
+covered the breakpoint, reordered cards and invalidated QR codes.
+Physical phone scanning remains unverified.
+
+**Upstream and retirement.** Keep the layout as a fork preference.
+Offer independent fixes separately. Retire this entry if equivalent
+upstream controls replace the local implementation and pass compact,
+permission, appearance and card action checks.
+
+## DS-013 — Mac viewer browser selection
+
+**Accepted · 2026-12-23 · UX-03**
+
+Allow copying a peer link independently of Connect. Honor the system HTTPS
+handler by default and remember an explicit browser by bundle ID across
+launches. Limit optional viewer reuse to the chosen browser. If the browser
+is missing, ask for reselection before opening the link.
+
+**Scope and verification.** [ViewerBrowser.swift](macos/Sources/TailRemote/UI/ViewerBrowser.swift),
+App.swift and the DS-012 controls share one preference. In the DS-012 run,
+[ViewerBrowserTests](macos/Tests/HostHTTPServerTests/ViewerBrowserTests.swift)
+and [SettingsTests](macos/Tests/HostHTTPServerTests/SettingsTests.swift)
+covered routing, preferences and isolated pasteboards. Live browser launch
+and Accessibility-based reuse with a real peer remain unverified.
+
+**Upstream and retirement.** Suitable for an independent upstream proposal.
+Retire after equivalent upstream routing preserves saved choices and passes
+copy, missing-browser and reuse checks.
+
+## DS-014 — Remote Unlock installation and peer status
+
+**Accepted · 2026-12-23 · UX-02, UX-09**
+
+Make the privileged service change explicit. The local switch and Settings
+require confirmation to install or remove the DS-006 daemon. Keep Launch at
+Login separate. Show read-only service registration on peer cards so users
+can distinguish enabled, disabled, pending approval and unknown. Older,
+offline and unrecognized reports yield unknown. Registration does not
+establish that a Mac can be unlocked.
+
+**Scope and verification.** [HostController.swift](macos/Sources/TailRemote/HostController.swift)
+adds `remoteUnlockStatus` to non-direct device discovery. The LAN / VPN
+endpoint omits it. [PeerDiscovery.swift](macos/Sources/TailRemote/PeerDiscovery.swift),
+[PrivilegedInputDaemon.swift](macos/Sources/TailRemote/Platform/PrivilegedInputDaemon.swift)
+and the DS-012 UI handle reporting and presentation. The DS-012 tests
+covered response compatibility, endpoint scope, simulated service changes,
+stale confirmations and failures. The local endpoint reported enabled.
+Live registration changes, two-Mac status updates, locked sessions,
+login-window and reboot access remain unverified.
+
+**Upstream and retirement.** Propose the optional field and confirmation
+flow separately from fork identifiers. Retire when upstream offers
+equivalent behavior and mixed-version tests pass. Preserve DS-006 isolation.

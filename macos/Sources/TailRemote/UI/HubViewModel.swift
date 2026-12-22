@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 
 struct HubState: Equatable {
     enum AICopyTarget: Equatable {
@@ -13,8 +12,6 @@ struct HubState: Equatable {
     let displayError: String?
     let screenRecording: Bool
     let accessibility: Bool
-    let launchAtLogin: Bool
-    let lockScreenAccess: Bool
     let connections: Int
     let peers: [DesktopPeer]
     let incomingPeerIDs: Set<String>
@@ -85,12 +82,7 @@ final class HubViewModel {
     var accessibility = false {
         didSet { if accessibility != oldValue { notifyChange() } }
     }
-    var launchAtLogin = false {
-        didSet { if launchAtLogin != oldValue { notifyChange() } }
-    }
-    var lockScreenAccess = false {
-        didSet { if lockScreenAccess != oldValue { notifyChange() } }
-    }
+    let settings: SettingsModel
     var connections = 0 {
         didSet { if connections != oldValue { notifyChange() } }
     }
@@ -190,12 +182,14 @@ final class HubViewModel {
     init(
         host: HostController,
         updater: AppUpdater? = nil,
+        settings: SettingsModel? = nil,
         onSyncTailnet: @escaping (@escaping @MainActor () -> Void) -> Void,
         onOpenPeer: @escaping (DesktopPeer) -> Void,
         onPeersUpdated: @escaping ([DesktopPeer]) -> Void,
         readRecent: @escaping () -> [String: String]
     ) {
         self.host = host
+        self.settings = settings ?? SettingsModel()
         self.updater = updater ?? .shared
         self.onSyncTailnet = onSyncTailnet
         self.onOpenPeer = onOpenPeer
@@ -224,8 +218,6 @@ final class HubViewModel {
             displayError: displayError,
             screenRecording: screenRecording,
             accessibility: accessibility,
-            launchAtLogin: launchAtLogin,
-            lockScreenAccess: lockScreenAccess,
             connections: connections,
             peers: peers,
             incomingPeerIDs: incoming,
@@ -277,8 +269,7 @@ final class HubViewModel {
             let perms = PlatformPermissions.status()
             screenRecording = perms["screen"] ?? false
             accessibility = perms["control"] ?? false
-            launchAtLogin = SMAppService.mainApp.status == .enabled
-            lockScreenAccess = PrivilegedDaemonService.isEnabled
+            settings.refreshServices()
             let prevConnections = connections
             connections = host.media.sessionCount
             if prevConnections == 0 && connections > 0 {
@@ -400,12 +391,9 @@ final class HubViewModel {
             guard let recent = peerViewingUpdates[p.id], recent.epoch > startEpoch, recent.viewing != p.viewing else {
                 return p
             }
-            return DesktopPeer(
-                id: p.id, name: p.name, available: p.available,
-                latencyMs: p.latencyMs, networkPath: p.networkPath,
-                viewing: recent.viewing, deviceType: p.deviceType, url: p.url,
-                lan: p.lan, lastSeen: p.lastSeen
-            )
+            var updated = p
+            updated.viewing = recent.viewing
+            return updated
         }
     }
 
@@ -486,10 +474,10 @@ final class HubViewModel {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: work)
     }
 
-    func copyPeerURL(_ peer: DesktopPeer) {
+    func copyPeerURL(_ peer: DesktopPeer, pasteboard: NSPasteboard = .general) {
         guard let url = peer.url else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(url.absoluteString, forType: .string)
+        pasteboard.clearContents()
+        guard pasteboard.setString(url.absoluteString, forType: .string) else { return }
         copiedPeerID = peer.id
         peerCopyResetWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
@@ -529,42 +517,11 @@ final class HubViewModel {
         refreshLocal()
     }
 
-    func setLaunchAtLogin(_ enabled: Bool) {
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                if enabled { try SMAppService.mainApp.register() }
-                else { try await SMAppService.mainApp.unregister() }
-            } catch {
-                NSLog("DeepTailRemote login item: %@", error.localizedDescription)
-            }
-            self.refreshLocal()
-        }
-    }
-
-    func setLockScreenAccess(_ enabled: Bool) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            do {
-                try PrivilegedDaemonService.setEnabled(enabled)
-            } catch {
-                NSLog("DeepTailRemote daemon: %@", error.localizedDescription)
-            }
-            self.refreshLocal()
-        }
-    }
-
     func setPeerViewing(id: String, viewing: Bool) {
         viewingEpoch &+= 1
         peerViewingUpdates[id] = (viewing, viewingEpoch)
         guard let idx = peers.firstIndex(where: { $0.id == id }), peers[idx].viewing != viewing else { return }
-        let p = peers[idx]
-        peers[idx] = DesktopPeer(
-            id: p.id, name: p.name, available: p.available,
-            latencyMs: p.latencyMs, networkPath: p.networkPath,
-            viewing: viewing, deviceType: p.deviceType, url: p.url,
-            lan: p.lan, lastSeen: p.lastSeen
-        )
+        peers[idx].viewing = viewing
         onPeersUpdated(peers)
     }
 

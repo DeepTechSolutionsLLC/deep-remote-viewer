@@ -44,8 +44,6 @@ final class MainWindowController: NSObject {
     private(set) var window: HubWindow?
     private var pollTimer: Timer?
     private var peerTimer: Timer?
-    private var userResized = false
-    private var lastTargetHeight: CGFloat = HubTheme.initialHeight
     private var suppressNextBecomeKeyRefresh = false
 
     init(model: HubViewModel) {
@@ -58,11 +56,14 @@ final class MainWindowController: NSObject {
         NotificationCenter.default.removeObserver(self)
     }
 
+    func showSettings(_ page: SettingsPage? = nil) {
+        show(refreshPeers: false)
+        (window?.contentViewController as? HubViewController)?.workspace.showSettings(page)
+    }
+
     func show(refreshPeers shouldRefresh: Bool = true) {
         if window == nil {
-            let controller = HubViewController(model: model) { [weak self] desiredHeight in
-                self?.fitWindowHeight(to: desiredHeight)
-            }
+            let controller = HubViewController(model: model)
             let win = HubWindow(contentViewController: controller)
             win.title = AppLanguage.displayName
             win.titleVisibility = .hidden
@@ -73,18 +74,22 @@ final class MainWindowController: NSObject {
             win.isMovableByWindowBackground = true
             win.isReleasedWhenClosed = false
             win.setContentSize(NSSize(width: HubTheme.windowWidth, height: HubTheme.initialHeight))
-            win.contentMinSize = NSSize(width: HubTheme.windowWidth, height: HubTheme.minHeight)
-            win.contentMaxSize = NSSize(width: HubTheme.windowWidth, height: HubTheme.maxManualHeight)
+            win.contentMinSize = NSSize(width: HubTheme.minWidth, height: HubTheme.minHeight)
             win.center()
+            #if !TAILREMOTE_RELEASE_APP || TAILREMOTE_UI_TEST
+            if !UITestHarness.isEnabled(CommandLine.arguments) {
+                win.setFrameAutosaveName("DeepTailRemoteWorkspace")
+            }
+            #else
+            win.setFrameAutosaveName("DeepTailRemoteWorkspace")
+            #endif
             let nc = NotificationCenter.default
             nc.addObserver(self, selector: #selector(windowDidResize(_:)), name: NSWindow.didResizeNotification, object: win)
             nc.addObserver(self, selector: #selector(windowDidEndLiveResize(_:)), name: NSWindow.didEndLiveResizeNotification, object: win)
             nc.addObserver(self, selector: #selector(windowDidBecomeKey(_:)), name: NSWindow.didBecomeKeyNotification, object: win)
-            nc.addObserver(self, selector: #selector(windowWillStartLiveResize(_:)), name: NSWindow.willStartLiveResizeNotification, object: win)
             nc.addObserver(self, selector: #selector(windowWillClose(_:)), name: NSWindow.willCloseNotification, object: win)
             win.repositionTrafficLights()
             window = win
-            fitWindowHeight(to: controller.naturalContentHeight())
         }
         #if !TAILREMOTE_RELEASE_APP || TAILREMOTE_UI_TEST
         let uiTestMode = UITestHarness.isEnabled(CommandLine.arguments)
@@ -116,6 +121,7 @@ final class MainWindowController: NSObject {
         #if !TAILREMOTE_RELEASE_APP || TAILREMOTE_UI_TEST
         if UITestHarness.isEnabled(CommandLine.arguments) { return }
         #endif
+        model.settings.refresh()
         model.refreshLocal()
         if suppressNextBecomeKeyRefresh {
             suppressNextBecomeKeyRefresh = false
@@ -125,43 +131,14 @@ final class MainWindowController: NSObject {
         model.refreshPeers()
     }
 
-    @objc private func windowWillStartLiveResize(_ notification: Notification) {
-        userResized = true
-    }
-
-    private func fitWindowHeight(to desiredContentHeight: CGFloat) {
-        guard let window else { return }
-        let screenCap = (window.screen?.visibleFrame.height ?? 760) - 48
-        let maxAutoHeight = min(HubTheme.maxAutoHeight, max(HubTheme.initialHeight, screenCap))
-        let clamped = min(max(ceil(desiredContentHeight), HubTheme.minHeight), maxAutoHeight)
-        let currentContentHeight = window.contentRect(forFrameRect: window.frame).height
-        if userResized && clamped < currentContentHeight { return }
-        guard abs(clamped - currentContentHeight) >= 2, abs(clamped - lastTargetHeight) >= 1 else { return }
-        lastTargetHeight = clamped
-
-        let oldFrame = window.frame
-        let newFrameRect = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: oldFrame.width, height: clamped))
-        var targetFrame = oldFrame
-        targetFrame.size.height = newFrameRect.height
-        targetFrame.origin.y = oldFrame.maxY - newFrameRect.height
-
-        if !window.isVisible {
-            window.setFrame(targetFrame, display: true, animate: false)
-            return
-        }
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.22
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            window.animator().setFrame(targetFrame, display: true)
-        }
-    }
-
     @objc private func windowWillClose(_ notification: Notification) {
-        pollTimer?.invalidate()
-        pollTimer = nil
-        peerTimer?.invalidate()
-        peerTimer = nil
         let closingWindow = notification.object as? NSWindow ?? window
+        if closingWindow === window {
+            pollTimer?.invalidate()
+            pollTimer = nil
+            peerTimer?.invalidate()
+            peerTimer = nil
+        }
         // Hide Dock icon again once closed so DeepTailRemote stays quietly in the menu bar.
         DispatchQueue.main.async {
             let hasVisibleMainWindow = NSApp.windows.contains {

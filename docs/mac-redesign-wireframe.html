@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepTailRemote • Mac redesign study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.4 -apple-system,BlinkMacSystemFont,var(--font-sans,system-ui)}
+main{max-width:730px;margin:0 auto;container-type:inline-size}
+.window{background:Canvas;color:CanvasText;border:1.25px solid;border-radius:16px;overflow:hidden}
+header,button,.row,.buttons,.lhs,.traffic,summary,.field,.status,.info{display:flex;align-items:center}
+header,.row,summary,.field,.info{justify-content:space-between;gap:10px}
+header{padding:11px 15px 11px 18px;border-bottom:1px solid;display:grid;grid-template-columns:1fr auto 1fr}
+header button{justify-self:end}
+.traffic{gap:8px}
+.traffic i{height:12px;width:12px;border:1px solid;border-radius:50%}
+button,select,input{background:none;color:inherit;font:inherit;cursor:pointer;min-width:0}
+button,select,input[type=number]{border:1px solid;border-radius:8px;padding:7px 12px}
+button{justify-content:center;gap:7px;white-space:nowrap;font-size:13px;font-weight:520}
+button:hover,summary:hover,.plain:hover{text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px dashed;outline-offset:2px}
+button.primary{font-weight:660;border:1.7px solid;padding:8px 18px}
+button.plain{border:0;padding:4px}
+.small{font-size:12px;padding:5px 9px}
+svg{display:block;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none;width:17px;height:17px}
+#symbols{display:none}
+.workspace{display:grid;grid-template-columns:185px minmax(0,1fr);min-height:411px}
+aside{border-right:1px solid;padding:15px 10px 11px;display:flex;flex-direction:column;gap:5px}
+aside .row{padding:0 4px 3px 9px;font-weight:600;font-size:13px}
+aside button.item{width:100%;justify-content:flex-start;padding:10px 9px;gap:9px;border-color:transparent;text-align:left}
+aside button.item[aria-pressed=true]{border-color:currentColor;font-weight:660}
+aside .item svg{width:22px;height:22px}
+aside .item span{overflow:hidden;text-overflow:ellipsis}
+aside .item .arrow{margin-left:auto;width:11px;height:14px}
+aside .item small{display:block;font-weight:400;font-size:11.5px;margin-top:2px}
+aside.config .item{gap:6px;padding:10px 7px}
+aside.config .item svg{width:17px;height:17px}
+aside.config .item .arrow{display:none}
+nav{display:flex;flex-direction:column;gap:3px}
+.localUnlock{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px 9px;border-bottom:1px solid;font-size:13px}
+#serviceDialog{border:1px solid;border-radius:12px;width:min(340px,90vw);padding:20px}
+#serviceDialog p{margin-top:10px}
+aside .bottom{margin-top:auto;border-top:1px solid;padding-top:7px}
+section{padding:22px 25px;min-width:0;display:flex;flex-direction:column}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:-.8px;line-height:1.25;font-weight:650}
+h2{font-size:15px;font-weight:620}
+small,.status,.info{font-size:12px}
+.status{gap:5px;margin-top:4px}
+.status svg{height:13px;width:13px}
+.diagram{width:100%;height:auto;max-height:154px;stroke-width:1.55;margin:10px 0 14px}
+.diagram text{fill:currentColor;stroke:none;font:12px -apple-system,BlinkMacSystemFont,system-ui;text-anchor:middle}
+.diagram .metric{font-size:14px;font-weight:600}
+.diagram .minor{stroke-width:1}
+.lhs{gap:9px;min-width:0}
+.field,summary{font-size:13px;min-height:44px;border-top:1px solid color-mix(in srgb,currentColor 34%,transparent);padding:7px 0}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+details[open] summary .arrow{transform:rotate(90deg)}
+details p,.explain{font-size:13px;margin:2px 0 15px;line-height:1.55}
+select{padding:4px 7px;font-size:13px;max-width:55%;text-overflow:ellipsis}
+option{background:var(--background,Canvas);color:var(--foreground,CanvasText)}
+.buttons{justify-content:flex-end;gap:10px;margin-top:auto;padding-top:16px;flex-wrap:wrap}
+.buttons .primary{min-width:135px}
+.info{padding:11px 3px 0;align-items:flex-start;flex-wrap:wrap;gap:6px}
+.info button{padding:0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#notice{font-size:12px;margin-top:9px;line-height:1.5}
+#notice:empty{display:none}
+.block{margin:20px 0}
+input[type=checkbox]{width:16px;height:16px;accent-color:currentColor}
+input[type=number]{width:85px;padding:4px}
+.share{display:grid;align-items:center;grid-template-columns:120px 1fr;gap:20px;margin:20px 0}
+.share svg.qr{width:115px;height:auto}
+.share+button{margin-bottom:16px}
+.share p{font-size:13px;margin:6px 0 10px}
+.screen{border:1px solid;border-radius:8px;margin:18px 0;min-height:174px;display:grid;place-items:center;gap:16px;align-content:center}
+.screen svg{width:50px;height:50px;stroke-width:1}
+@container(max-width:590px){
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ header{display:flex;padding:12px 14px}.traffic{display:none}
+ aside{border:0;border-bottom:1px solid;padding:10px;flex-direction:row;align-items:center;gap:5px}
+ aside .row,aside .item .arrow,aside .item small{display:none}
+ nav{flex-direction:row;overflow:auto;flex:1;scrollbar-width:thin}
+ aside button.item{width:auto;flex:none;gap:6px;padding:7px 9px}
+ aside .item svg{width:17px;height:17px}
+ .localUnlock{padding:0 4px;border:0;font-size:12px}
+ aside .bottom{display:flex;margin:0;border:0;padding:0}
+ aside .bottom span{display:none}
+ section{padding:17px}
+ .share{grid-template-columns:94px 1fr;gap:12px}
+ .share svg.qr{width:90px}
+ .buttons{padding-top:12px}
+ .diagram{margin:13px 0}
+}
+@container(max-width:350px){
+ section{padding:14px 11px}
+ .field,summary{font-size:12px;gap:5px}
+ select{max-width:50%;font-size:12px}
+ .buttons .primary{min-width:0}
+ h1{font-size:22px}
+}
+</style>
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="laptop" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="13" rx="1.7"/><path d="M1 18h22l-2 2H3Z"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M10 17l-1 4h6l-1-4M7 21h10"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.8 2.6 2.3 1.3 2.7-.5 2 3.4-1.9 2v2.5l1.9 2-2 3.4-2.7-.6-2.3 1.3L14 22h-4l-.8-2.6-2.3-1.3-2.7.6-2-3.4 1.9-2v-2.5l-1.9-2 2-3.4 2.7.5 2.3-1.3Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 7 3-3a5 5 0 1 1 7 7l-3 3m-3 3-3 3a5 5 0 1 1-7-7l3-3m-1 6 8-8"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M2 2h7v7H2zM15 2h7v7h-7zM2 15h7v7H2zM14 14h3v3h-3zM21 14v4h-2v4M14 21h1M22 22h.1M5.5 5.5h.1M18.5 5.5h.1M5.5 18.5h.1"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></symbol>
+<symbol id="windows" viewBox="0 0 24 24"><rect x="2" y="3" width="15" height="13" rx="2"/><path d="M3 7h13M19 8h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1"/></symbol>
+<symbol id="keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.3M9.5 9h.3M14 9h.3M18.5 9h.3M5 12h.3M9.5 12h.3M14 12h.3M18.5 12h.3M7 15h10"/></symbol>
+<symbol id="online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
+<symbol id="offline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12h10"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4l7-7M4 12l7 7"/></symbol>
+</svg>
+<main>
+<div class="window">
+<header>
+<div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+<strong>DeepTailRemote</strong>
+<button class="small" id="top"></button>
+</header>
+<dialog id="serviceDialog" aria-labelledby="changeTitle"></dialog>
+<div class="workspace">
+<aside></aside>
+<section aria-live="polite"></section>
+</div>
+</div>
+<div class="info"><span>Interactive concept · Sample devices and statuses</span><button class="plain" data-action="reset">Reset preview</button></div>
+<p role="status" id="notice"></p>
+</main>
+<script>
+const devices = [
+ {name:'m1max', icon:'laptop', route:'DERP (bom)', latency:'222 ms', unlock:'Unknown', detail:'This device hasn’t reported its Remote Unlock status. You can still connect to check the screen.'},
+ {name:'Studio Mac',icon:'monitor',route:'Direct',latency:'12 ms',unlock:'On',detail:'The service is enabled on Studio Mac. You still need the Mac password to unlock it.'},
+ {name:'Office PC',icon:'monitor',asleep:true,route:'Offline',latency:'Last seen 2h ago',unlock:'Unknown',detail:'The PC is offline. Its current Remote Unlock status is unavailable.'}
+];
+const aside=document.querySelector('aside'), panel=document.querySelector('section'), topButton=document.querySelector('#top'), notice=document.querySelector('#notice');
+const icon=name=>'<svg aria-hidden="true" class="'+name+'"><use href="#'+name+'"/></svg>';
+const button=(action,text,symbol='',cls='')=>'<button class="'+cls+'" data-action="'+action+'">'+(symbol?icon(symbol):'')+text+'</button>';
+const item=(action,name,symbol,active)=>'<button data-action="'+action+'" class="item" aria-pressed="'+active+'">'+icon(symbol)+'<span>'+name+'</span>'+(active?icon('arrow'):'')+'</button>';
+const field=(label,symbol,value)=>'<div class="field"><span class="lhs">'+icon(symbol)+label+'</span>'+value+'</div>';
+const select=(id,label,values,value)=>'<select aria-label="'+label+'" id="'+id+'">'+values.map(v=>'<option '+(v===value?'selected':'')+'>'+v+'</option>').join('')+'</select>';
+const toggle=(id,label,on)=>'<input aria-label="'+label+'" type="checkbox" id="'+id+'" '+(on?'checked':'')+'>';
+let current=0,mode='devices',page='General',target='Entire desktop',network='Tailscale',service='Off',confirming=false;
+const prefs={appearance:'System',browser:'System Default',reuse:true,login:true,keyboard:false,local:true,direct:false};
+const browser=()=>select('browser','Browser',['System Default','Safari','Brave Browser','Google Chrome'],prefs.browser);
+const tabs=[['General','gear'],['Remote Unlock','lock'],['Browser','globe'],['Keyboard','keyboard'],['Windows','windows']];
+function diagram(d){
+ const laptop=d.icon==='laptop';
+ return `<svg class="diagram" viewBox="0 0 410 144" role="img" aria-label="m4mini to ${d.name} via ${d.route}">
+ <g transform="translate(7 42)">
+ <path d="M4 29Q4 25 12 21L51 4Q58 1 66 4L102 20Q110 23 110 29V46Q110 51 101 55L63 70Q57 72 50 69L11 53Q4 50 4 46Z"/>
+ <path d="M4 29Q4 33 11 36L50 52Q57 55 64 52L103 36Q110 33 110 29"/>
+ <path class="minor" d="M56 54v16M15 44l5 2m4 2 5 2M50 22l13 5-13 6v-4l7-2-7-2Z"/>
+ <circle cx="96" cy="46" r="1.2"/></g>
+ <path d="M123 71H272" stroke-dasharray="${d.route==='Direct'?'0':'3 5'}"/>
+ <circle cx="121" cy="71" r="2.4"/><path d="m266 66 6 5-6 5"/>
+ <text x="197" y="57" class="metric">${d.latency}</text><text x="197" y="94">${d.route}</text>
+ <g transform="translate(279 14)">
+ <rect x="11" y="9" width="108" height="75" rx="6"/>
+ <path class="minor" d="M16 15h98v62H16Z"/>
+ <path class="minor" d="M22 69l25-25 11 11 17-24 33 38M47 44l5 10 5-3M75 31l3 13 6-3"/>
+ <circle cx="38" cy="32" r="6" class="minor"/>
+ ${laptop?'<path d="M11 82 2 94q0 5 7 5h112q7 0 7-5l-9-12M2 94h126M54 94l2-3h18l2 3"/><path d="M16 88h98" class="minor"/>':'<path d="M55 84l-3 13h26l-3-13M45 98h40"/>'}
+ </g>
+ <text x="64" y="134">m4mini (you)</text><text x="344" y="134">${d.name}</text></svg>`;
+}
+const serviceDialog=document.querySelector('#serviceDialog');
+function applyAppearance(){
+ document.querySelector('.window').style.colorScheme=prefs.appearance==='System'?'light dark':prefs.appearance.toLowerCase();
+}
+function render(){
+ applyAppearance();
+ const d=devices[current], settings=mode==='settings', sharing=mode==='share';
+ notice.textContent='';
+ topButton.dataset.action=mode==='devices'?'share':'home';
+ topButton.innerHTML=mode==='devices'?icon('qr')+'Share m4mini':icon('back')+'My devices';
+ aside.classList.toggle('config',settings);
+ aside.innerHTML=settings?
+ '<div class="row">Settings</div><nav>'+tabs.map(([n,i])=>item('page-'+n,n,i,n===page)).join('')+'</nav>':
+ '<div class="row">My devices<button class="plain" aria-label="Refresh devices" data-action="refresh">'+icon('refresh')+'</button></div><nav>'+devices.map((p,i)=>item('peer-'+i,p.name+'<small>'+(p.asleep?'Offline · 2h ago':(p.route==='Direct'?'Direct':'Relay')+' · '+p.latency)+'</small>',p.icon,current===i&&!sharing)).join('')+'</nav><div class="bottom"><label class="localUnlock"><div><small>This Mac</small><br>Remote Unlock</div>'+toggle('localUnlock','Remote Unlock on this Mac',service==='On')+'</label>'+'<button class="item" aria-label="Settings" data-action="settings">'+icon('gear')+'<span>Settings</span></button>'+'</div>';
+ if(settings) return settingsView();
+ if(sharing) return shareView();
+ if(mode==='session'){
+ panel.innerHTML='<div class="row"><h1>'+d.name+'</h1>'+button('home','End preview')+'</div><div class="screen">'+icon('monitor')+'<strong>'+target+'</strong></div>'+field('Browser','globe',prefs.browser)+field('Shortcut forwarding','keyboard',prefs.keyboard?'Waiting for trusted focus':'Off')+'<p class="explain">Connection preview only. No browser or remote session was opened.</p>';
+ return;
+ }
+ panel.innerHTML='<div class="row"><div><h1>'+d.name+'</h1><div class="status">'+icon(d.asleep?'offline':'online')+(d.asleep?'Offline':'Online via Tailscale')+'</div></div>'+button('copy','Copy link','link')+'</div>'+diagram(d)+
+ '<details><summary><span class="lhs">'+icon('lock')+'Remote Unlock</span><span class="lhs">'+d.unlock+icon('arrow')+'</span></summary><p>'+d.detail+'</p></details>'+
+ (d.asleep?'<p class="explain">Send a wake request before connecting to Office PC.</p>':
+ field('Open in','globe',browser())+field('Start with','windows',select('target','Start with',['Entire desktop','Finder · Downloads','Safari · Project notes','Terminal · zsh'],target)))+
+ '<div class="buttons">'+(d.asleep?button('wake','Wake device','','primary'):button('connect','Connect '+icon('external'),'','primary'))+'</div>';
+}
+function shareView(){
+ const direct=network!=='Tailscale', ready=!direct||prefs.direct;
+ panel.innerHTML='<h1>Share m4mini</h1><p class="status">This Mac</p><div class="block">'+
+ field('Share using','globe',select('network','Share using',['Tailscale','LAN / VPN'],network))+
+ (direct?field('Enable LAN / VPN','monitor',toggle('direct','Enable LAN / VPN',prefs.direct)):'')+
+ (direct&&ready?field('Interface','globe',select('iface','Network interface',['Wi-Fi','Ethernet'],'Wi-Fi'))+field('Port','gear','<input aria-label="Port" type="number" value="7444" min="1024" max="65535">'):'')+
+ (ready?'<div class="share">'+icon('qr')+'<div><h2>Connect from your phone</h2><p>Scan the code from '+(direct?'the same network':'your tailnet')+'.</p>'+button('copy','Copy link','link','small')+'</div></div>':'<p class="explain">Enable sharing to create a local link.</p>')+
+ (ready&&direct?button('rotate','Replace link','refresh','small'):'')+
+ field('Remote Unlock on m4mini','lock',button('manage',service+icon('arrow'),'','plain'))+'</div>';
+}
+function settingsView(){
+ let detail='';
+ if(page==='General') detail=field('Appearance','monitor',select('appearance','Appearance',['System','Light','Dark'],prefs.appearance))+field('Launch at login','online',toggle('login','Launch at login',prefs.login))+field('DeepTailRemote','monitor','v2.2.0')+button('update','Check for updates');
+ if(page==='Browser') detail=field('Open devices in','globe',browser())+field('Reuse viewer windows','windows',toggle('reuse','Reuse viewer windows',prefs.reuse))+'<p class="explain">Use this browser for all devices on m4mini. Reuse requires Accessibility access and a matching window.</p>';
+ if(page==='Keyboard') detail=field('Forward shortcuts','keyboard',toggle('keyboard','Forward shortcuts',prefs.keyboard))+'<p class="explain">Forward Command shortcuts only while a trusted viewer has focus. Requires Accessibility access on m4mini.</p>'+field('Keep ⌘ Tab and ⌘ Q local','laptop',toggle('local','Keep app switching and quit local',prefs.local))+field('Pause forwarding','keyboard','⌃ ⇧ ⌘ .');
+ if(page==='Windows') detail=field('Start with','windows',select('target','Start with',['Entire desktop','Finder · Downloads','Safari · Project notes','Terminal · zsh'],target))+'<p class="explain">Bring the chosen window forward on '+devices[current].name+'. The entire desktop stays visible.</p>';
+ if(page==='Remote Unlock'){
+ const on=service==='On', title=on?'Remove service':'Install service';
+ detail=field('m4mini','lock',on?'Service installed':'Service not installed')+
+ '<p class="explain">'+(on?'You can type your password remotely at the lock screen on m4mini.':'To enter your password remotely at the lock screen, install a privileged background service on m4mini. Administrator approval is required.')+'</p>'+
+ (confirming?'<h2>'+title+' on m4mini?</h2><p class="explain">'+(on?'This disables remote password entry on this Mac.':'You’ll still need your Mac password. Launch at login stays unchanged.')+'</p><div class="buttons">'+button('cancel','Cancel')+button('confirm',title,'','primary')+'</div>':button('ask',title+'…'));
+ }
+ panel.innerHTML='<h1>'+page+'</h1><div class="status">'+(['Windows','Keyboard'].includes(page)?'Planned viewer feature':'Settings on m4mini')+'</div><div class="block">'+detail+'</div>';
+}
+function go(action){
+ if(serviceDialog.open)serviceDialog.close();
+ confirming=false;
+ if(action.startsWith('peer-')){current=Number(action.slice(5));mode='devices';target='Entire desktop'}
+ else if(action.startsWith('page-')){page=action.slice(5);mode='settings'}
+ else switch(action){
+ case 'reset':current=0;mode='devices';page='General';target='Entire desktop';network='Tailscale';service='Off';Object.assign(prefs,{appearance:'System',browser:'System Default',reuse:true,login:true,keyboard:false,local:true,direct:false});break;
+ case 'home': mode='devices';break;
+ case 'connect':mode='session';break;
+ case 'settings':mode='settings';page='General';break;
+ case 'manage':mode='settings';page='Remote Unlock';break;
+ case 'share':mode='share';break;
+ case 'ask':confirming=true;break;
+ case 'confirm':service=service==='On'?'Off':'On';break;
+ case 'cancel':break;
+ case 'copy':notice.textContent='Copy link preview for '+(mode==='share'?'m4mini':devices[current].name)+'. The clipboard is unchanged.';return;
+ case 'rotate':notice.textContent='A replacement link would invalidate the old link.';return;
+ case 'wake':notice.textContent='Wake request preview. No network request was sent.';return;
+ case 'refresh':notice.textContent='Preview refreshed with three sample devices.';return;
+ case 'update':notice.textContent='Preview only. No update check was sent.';return;
+ }
+ render();
+}
+document.addEventListener('click',event=>{const b=event.target.closest('button[data-action]');if(b)go(b.dataset.action)});
+document.addEventListener('change',event=>{
+ const e=event.target;
+ if(e.id==='localUnlock'){
+  const enabled=service==='On', action=enabled?'Remove service':'Install service';
+  e.checked=enabled;
+  serviceDialog.innerHTML='<h2 id="changeTitle">'+action+' on m4mini?</h2><p>'+(enabled?'Removing the service stops remote password entry at the lock screen on this Mac.':'Remote Unlock installs a privileged background service. Administrator approval is required. You still need your Mac password.')+'</p><div class="buttons">'+button('cancel','Cancel')+button('confirm',action,'','primary')+'</div>';
+  serviceDialog.showModal();
+  return;
+ }
+ if(e.id==='target')target=e.value;
+ if(e.id==='network')network=e.value;
+ if(Object.hasOwn(prefs,e.id))prefs[e.id]=e.type==='checkbox'?e.checked:e.value;
+ if(e.id==='appearance')applyAppearance();
+ if(e.id==='direct'||e.id==='network')render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!serviceDialog.open)go(confirming?'cancel':'home')});
+render();
+</script>
+</html>

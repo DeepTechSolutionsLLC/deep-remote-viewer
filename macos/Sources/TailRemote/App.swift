@@ -28,6 +28,7 @@ enum TailRemoteApp {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let host = HostController()
     private let updater: AppUpdater
+    private var preferences = ViewerPreferences()
     var statusItem: NSStatusItem!
 
     init(updater: AppUpdater? = nil) {
@@ -49,9 +50,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if !TAILREMOTE_RELEASE_APP || TAILREMOTE_UI_TEST
         let uiTestMode = UITestHarness.isEnabled(CommandLine.arguments)
+        if uiTestMode { preferences = UITestHarness.preferences }
         #else
         let uiTestMode = false
         #endif
+        NSApp.appearance = preferences.appearance.appKitAppearance
         let headlessLaunch = CommandLine.arguments.contains("--headless")
         let loginLaunch = headlessLaunch || NSAppleEventManager.shared().currentAppleEvent?
             .paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == AEKeyword(keyAELaunchedAsLogInItem)
@@ -310,7 +313,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: AppLanguage.t("menu.open"), action: #selector(openMainWindow), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: AppLanguage.t("menu.open"), action: #selector(openMainWindow), keyEquivalent: "").target = self
+        menu.addItem(withTitle: AppLanguage.t("settings.title") + "…", action: #selector(openSettings), keyEquivalent: ",").target = self
         if host.networkError != nil {
             menu.addItem(withTitle: AppLanguage.t("menu.connectTailscale"), action: #selector(connectAgain), keyEquivalent: "").target = self
         }
@@ -399,27 +403,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return chromiumAppModeBundleIDs.contains { $0.lowercased() == lower }
     }
 
-    nonisolated static func resolveViewerAppModeTarget(
-        for url: URL,
-        appURLForBundleID: (String) -> URL? = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) },
-        defaultAppURL: (URL) -> URL? = { NSWorkspace.shared.urlForApplication(toOpen: $0) },
-        bundleIDForAppURL: (URL) -> String? = { Bundle(url: $0)?.bundleIdentifier }
-    ) -> (appURL: URL, bundleID: String)? {
-        if let appURL = defaultAppURL(url),
-           let bundleID = bundleIDForAppURL(appURL),
-           isRecognizedChromiumAppModeBundleID(bundleID) {
-            return (appURL, bundleID)
-        }
-        for candidateID in chromiumAppModeBundleIDs {
-            if let appURL = appURLForBundleID(candidateID),
-               let resolvedID = bundleIDForAppURL(appURL),
-               isRecognizedChromiumAppModeBundleID(resolvedID) {
-                return (appURL, resolvedID)
-            }
-        }
-        return nil
-    }
-
     private static let windowMenuTitles = [
         "Window", "窗口", "視窗", "ウィンドウ", "윈도우",
         "Fenster", "Fenêtre", "Ventana", "Finestra", "Janela",
@@ -470,7 +453,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return false
     }
 
-    private func focusExistingViewerWindow(peerName: String, host: String?) -> Bool {
+    private func focusExistingViewerWindow(peerName: String, host: String?, browser: URL) -> Bool {
         guard AXIsProcessTrusted() else { return false }
         let prefixes = [peerName, host]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -478,8 +461,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .map { $0.lowercased() + " \u{00B7}" }
         guard !prefixes.isEmpty else { return false }
         for app in NSWorkspace.shared.runningApplications {
-            guard let bid = app.bundleIdentifier,
-                  Self.isRecognizedChromiumAppModeBundleID(bid) || bid == "com.apple.Safari" else { continue }
+            guard app.bundleURL?.standardizedFileURL == browser.standardizedFileURL else { continue }
             let axApp = AXUIElementCreateApplication(app.processIdentifier)
             if let windows = Self.axElements(axApp, kAXWindowsAttribute) {
                 for window in windows {
@@ -513,40 +495,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         peerName: String,
         completion: @escaping @MainActor ((opened: Bool, focusedExisting: Bool)) -> Void
     ) {
-        if focusExistingViewerWindow(peerName: peerName, host: url.host) {
+        guard let browser = preferences.target(for: url) else {
+            completion((false, false))
+            return
+        }
+        if preferences.reuseWindow,
+           focusExistingViewerWindow(peerName: peerName, host: url.host, browser: browser) {
             completion((true, true))
             return
         }
-        if let target = Self.resolveViewerAppModeTarget(for: url),
-           let bundle = Bundle(url: target.appURL) {
-            let isRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: target.bundleID).isEmpty
-            if isRunning, let executable = bundle.executableURL {
-                let proc = Process()
-                proc.executableURL = executable
-                proc.arguments = ["--app=\(url.absoluteString)"]
-                proc.standardOutput = FileHandle.nullDevice
-                proc.standardError = FileHandle.nullDevice
-                if (try? proc.run()) != nil {
-                    completion((true, false))
-                    return
-                }
-            } else {
-                let config = NSWorkspace.OpenConfiguration()
-                config.arguments = ["--app=\(url.absoluteString)"]
-                config.activates = true
-                NSWorkspace.shared.openApplication(at: target.appURL, configuration: config) { app, _ in
-                    DispatchQueue.main.async {
-                        if app != nil {
-                            completion((true, false))
-                        } else {
-                            completion((NSWorkspace.shared.open(url), false))
-                        }
-                    }
-                }
-                return
+
+        // Preserve standalone mode for supported Chromium browsers. All fallbacks
+        // stay in the chosen browser, even if the system default changes mid-launch.
+        let openNormally = {
+            NSWorkspace.shared.open([url], withApplicationAt: browser, configuration: .init()) { app, _ in
+                DispatchQueue.main.async { completion((app != nil, false)) }
             }
         }
-        completion((NSWorkspace.shared.open(url), false))
+        guard let bundle = Bundle(url: browser), let id = bundle.bundleIdentifier,
+              Self.isRecognizedChromiumAppModeBundleID(id) else {
+            openNormally()
+            return
+        }
+        let arguments = ["--app=\(url.absoluteString)"]
+        if !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty,
+           let executable = bundle.executableURL {
+            let proc = Process()
+            proc.executableURL = executable
+            proc.arguments = arguments
+            proc.standardOutput = FileHandle.nullDevice
+            proc.standardError = FileHandle.nullDevice
+            do {
+                try proc.run()
+                completion((true, false))
+            } catch {
+                openNormally()
+            }
+        } else {
+            let config = NSWorkspace.OpenConfiguration()
+            config.arguments = arguments
+            NSWorkspace.shared.openApplication(at: browser, configuration: config) { app, _ in
+                DispatchQueue.main.async {
+                    if app != nil { completion((true, false)) }
+                    else { openNormally() }
+                }
+            }
+        }
     }
 
     private func openPeer(id: String, fallbackTitle: String) {
@@ -581,6 +575,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                         guard let self else { return }
                         guard openResult.opened else {
                             self.openingPeerIDs.removeAll { $0 == id }
+                            let alert = NSAlert()
+                            alert.messageText = AppLanguage.t("alert.openFailed", ["name": peerName])
+                            alert.informativeText = AppLanguage.t("browser.failed")
+                            alert.addButton(withTitle: AppLanguage.t("settings.browser"))
+                            alert.addButton(withTitle: AppLanguage.t("settings.cancel"))
+                            NSApp.activate(ignoringOtherApps: true)
+                            if alert.runModal() == .alertFirstButtonReturn {
+                                self.ensureMainWindow().showSettings(.browser)
+                            }
                             return
                         }
                         self.recent[id] = peerName
@@ -608,28 +611,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func showMainWindow(refreshPeers: Bool) {
-        if mainWindow == nil {
-            let model = HubViewModel(
-                host: host,
-                updater: updater,
-                onSyncTailnet: { [weak self] done in
-                    Task {
-                        await self?.syncTailnetStatus()
-                        done()
-                    }
-                },
-                onOpenPeer: { [weak self] peer in self?.openPeer(id: peer.id, fallbackTitle: peer.name) },
-                onPeersUpdated: { [weak self] found in
-                    self?.peers = found
-                    self?.discoveryMessage = AppLanguage.t("menu.noPeers")
-                },
-                readRecent: { [weak self] in self?.recent ?? [:] }
-            )
-            model.connectingPeerIDs = openingPeerIDs
-            hubModel = model
-            mainWindow = MainWindowController(model: model)
-        }
-        mainWindow?.show(refreshPeers: refreshPeers)
+        ensureMainWindow().show(refreshPeers: refreshPeers)
+    }
+
+    @objc private func openSettings() {
+        ensureMainWindow().showSettings()
+    }
+
+    private func ensureMainWindow() -> MainWindowController {
+        if let mainWindow { return mainWindow }
+        let model = HubViewModel(
+            host: host,
+            updater: updater,
+            settings: SettingsModel(preferences: preferences),
+            onSyncTailnet: { [weak self] done in
+                Task {
+                    await self?.syncTailnetStatus()
+                    done()
+                }
+            },
+            onOpenPeer: { [weak self] peer in self?.openPeer(id: peer.id, fallbackTitle: peer.name) },
+            onPeersUpdated: { [weak self] found in
+                self?.peers = found
+                self?.discoveryMessage = AppLanguage.t("menu.noPeers")
+            },
+            readRecent: { [weak self] in self?.recent ?? [:] }
+        )
+        model.connectingPeerIDs = openingPeerIDs
+        hubModel = model
+        let controller = MainWindowController(model: model)
+        mainWindow = controller
+        return controller
     }
 
     @objc private func connectAgain() { Task { await connectTailnet() } }

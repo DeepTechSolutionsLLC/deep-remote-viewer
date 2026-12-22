@@ -4,6 +4,9 @@ import Foundation
 
 @MainActor
 enum UITestHarness {
+    private static let suite = "DeepTailRemote.UITests." + UUID().uuidString
+    static let preferences = ViewerPreferences(defaults: UserDefaults(suiteName: suite)!)
+
     static func isEnabled(_ args: [String]) -> Bool {
         args.contains("--ui-smoke") || args.contains("--ui-fuzz")
     }
@@ -38,9 +41,9 @@ enum UITestHarness {
         return z ^ (z >> 31)
     }
 
-    private static func resize(_ win: HubWindow, height raw: CGFloat) {
-        let clamped = min(max(raw, HubTheme.minHeight), HubTheme.maxManualHeight)
-        let size = win.frameRect(forContentRect: NSRect(x: 0, y: 0, width: HubTheme.windowWidth, height: clamped)).size
+    private static func resize(_ win: HubWindow, height raw: CGFloat, width: CGFloat = HubTheme.windowWidth) {
+        let clamped = min(max(raw, HubTheme.minHeight), 900)
+        let size = win.frameRect(forContentRect: NSRect(x: 0, y: 0, width: width, height: clamped)).size
         var f = win.frame
         f.origin.y += f.size.height - size.height
         f.size = size
@@ -52,14 +55,14 @@ enum UITestHarness {
     private static func checkInvariants(_ win: HubWindow, _ tag: String) {
         check(win.contentView != nil, tag)
         let cs = win.contentRect(forFrameRect: win.frame).size
-        check(cs.width >= HubTheme.windowWidth - 1 && cs.width <= HubTheme.windowWidth + 1, tag)
-        check(cs.height >= HubTheme.minHeight - 1 && cs.height <= HubTheme.maxManualHeight + 1, tag)
+        check(cs.width >= HubTheme.minWidth - 1, tag)
+        check(cs.height >= HubTheme.minHeight - 1 && cs.height <= 900 + 1, tag)
     }
 
     private static func makePeers() -> [DesktopPeer] {
         [
-            DesktopPeer(id: "p1", name: "Studio Mac", available: true, latencyMs: 12, networkPath: "direct", deviceType: "desktop"),
-            DesktopPeer(id: "p2", name: "Workstation", available: true, latencyMs: 95, networkPath: "relay:tok", viewing: true, deviceType: "desktop"),
+            DesktopPeer(id: "p1", name: "Studio Mac", available: true, latencyMs: 12, networkPath: "direct", deviceType: "desktop", url: URL(string: "https://studio.example:7443"), unlockStatus: .enabled),
+            DesktopPeer(id: "p2", name: "Workstation", available: true, latencyMs: 95, networkPath: "relay:tok", viewing: true, deviceType: "desktop", url: URL(string: "https://work.example:7443"), unlockStatus: .pending),
             DesktopPeer(id: "p3", name: "Living Room", available: false, deviceType: "desktop",
                         lan: [LANInterface(name: "en0", mac: "AA:BB:CC:DD:EE:FF", ip: "192.168.1.50", broadcast: "192.168.1.255", subnet: "192.168.1.0/24")],
                         lastSeen: Date().addingTimeInterval(-7200)),
@@ -90,6 +93,7 @@ enum UITestHarness {
             runFuzz(delegate, seed: seed, steps: steps)
         }
 
+        preferences.defaults.removePersistentDomain(forName: suite)
         AppLanguage.shared.overrideCode = savedLang
         log("[ui-test] terminating cleanly")
         NSApp.terminate(nil)
@@ -115,7 +119,7 @@ enum UITestHarness {
         delegate.menuNeedsUpdate(menu)
         check(menu.items.count >= 5, "smoke-menu-items")
 
-        for h: CGFloat in [HubTheme.minHeight, 520, HubTheme.maxManualHeight, 300, 820] {
+        for h: CGFloat in [HubTheme.minHeight, 520, 900, 300, 820] {
             resize(win, height: h)
             checkInvariants(win, "smoke-resize")
         }
@@ -125,9 +129,10 @@ enum UITestHarness {
             model.accessibility = false
         }
         win.layoutIfNeeded()
-        check(!vc.permissionsBanner.view.isHidden && vc.shareCard.isHidden, "smoke-perms")
+        check(!vc.permissionsBanner.view.isHidden && vc.workspace.qrImage == nil, "smoke-perms")
 
         model.performBatch {
+            model.shareTab = .tailscale
             model.screenRecording = true
             model.accessibility = true
             model.remoteURL = "https://smoke-mac.ts.net:7443"
@@ -139,13 +144,31 @@ enum UITestHarness {
             model.peers = peers
         }
         win.layoutIfNeeded()
-        check(vc.permissionsBanner.view.isHidden && !vc.shareCard.isHidden, "smoke-share")
-        check(!vc.peersCard.isHidden && vc.emptyCard.isHidden, "smoke-peers")
-
-        check(vc.directTabBtn.control.accessibilityPerformPress(), "smoke-tab-direct")
-        win.layoutIfNeeded()
-        check(model.shareTab == .direct && !vc.directCard.view.isHidden, "smoke-tab-direct-state")
-
+        check(vc.permissionsBanner.view.isHidden && vc.workspace.qrImage != nil, "smoke-share")
+        check(vc.emptyCard.isHidden, "smoke-peers")
+        resize(win, height: 540)
+        pump(0.05)
+        check(vc.networkPopup.window === win && vc.browserPopup.window === win, "smoke-wide")
+        func controlsAreStacked() -> Bool {
+            let share = vc.networkPopup.convert(vc.networkPopup.bounds, to: nil)
+            let browser = vc.browserPopup.convert(vc.browserPopup.bounds, to: nil)
+            return share.minY > browser.maxY
+        }
+        check(!controlsAreStacked(), "smoke-sharing-left")
+        model.peers.reverse()
+        resize(win, height: 520, width: HubTheme.minWidth)
+        pump(0.05)
+        check(vc.browserPopup.window === win && vc.networkPopup.window === win, "smoke-compact")
+        check(controlsAreStacked(), "smoke-sharing-above")
+        func selectNetwork(_ index: Int) {
+            vc.networkPopup.selectItem(at: index)
+            check(vc.networkPopup.sendAction(vc.networkPopup.action, to: vc.networkPopup.target), "smoke-select-network")
+            pump(0.05)
+            win.layoutIfNeeded()
+        }
+        selectNetwork(1)
+        check(vc.workspace.state.sharingQRURL == model.directQRURL && vc.workspace.qrImage != nil, "smoke-lan-qr")
+        check(model.shareTab == .direct && vc.directCard.view.window === win, "smoke-tab-direct-state")
         check(vc.directCard.portPill.accessibilityPerformPress(), "smoke-popover-open")
         pump(0.02)
         check(vc.directCard.portPill.accessibilityPerformPress(), "smoke-popover-close")
@@ -155,19 +178,41 @@ enum UITestHarness {
             model.directError = "Port in use"
         }
         win.layoutIfNeeded()
+        check(vc.workspace.qrImage == nil, "smoke-disabled-no-qr")
         check(!vc.directCard.portPill.isHidden, "smoke-disabled-port-visible")
         check(vc.directCard.portPill.accessibilityPerformPress(), "smoke-disabled-popover-open")
         pump(0.02)
         check(vc.directCard.portPill.accessibilityPerformPress(), "smoke-disabled-popover-close")
 
-        check(vc.tailscaleTabBtn.control.accessibilityPerformPress(), "smoke-tab-ts")
-        win.layoutIfNeeded()
-        check(model.shareTab == .tailscale && !vc.tailscaleCard.view.isHidden, "smoke-tab-ts-state")
+        selectNetwork(0)
+        check(vc.workspace.state.sharingQRURL == model.remoteURL && vc.workspace.qrImage != nil, "smoke-tailscale-qr")
+        check(model.shareTab == .tailscale && vc.networkPopup.window === win, "smoke-tab-ts-state")
 
-        win.appearance = NSAppearance(named: .darkAqua)
-        win.layoutIfNeeded()
-        win.appearance = NSAppearance(named: .aqua)
-        win.layoutIfNeeded()
+        check(vc.browserPopup.numberOfItems == model.settings.browsers.count + 1 ||
+              vc.browserPopup.numberOfItems == model.settings.browsers.count + 2, "smoke-browser-options")
+        vc.navigationButton.performClick(nil)
+        check(vc.workspace.page == .settings, "smoke-header-settings")
+        vc.workspace.showSettings(.unlock)
+        check(vc.workspace.page == .settings && model.settings.page == .unlock, "smoke-unlock-page")
+        vc.navigationButton.performClick(nil)
+        check(vc.workspace.page == .devices, "smoke-back")
+        let shortcut = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                                        timestamp: 0, windowNumber: win.windowNumber, context: nil,
+                                        characters: ",", charactersIgnoringModifiers: ",", isARepeat: false, keyCode: 43)!
+        check(win.performKeyEquivalent(with: shortcut), "smoke-settings-shortcut")
+        check(vc.workspace.page == .settings, "smoke-settings-reopen")
+        model.settings.page = .general
+        for appearance in [AppAppearance.dark, .light, .system] {
+            model.settings.appearance = appearance
+            pump(0.03)
+            win.layoutIfNeeded()
+            check(preferences.appearance == appearance, "smoke-appearance-preference")
+            check(NSApp.appearance?.name == appearance.appKitAppearance?.name, "smoke-app-appearance")
+            if appearance != .system {
+                check(HubTheme.isDark(win.effectiveAppearance) == (appearance == .dark), "smoke-window-appearance")
+            }
+        }
+        vc.navigationButton.performClick(nil)
 
         for code in ["ja", "zh-Hans", "de", "en"] {
             AppLanguage.shared.overrideCode = code
@@ -205,11 +250,11 @@ enum UITestHarness {
         var popoverOpen = false
 
         for step in 0..<steps {
-            let op = Int(nextRand(&state) % 11)
+            let op = Int(nextRand(&state) % 14)
             switch op {
             case 0:
                 if isOpen {
-                    if popoverOpen { vc.directCard.togglePortPopover(); popoverOpen = false }
+                    if popoverOpen { vc.directCard.closePortPopover(); popoverOpen = false }
                     win.close()
                     isOpen = false
                 } else {
@@ -218,7 +263,7 @@ enum UITestHarness {
                 }
             case 1:
                 if !isOpen { delegate.showMainWindow(refreshPeers: false); isOpen = true }
-                resize(win, height: CGFloat(280 + Int(nextRand(&state) % 500)))
+                resize(win, height: CGFloat(280 + Int(nextRand(&state) % 500)), width: CGFloat(500 + Int(nextRand(&state) % 430)))
             case 2:
                 let ready = (nextRand(&state) % 3) != 0
                 model.performBatch { model.screenRecording = ready; model.accessibility = ready }
@@ -226,8 +271,8 @@ enum UITestHarness {
             case 3:
                 if isOpen && model.screenRecording && model.accessibility {
                     let toTailscale = (nextRand(&state) & 1) == 0
-                    let btn = toTailscale ? vc.tailscaleTabBtn.control : vc.directTabBtn.control
-                    _ = btn.accessibilityPerformPress()
+                    vc.networkPopup.selectItem(at: toTailscale ? 0 : 1)
+                    _ = vc.networkPopup.sendAction(vc.networkPopup.action, to: vc.networkPopup.target)
                     if toTailscale { popoverOpen = false }
                 }
             case 4:
@@ -241,7 +286,7 @@ enum UITestHarness {
                     model.directError = hasErr ? "Port in use" : nil
                 }
             case 5:
-                if isOpen && model.screenRecording && model.accessibility && model.shareTab == .direct {
+                if isOpen && vc.workspace.page == .devices && model.screenRecording && model.accessibility && model.shareTab == .direct {
                     vc.directCard.togglePortPopover()
                     popoverOpen.toggle()
                 }
@@ -265,7 +310,10 @@ enum UITestHarness {
             case 8:
                 AppLanguage.shared.overrideCode = langs[Int(nextRand(&state) % UInt64(langs.count))]
             case 9:
-                win.appearance = NSAppearance(named: (nextRand(&state) & 1) == 0 ? .darkAqua : .aqua)
+                model.settings.appearance = AppAppearance.allCases[Int(nextRand(&state) % 3)]
+            case 10: model.peers.reverse()
+            case 11: vc.workspace.page = .devices
+            case 12: vc.workspace.page = .settings
             default:
                 if let menu = delegate.statusItem?.menu { delegate.menuNeedsUpdate(menu) }
             }
@@ -277,7 +325,7 @@ enum UITestHarness {
             if step & 15 == 0 { pump(0.002) }
         }
 
-        if popoverOpen { vc.directCard.togglePortPopover() }
+        if popoverOpen { vc.directCard.closePortPopover() }
         if !isOpen { delegate.showMainWindow(refreshPeers: false) }
         win.layoutIfNeeded()
         checkInvariants(win, "fuzz-final")

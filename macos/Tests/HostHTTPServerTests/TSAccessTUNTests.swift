@@ -193,8 +193,6 @@ final class TSAccessTUNTests: XCTestCase {
                 displayError: nil,
                 screenRecording: true,
                 accessibility: true,
-                launchAtLogin: false,
-                lockScreenAccess: false,
                 connections: 0,
                 peers: [],
                 incomingPeerIDs: [],

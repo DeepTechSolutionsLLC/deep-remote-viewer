@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepTailRemote wireframe</title>
+<style>
+body{font:14px/1.45 var(--font-sans,system-ui);margin:0;color:var(--foreground,CanvasText)}*{box-sizing:border-box}main{max-width:700px;margin:auto}article,.phone,button,select,.box{border:1px solid;border-radius:7px}article,.phone{border-radius:15px}header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header,footer,section{padding:12px 16px}header{border-bottom:1px solid}footer,article>section+section{border-top:1px solid}button,select{color:inherit;background:none;padding:5px 9px;font:inherit}h3{font-size:15px;margin:0 0 9px}p{margin:7px 0}small{font-size:12px}.split{display:grid;grid-template-columns:29% 1fr}nav{border-right:1px solid;padding:10px}nav small{display:block;margin:8px 5px}nav button{width:100%;text-align:left;border-color:transparent;cursor:pointer}nav button[aria-current=true],nav button:hover{border-color:currentColor}h2{font:13px var(--font-mono,monospace);letter-spacing:1px;margin:22px 0 9px}h2:first-child{margin-top:4px}.phones{display:grid;grid-template-columns:1fr 1fr;gap:18px}.phone{padding:10px;display:flex;flex-direction:column;gap:9px}.screen{aspect-ratio:16/9;display:grid;place-items:center;border:1px solid;position:relative}.screen:before{content:"";position:absolute;inset:6% 11% 19% 6%;border:1px solid;border-radius:4px}.screen:after{content:"";position:absolute;inset:13% 11% auto 6%;border-top:1px solid}.strip{border:1px dashed;padding:10px;text-align:center}.keys{text-align:center;line-height:2;font:14px/2 monospace;padding:10px 0;border-top:1px solid}.grow{flex:1}.box{padding:9px}.icons{display:flex;gap:14px;text-align:center}.icons b{width:72px;border:1px solid;border-radius:16px;padding:6px}.icons svg{display:block;margin:0 auto 3px}hr{border:0;border-top:1px solid;margin:13px 0} @media(max-width:540px){.phones,.split{grid-template-columns:1fr}nav{border:0;border-bottom:1px solid}nav button{width:auto}nav small{display:inline}section,header,footer{padding:10px}.phone{max-width:340px;width:100%;margin:auto}}
+</style>
+<main>
+<h2>01 / MAC · CONNECTIONS</h2>
+<article>
+<header>
+<b>DeepTailRemote</b>
+<span> Tailscale  │  LAN / VPN </span>
+<button onclick="show(0);settings.scrollIntoView()">Settings…</button>
+</header>
+<section class="row">
+<div>
+<small>SHARE THIS MAC</small>
+<h3>m4mini · Ready</h3>
+<button>Copy Link</button> <button onclick="show(1);settings.scrollIntoView()">Remote Unlock · Service not installed ›</button>
+</div>
+<div class="strip">QR<br>code</div>
+</section>
+<section>
+<div class="row">
+<b>My Devices</b>
+<button onclick="show(2);settings.scrollIntoView()">Open in System Default ▾</button>
+</div>
+<p class="row">
+<span>
+<b>m1max</b>
+<br>
+<small>222 ms · DERP (bom)</small>
+</span>
+<span>
+<button>Copy Link</button> <button>Connect ↗</button>
+</span>
+</p>
+</section>
+</article>
+<h2>02 / MAC · SELECT A SETTINGS CATEGORY</h2>
+<article id="settings">
+<header>
+<b>DeepTailRemote Settings</b>
+<span>⌘ ,</span>
+</header>
+<div class="split">
+<nav>
+<small>THIS MAC</small>
+<button>General</button>
+<button>Remote Unlock</button>
+<small>VIEWER</small>
+<button>Browser</button>
+<button>Keyboard</button>
+<button>Windows</button>
+<small>SUPPORT</small>
+<button>Diagnostics</button>
+</nav>
+<div id="details">
+<section hidden>
+<h3>General</h3>☑ Launch at Login<p>Opens DeepTailRemote after you sign in.</p>
+</section>
+<section hidden>
+<h3>Remote Unlock · m4mini</h3>Service not installed<p>Install a privileged background service on this Mac to type your password remotely at the lock screen.</p>
+<hr>Administrator approval required.<p>
+<button>Install Service…</button>
+</p>
+<small>Once installed  →  Service installed · Remove Service…</small>
+</section>
+<section hidden>
+<h3>Browser</h3>
+<div class="row">Open connections in <select>
+<option>System Default</option>
+<option>Safari</option>
+<option>Chrome</option>
+</select>
+</div>
+<p>Remembered for all devices on this Mac.</p>
+<hr>☑ Reuse a matching viewer in the selected browser</section>
+<section>
+<h3>Keyboard forwarding</h3>
+<div class="row">☑ Forward Command shortcuts <small>Waiting for viewer</small>
+</div>
+<p>Only while a trusted remote desktop has focus.</p>
+<div class="row">Accessibility · Allowed <button>Review…</button>
+</div>
+<hr>
+<div class="row">Forward <select>
+<option>Command shortcuts</option>
+<option>⌘ Space only</option>
+</select>
+</div>
+<p>☑ Keep ⌘ Tab and ⌘ ` on this Mac</p>☑ Keep ⌘ Q on this Mac<hr>
+<div class="row">
+<b>Pause forwarding</b>
+<button>⌃ ⇧ ⌘ .</button>
+</div>
+</section>
+<section hidden>
+<h3>Window selector</h3>
+<p>Choose a window to bring forward on the remote desktop.</p>
+<hr>☑ Group windows by app<p>☐ Include minimized windows</p>
+<small>Switching windows keeps the full display visible.</small>
+</section>
+<section hidden>
+<h3>Diagnostics</h3>
+<p>Browser · System Default</p>Accessibility · Allowed<p>Shortcut forwarding · Waiting for viewer</p>Remote Unlock · Service not installed</section>
+</div>
+</div>
+</article>
+<h2>03 / MOBILE · KEYBOARD AND WINDOW SWITCHING</h2>
+<div class="phones">
+<div class="phone">
+<div class="row">
+<b>m1max</b>
+<span>Display　 Settings</span>
+</div>
+<div class="screen">Remote desktop</div>
+<div class="row">
+<button>Keyboard</button>
+<button>Windows</button>
+<button>More</button>
+</div>
+<div class="grow">
+</div>
+<div class="strip">← Previous app　│　Next app →</div>
+<div class="row">esc　⌃　⌥　⌘　⇥　←　↑　↓　→</div>
+<div class="keys">Q W E R T Y U I O P<br>A S D F G H J K L<br>⇧ Z X C V B N M ⌫<br>123　[　 space　 ]　↵</div>
+</div>
+<div class="phone">
+<div class="row">
+<b>m1max</b>
+<span>Display　 Settings</span>
+</div>
+<div class="screen">Remote desktop</div>
+<div class="row">
+<button>Keyboard</button>
+<button>Windows</button>
+<button>More</button>
+</div>
+<div class="box grow">
+<div class="row">
+<b>Switch window</b> ×</div>
+<p>⌕  Find a window</p>
+<hr>
+<b>Finder</b>　Downloads<hr>
+<b>Safari</b>　Project notes<hr>
+<b>Terminal</b>　zsh</div>
+<small>Brings the window to the front.</small>
+</div>
+</div>
+<h2>04 / MOBILE · VIEWER SETTINGS</h2>
+<article>
+<section>
+<div class="row">Desktop alignment <button>✓ Top　│　Center</button>
+</div>
+<hr>
+<div class="row">Swipe shortcuts <button>Customize ›</button>
+</div>
+<p>
+<small>Swipe on the shortcut strip. Pan and scroll on the desktop.</small>
+</p>
+<hr>
+<div class="row">Keyboard accessory keys <button>Edit ›</button>
+</div>
+</section>
+<footer>Home Screen icons<div class="icons">
+<b>
+<svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6">
+<path d="M5 30V5h9a12 12 0 0 1 12 15M18 29H5M17 17l15 6-7 2 5 7-3 2-5-7-3 5z"/>
+</svg>m4mini</b>
+<b>
+<svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6">
+<path d="M5 30V5h9a12 12 0 0 1 12 15M18 29H5M17 17l15 6-7 2 5 7-3 2-5-7-3 5z"/>
+</svg>m1max</b>
+</div>
+</footer>
+</article>
+</main>
+<script>const items=document.querySelectorAll('nav button');function show(i){items.forEach((b,j)=>{b.setAttribute('aria-current',i===j);document.querySelectorAll('#details section')[j].hidden=i!==j})}items.forEach((b,i)=>b.onclick=()=>show(i));show(3)</script>
+</html>

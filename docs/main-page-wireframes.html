@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepTailRemote · Main window studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.35 -apple-system,BlinkMacSystemFont,var(--font-sans,system-ui)}
+main{max-width:746px;margin:auto;container-type:inline-size;--line:color-mix(in srgb,currentColor 52%,transparent);--fine:color-mix(in srgb,currentColor 29%,transparent)}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.6;width:16px;height:16px}
+.sprite{display:none}
+button,select{background:none;color:inherit;border:1px solid var(--line);border-radius:8px;font:inherit;cursor:pointer;min-width:0}
+button,.row,.lights,.pair,.status,.brand,.head,.how,footer,.localTitle{display:flex;align-items:center;gap:7px}
+button{padding:6px 11px;justify-content:center;font-size:13px;font-weight:500;white-space:nowrap}
+button:focus-visible,select:focus-visible{outline:2px dashed;outline-offset:3px}
+button:hover,select:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
+button.plain{border:0;padding:4px}
+button.primary{border:1.6px solid currentColor;font-weight:650}
+select{font-size:12.5px;padding:4px 6px}
+option{color:CanvasText;background:Canvas}
+h1,h2,h3,p{margin:0}
+h1{font-size:15px;letter-spacing:-.25px}
+h2{font-size:17px;letter-spacing:-.35px;font-weight:650}
+h3{font-size:16px;font-weight:650;letter-spacing:-.28px}
+small,.sub,.route,.status,footer{font-size:12px}
+.sub,.route,.status,footer{color:color-mix(in srgb,currentColor 83%,transparent)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:3px 0 15px}
+nav button{gap:10px;padding:9px 4px;border-radius:9px}
+nav svg{width:21px;height:19px}
+nav [aria-pressed=true]{font-weight:680;border-color:currentColor;box-shadow:inset 0 0 0 .8px currentColor}
+.window{border:1.25px solid currentColor;border-radius:16px;overflow:hidden}
+header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding:11px 17px;border-bottom:1px solid var(--line)}
+header button{justify-self:end}
+.lights i{height:11px;width:11px;border:1px solid;border-radius:50%}
+.workspace{display:flex;flex-direction:column;padding:18px;gap:19px}
+.host,.peer{border:1px solid var(--line);border-radius:12px;min-width:0}
+.host{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px 18px;padding:16px 18px 12px}
+.host .hardware{width:90px;height:72px;stroke-width:1.65}
+.host h2{font-size:21px;letter-spacing:-.6px}
+.localTitle{gap:12px;flex-wrap:wrap}
+.ready{display:flex;align-items:center;font-size:12px;gap:4px}
+.ready svg{width:14px;height:14px}
+.host .sub{margin:3px 0 12px;font-size:13px}
+.host select{min-height:31px}
+.qr{justify-self:center;padding:0;border:0;display:block}
+.qr svg{width:90px;height:90px}
+.unlock{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-top:1px solid var(--fine);padding-top:11px}
+.unlock strong{font-size:13px;font-weight:600}
+.unlock .label{flex:1;display:flex;gap:10px;align-items:baseline}
+.unlock button{gap:9px;padding:0;border:0}
+.track{width:34px;height:19px;border:1.4px solid;border-radius:20px;display:flex;align-items:center;padding:2px}
+.track:before{content:"";display:block;width:11px;height:11px;border:1.4px solid;border-radius:50%}
+[aria-checked=true] .track{justify-content:flex-end;border-width:1.8px}
+.head{justify-content:space-between;flex-wrap:wrap;margin:0 1px 10px;gap:6px}
+.head label{font-size:12.5px}
+.head .pair{gap:8px}
+.list{display:grid;gap:9px}
+.devices{min-width:0}
+.peer{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:13px 16px}
+.peer .hardware{width:54px;height:46px;stroke-width:2.35}
+.identity{min-width:0}
+.brand{gap:12px;flex-wrap:wrap}
+.route{display:flex;gap:5px;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.route svg,.status svg{width:14px;height:14px}
+.status{margin-top:5px;display:flex;gap:5px;border:0;padding:0;font-weight:400;white-space:normal;text-align:left;justify-content:flex-start}
+.status b{font-weight:580}
+.actions{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.actions button{min-height:34px;min-width:103px}
+.actions .primary{min-width:110px}
+footer{justify-content:space-between;gap:10px;margin:10px 0 2px}
+footer button{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#message{min-width:0}
+dialog{border:1.25px solid var(--foreground,CanvasText);background:var(--background,Canvas);color:var(--foreground,CanvasText);width:min(365px,90%);border-radius:var(--radius,13px);padding:20px}
+dialog p{font-size:13px;line-height:1.55;margin:12px 0}
+dialog .row{justify-content:space-between;margin:16px 0}
+dialog .actions{margin-top:18px}
+dialog .code{width:142px;height:142px;margin:18px auto}
+dialog::backdrop{background:color-mix(in srgb,Canvas 66%,transparent)}
+/* The host stays independent of peer selection in every layout. */
+[data-mode=b] .workspace{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px}
+[data-mode=b] .host{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:18px 14px;justify-content:center}
+[data-mode=b] .host .hardware{width:70px;height:48px}
+[data-mode=b] .localTitle{flex-direction:column;gap:4px}
+[data-mode=b] .host .sub{display:none}
+[data-mode=b] .how{flex-direction:column;margin-top:14px}
+[data-mode=b] .how>*{width:145px}
+[data-mode=b] .qr svg{width:106px;height:106px}
+[data-mode=b] .unlock{margin-top:5px;width:100%;flex-direction:column;gap:8px}
+[data-mode=b] .unlock>svg{display:none}
+[data-mode=b] .unlock .label{flex-direction:column;align-items:center;gap:2px}
+[data-mode=b] .peer{grid-template-columns:54px minmax(0,1fr);gap:11px 14px;padding:14px 16px}
+[data-mode=b] .actions{grid-column:1/-1}
+[data-mode=b] .actions>*{flex:1}
+[data-mode=c] .host{order:2;grid-template-columns:1fr auto;padding:12px 15px;gap:10px}
+[data-mode=c] .host .hardware,[data-mode=c] .host .sub{display:none}
+[data-mode=c] .host .intro{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-mode=c] .host h2{font-size:16px}
+[data-mode=c] .host .qr svg{width:48px;height:48px}
+[data-mode=c] .host .unlock{padding-top:9px}
+[data-mode=c] .peer{padding-block:12px}
+[data-mode=c] .peer .brand{justify-content:space-between;margin-right:10px}
+[data-mode=c] .identity{display:flex;flex-direction:column;gap:2px}
+[data-mode=c] .status{margin-top:2px}
+@container(max-width:640px){
+ .workspace,[data-mode=b] .workspace{padding:13px;gap:15px}
+ [data-mode=b] .workspace{grid-template-columns:165px minmax(0,1fr);gap:11px}
+ .peer,[data-mode=b] .peer{gap:10px;grid-template-columns:44px minmax(0,1fr) auto;padding:12px}
+ .peer .hardware{width:44px}
+ .actions button,.actions .primary{min-width:0;padding:6px 9px}
+ .brand{gap:2px 9px}
+ .host{column-gap:12px;padding:13px}
+ .host .hardware{width:65px}
+ .host .qr svg{width:76px;height:76px}
+ [data-mode=b] .peer{grid-template-columns:44px minmax(0,1fr)}
+ [data-mode=b] .host{padding:14px 9px}
+ [data-mode=b] .head label{font-size:0;gap:0}
+ [data-mode=b] .head select{max-width:127px}
+ [data-mode=c] .host .localTitle{gap:3px 8px}
+}
+@container(max-width:540px){
+ nav{gap:5px;margin-bottom:10px}
+ nav button{gap:5px;font-size:12px}
+ nav svg{display:none}
+ header{padding:10px 12px}
+ header button span{display:none}
+ .lights{gap:4px}.lights i{width:9px;height:9px}
+ .workspace,[data-mode=b] .workspace{display:flex;padding:11px;gap:15px}
+ .peer,[data-mode=b] .peer{grid-template-columns:42px minmax(0,1fr);gap:9px 12px;padding:11px 12px}
+ .host{grid-template-columns:minmax(0,1fr) auto;gap:11px;padding:12px}
+ .host .hardware{display:none}
+ .host h2{font-size:17px}
+ .host .sub{font-size:12px;margin:4px 0 9px}
+ .host .qr svg{width:64px;height:64px}
+ .host .how{gap:6px}
+ .how button,.how select{padding:5px 7px;font-size:12px}
+ .localTitle{gap:4px 8px}
+ .unlock .label{flex-direction:column;gap:2px}
+ .actions{grid-column:1/-1;gap:8px}
+ .actions>*{flex:1}
+ .actions button,.actions .primary{min-height:31px;font-size:12.5px}
+ .head h2{font-size:15px}
+ .head label{font-size:0;gap:0}
+ .head select{max-width:145px;font-size:12px}
+ .head .pair{gap:3px}
+ .brand{justify-content:space-between}
+ .route,.status{font-size:11.5px}
+ [data-mode=b] .host{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px}
+ [data-mode=b] .host .intro{grid-row:1/3}
+ [data-mode=b] .how>*{width:100%}
+ [data-mode=b] .unlock{grid-column:2;gap:6px;padding-top:7px;margin:0}
+ [data-mode=b] .qr svg{width:54px;height:54px}
+ [data-mode=b] .unlock small{display:none}
+ [data-mode=b] .unlock .label{align-items:center}
+ [data-mode=c] .host .intro{align-items:start;flex-direction:column}
+ [data-mode=c] .host .qr svg{width:59px;height:59px}
+ [data-mode=c] .peer .brand{margin:0}
+ footer{font-size:11.5px}
+}
+@container(max-width:375px){
+ nav button{font-size:11px}
+ .how button svg{display:none}
+ .host .qr svg{width:49px;height:49px}
+ [data-mode=b] .how select{max-width:100%}
+ .host .sub{max-width:185px}
+ .how select{max-width:92px}
+ .head .pair{gap:1px}
+ .head select{max-width:123px}
+ .brand{gap:1px 6px}
+ .route svg{display:none}
+ .route{font-size:11px}
+ .status{font-size:11.5px}
+ .unlock>svg{display:none}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite">
+<symbol id="stack" viewBox="0 0 24 20"><rect x="1" y="1" width="22" height="7" rx="1.8"/><rect x="1" y="11" width="22" height="8" rx="1.8"/><path d="M5 15h14"/></symbol>
+<symbol id="split" viewBox="0 0 24 20"><rect x="1" y="1" width="8" height="18" rx="1.8"/><rect x="12" y="1" width="11" height="18" rx="1.8"/><path d="M12 7h11m-11 6h11"/></symbol>
+<symbol id="first" viewBox="0 0 24 20"><rect x="1" y="1" width="22" height="12" rx="1.8"/><path d="M5 5h14M5 9h14"/><rect x="1" y="16" width="22" height="3" rx="1"/></symbol>
+<symbol id="mini" viewBox="0 0 100 76"><path d="M6 32Q3 28 10 24L45 9Q50 7 55 9L90 24Q99 28 91 33L55 49Q50 51 45 49L9 34Q6 33 6 30v16q0 4 5 6l34 15q5 2 10 0l34-15q5-2 5-6V30M50 51v16M14 45l5 2m4 2 5 2"/><circle cx="84" cy="46" r="1.4"/><path d="M41 27l8-4 10 4-8 4zM41 27v4l10 4 8-4v-4M51 31v4"/></symbol>
+<symbol id="laptop" viewBox="0 0 100 76"><rect x="11" y="7" width="78" height="52" rx="5"/><path d="M16 13h68v40H16zM11 59 3 67q0 3 5 3h84q5 0 5-3l-8-8M3 67h94M41 59l3 3h12l3-3M23 45l14-14 9 9 15-18 16 23"/><circle cx="30" cy="24" r="4"/></symbol>
+<symbol id="display" viewBox="0 0 100 76"><rect x="6" y="4" width="88" height="54" rx="5"/><path d="M11 9h78v43H11zM44 58l-3 12m15-12 3 12m-26 0h34M17 44l15-14 10 9 15-21 23 26"/><circle cx="26" cy="20" r="4"/></symbol>
+<symbol id="code" viewBox="0 0 80 80"><g stroke-width="2.1"><path d="M2 15V2h13M65 2h13v13M2 65v13h13m50 0h13V65"/><path d="M9 9h20v20H9zM15 15h8v8h-8zM51 9h20v20H51zM57 15h8v8h-8zM9 51h20v20H9zM15 57h8v8h-8z"/><path d="M36 9v5h9v9m-9-3v8h6v7h-9v6h-8m-16-6h8v7H9m15-7h4m-6 9h12v6h6v8h6v13m-10 0v-7h4m-4-8h-2M49 36v9h7v9m0-19h7v6h8m0-6h-2m-4 11v6h6v11H58v8h-6V59m10-4v3h-3M70 71h-6m-20-26h-4"/></g></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l1 3 2 1 3-.5 2 3.5-2 2v2l2 2-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5L2 15l2-2v-2L2 9l2-3.5L7 6l2-1z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 7l2-2a5 5 0 0 1 7 7l-3 3a5 5 0 0 1-7 0m5 2-2 2a5 5 0 0 1-7-7l3-3a5 5 0 0 1 7 0"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="signal" viewBox="0 0 24 24"><path d="M4 20v-3m5 3v-7m5 7V9m5 11V4" stroke-width="2.8"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 7M20 4v6h-6"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M6 18 18 6H7m11 0v11"/></symbol>
+<symbol id="wake" viewBox="0 0 24 24"><path d="M12 2v10m-5-7a9 9 0 1 0 10 0"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></symbol>
+</svg>
+<main>
+<nav aria-label="Compare main window layouts"></nav>
+<div class="window" data-mode="b">
+<header><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><h1>DeepTailRemote</h1>
+<button class="plain" data-act="settings" aria-label="Settings"><svg aria-hidden="true"><use href="#gear"/></svg><span>Settings</span></button></header>
+<div class="workspace"></div>
+</div>
+<footer><span id="message" role="status"></span><button class="plain" data-act="reset">Reset demo</button></footer>
+<dialog aria-labelledby="modalTitle"></dialog>
+</main>
+<script>
+const $=selector=>document.querySelector(selector), modal=$('dialog'), frame=$('.window'), content=$('.workspace');
+const modes=[['a','stack','A','Stacked'],['b','split','B','Side by side'],['c','first','C','Devices first']];
+const peers=[
+ {name:'m1max',icon:'laptop',route:'222 ms · DERP (bom)',unlock:'Unknown',help:'This Mac hasn’t reported its service status. Older versions may not provide it.'},
+ {name:'Studio Mac',icon:'display',route:'12 ms · Direct',unlock:'On',help:'Studio Mac reports its service is enabled. You still need your password to unlock it.'},
+ {name:'Office Mini',icon:'mini',route:'Offline · 2h ago',unlock:'Unknown',sleep:true,help:'Office Mini is offline. Its current service status is unknown.'}
+];
+const icon=(id,cls='')=>'<svg class="'+cls+'" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const button=(id,text,cls='',symbol='')=>'<button class="'+cls+'" data-act="'+id+'">'+(symbol?icon(symbol):'')+text+'</button>';
+const select=(name,options,value)=>'<select aria-label="'+name+'" data-pref="'+name+'">'+options.map(v=>'<option'+(value===v?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+const defaults={mode:'b',service:true,network:'Tailscale',browser:'System Default',theme:'System',awake:false};
+let state={...defaults};
+const browser=()=>select('Browser',['System Default','Safari','Google Chrome','Firefox','Brave'],state.browser);
+const tell=text=>$('#message').textContent=text;
+function host(){
+ const lan=state.network==='LAN / VPN';
+ return '<section class="host" aria-label="Share this Mac">'+icon('mini','hardware')+
+ '<div class="intro"><div class="localTitle"><h2>Share m4mini</h2><span class="ready">'+icon('tick')+'Ready</span></div>'+
+ '<p class="sub">Scan to connect from '+(lan?'your local network.':'your tailnet.')+'</p><div class="how">'+
+ select('Share using',['Tailscale','LAN / VPN'],state.network)+button('copy-host','Copy Link','','link')+'</div></div>'+
+ '<button class="qr" aria-label="Enlarge sharing QR code" data-act="qr">'+icon('code')+'</button>'+
+ '<div class="unlock">'+icon('lock')+'<div class="label"><strong>Remote Unlock on this Mac</strong><small class="subtext">'+(state.service?'Service installed':'Service off')+'</small></div>'+
+ '<button role="switch" aria-checked="'+state.service+'" data-act="service" aria-label="Remote Unlock on m4mini">'+(state.service?'On':'Off')+'<span class="track"></span></button></div></section>';
+}
+function card(p,i){
+ const asleep=p.sleep&&!state.awake, waking=p.sleep&&state.awake;
+ const status=waking?'Off':p.unlock;
+ return '<article class="peer" aria-label="'+p.name+'">'+icon(p.icon,'hardware')+
+ '<div class="identity"><div class="brand"><h3>'+p.name+'</h3><span class="route">'+icon(asleep?'moon':'signal')+(waking?'18 ms · Direct':p.route)+'</span></div>'+
+ '<button class="status" data-act="status-'+i+'">'+icon('lock')+'Remote Unlock · <b>'+status+'</b></button></div>'+
+ '<div class="actions">'+button('copy-'+i,'Copy Link','','link')+button('connect-'+i,asleep?'Wake':'Connect','primary',asleep?'wake':'open')+'</div></article>';
+}
+function draw(){
+ frame.dataset.mode=state.mode;
+ $('nav').innerHTML=modes.map(([key,symbol,letter,name])=>'<button data-act="mode-'+key+'" aria-pressed="'+(state.mode===key)+'">'+icon(symbol)+letter+' · '+name+'</button>').join('');
+ const devices='<section class="devices" aria-label="My devices"><div class="head"><div class="pair"><h2>My Devices</h2><button class="plain" data-act="refresh" aria-label="Refresh devices">'+icon('refresh')+'</button></div><label class="pair">Open in '+browser()+'</label></div><div class="list">'+peers.map(card).join('')+'</div></section>';
+ content.innerHTML=state.mode==='c'?devices+host():host()+devices;
+ tell('Interactive wireframe · Sample devices and service states');
+}
+function show(title,body,actions=button('dismiss','Done','primary')){
+ modal.innerHTML='<h2 id="modalTitle">'+title+'</h2>'+body+'<div class="actions">'+actions+'</div>';
+ modal.showModal();
+}
+function act(id){
+ const [action,arg]=id.split('-'), p=peers[Number(arg)];
+ if(modal.open) modal.close();
+ switch(action){
+ case 'mode':state.mode=arg;draw();$('nav [aria-pressed=true]').focus({preventScroll:true});break;
+ case 'reset':state={...defaults};draw();break;
+ case 'service':{
+ const verb=state.service?'Remove':'Install';
+ show(verb+' service on m4mini?', '<p>'+(state.service?'Removing the background service stops remote password entry at the lock screen on this Mac.':'Remote Unlock installs a privileged background service on this Mac. Administrator approval is required. You’ll still need your Mac password.')+'</p><small>Simulation only. No system changes.</small>',button('dismiss','Cancel')+button('confirm',verb+' Service','primary'));
+ break;}
+ case 'confirm':state.service=!state.service;draw();tell('Preview only · m4mini service '+(state.service?'installed':'removed'));break;
+ case 'copy':tell('Copy Link preview for '+(p?p.name:'m4mini via '+state.network)+'. Clipboard unchanged.');break;
+ case 'refresh':tell('Preview refreshed · 3 sample devices');break;
+ case 'qr':show('Share m4mini',icon('code','code')+'<p>'+state.network+' · Illustrative QR code only.</p>',button('copy-host','Copy Link','','link')+button('dismiss','Done','primary'));break;
+ case 'status':show('Remote Unlock on '+p.name,'<p>'+(p.sleep&&state.awake?'The service is off.':p.help)+'</p><p>Manage Remote Unlock on '+p.name+'.</p>');break;
+ case 'connect':
+ if(p.sleep&&!state.awake){state.awake=true;draw();tell('Wake preview · Office Mini is now online.');break;}
+ show('Connect to '+p.name,'<p>This would open '+p.name+' in '+(state.browser==='System Default'?'your default browser':state.browser)+'.</p><small>Preview only. No connection started.</small>');break;
+ case 'settings':show('Settings','<label class="row">Appearance '+select('Appearance',['System','Light','Dark'],state.theme)+'</label><label class="row">Open in '+browser()+'</label><p>Browser choice applies to all devices. Appearance is illustrative in this line study.</p>'+button('service','Remote Unlock on m4mini · '+(state.service?'On':'Off'),'','lock'));break;
+ }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act)});
+document.addEventListener('change',e=>{
+ const pref=e.target.dataset.pref;
+ if(pref==='Browser')state.browser=e.target.value;
+ else if(pref==='Share using')state.network=e.target.value;
+ else if(pref==='Appearance')state.theme=e.target.value;
+ else return;
+ draw();
+ if(!modal.open)content.querySelector('[data-pref="'+pref+'"]').focus({preventScroll:true});
+});
+draw();
+</script>
+</body>
+</html>

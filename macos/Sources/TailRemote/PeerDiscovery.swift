@@ -1,16 +1,22 @@
 import Foundation
 
+/// Reported by the remote service manager. This is not a lock-screen probe.
+enum PeerUnlockStatus: String, Sendable {
+    case enabled, disabled, pending, unknown
+}
+
 struct DesktopPeer: Sendable, Equatable {
     let id: String
     let name: String
     let available: Bool
-    let latencyMs: Int?
-    let networkPath: String?
-    let viewing: Bool
+    var latencyMs: Int?
+    var networkPath: String?
+    var viewing: Bool
     let deviceType: String?
-    let url: URL?
+    var url: URL?
     let lan: [LANInterface]
     let lastSeen: Date?
+    let unlockStatus: PeerUnlockStatus
 
     var primaryLAN: LANInterface? { lan.first }
     var canWake: Bool { !lan.isEmpty }
@@ -25,7 +31,8 @@ struct DesktopPeer: Sendable, Equatable {
         deviceType: String? = nil,
         url: URL? = nil,
         lan: [LANInterface] = [],
-        lastSeen: Date? = nil
+        lastSeen: Date? = nil,
+        unlockStatus: PeerUnlockStatus = .unknown
     ) {
         self.id = id
         self.name = name
@@ -37,6 +44,7 @@ struct DesktopPeer: Sendable, Equatable {
         self.url = url
         self.lan = lan
         self.lastSeen = lastSeen
+        self.unlockStatus = available ? unlockStatus : .unknown
     }
 }
 
@@ -100,7 +108,7 @@ enum PeerDiscovery {
     }
 
     @inline(never)
-    private static func parseOnlinePeer(
+    static func parseOnlinePeer(
         data: Data, response: URLResponse, node: TSAccess.Node, url: URL,
         cached: CachedPeerWOL?, latencyMs: Int
     ) -> DesktopPeer? {
@@ -109,12 +117,13 @@ enum PeerDiscovery {
               dict["service"] as? String == "tailremote",
               let name = dict["name"] as? String else { return nil }
         let viewing = JSONObject.bool(dict, "viewing") ?? false
+        let unlock = (dict["remoteUnlockStatus"] as? String).flatMap(PeerUnlockStatus.init(rawValue:))
         let deviceType = dict["deviceType"] as? String
         let lan = ((dict["lan"] as? [[String: Any]]) ?? []).compactMap(LANInterface.init(dictionary:))
         return DesktopPeer(id: node.ID, name: name, available: true,
                            latencyMs: latencyMs, networkPath: node.activeNetworkPath,
                            viewing: viewing, deviceType: deviceType, url: url,
-                           lan: lan.isEmpty ? (cached?.lan ?? []) : lan)
+                           lan: lan.isEmpty ? (cached?.lan ?? []) : lan, unlockStatus: unlock ?? .unknown)
     }
 
     static func parseRFC3339(_ raw: String?) -> Date? {
@@ -187,10 +196,10 @@ enum PeerDiscovery {
         for n in latestNodes { latestByID[n.ID] = n }
         let finalPeers = sortedPeers(probed.map { peer in
             guard peer.available, let node = latestByID[peer.id] else { return peer }
-            return DesktopPeer(id: peer.id, name: peer.name, available: true,
-                               latencyMs: peer.latencyMs, networkPath: node.activeNetworkPath ?? peer.networkPath,
-                               viewing: peer.viewing, deviceType: peer.deviceType, url: peer.url ?? node.url,
-                               lan: peer.lan)
+            var updated = peer
+            updated.networkPath = node.activeNetworkPath ?? peer.networkPath
+            updated.url = peer.url ?? node.url
+            return updated
         })
         WakeOnLAN.cacheOnlinePeers(finalPeers, to: wolCacheURL)
         return finalPeers
@@ -271,10 +280,7 @@ enum PeerDiscovery {
                                         var finalPeer = peer
                                         if (warmResp as? HTTPURLResponse)?.statusCode == 200 {
                                             let warmMs = max(1, Int(((CFAbsoluteTimeGetCurrent() - warmStart) * 1000).rounded()))
-                                            finalPeer = DesktopPeer(id: peer.id, name: peer.name, available: true,
-                                                                    latencyMs: warmMs, networkPath: peer.networkPath,
-                                                                    viewing: peer.viewing, deviceType: peer.deviceType,
-                                                                    url: peer.url, lan: peer.lan)
+                                            finalPeer.latencyMs = warmMs
                                         }
                                         record(finalPeer)
                                         group.leave()

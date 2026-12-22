@@ -15,8 +15,13 @@ enum PrivilegedDaemonService {
         SMAppService.daemon(plistName: plistName)
     }
 
-    static var isEnabled: Bool {
-        service.status == .enabled
+    static func reportedStatus(serviceStatus: SMAppService.Status) -> PeerUnlockStatus {
+        switch serviceStatus {
+        case .enabled: return .enabled
+        case .notRegistered: return .disabled
+        case .requiresApproval: return .pending
+        default: return .unknown
+        }
     }
 
     static func setEnabled(_ enabled: Bool) throws {

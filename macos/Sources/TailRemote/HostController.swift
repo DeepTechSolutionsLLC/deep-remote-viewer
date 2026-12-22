@@ -6,11 +6,13 @@ import ServiceManagement
 final class HostController {
     static let localDeviceType: String = {
         let battery = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
-        if battery != IO_OBJECT_NULL {
-            IOObjectRelease(battery)
-            return "laptop"
-        }
-        return "desktop"
+        // A desktop can publish an AppleSmartBattery service with no battery.
+        guard battery != IO_OBJECT_NULL else { return "desktop" }
+        defer { IOObjectRelease(battery) }
+        let installed = IORegistryEntryCreateCFProperty(
+            battery, "BatteryInstalled" as CFString, kCFAllocatorDefault, 0
+        )?.takeRetainedValue() as? Bool
+        return installed == false ? "desktop" : "laptop"
     }()
     let displays = PlatformDisplays()
     let transfer = PlatformTransfer()
@@ -213,6 +215,8 @@ final class HostController {
                 "viewing": media.hasViewer(address: req.clientIP),
             ]
             if !req.direct {
+                let status = PrivilegedDaemonService.service.status
+                devicePayload["remoteUnlockStatus"] = PrivilegedDaemonService.reportedStatus(serviceStatus: status).rawValue
                 devicePayload["lan"] = WakeOnLAN.activeLANInterfaces().map(\.dictionary)
             }
             return devicePayload

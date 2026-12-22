@@ -104,6 +104,45 @@ extension AppLanguage {
     time.minAgo
     time.hourAgo
     time.dayAgo
+    settings.title
+    settings.mac
+    settings.viewer
+    settings.general
+    settings.browser
+    settings.cancel
+    browser.open
+    browser.system
+    browser.missing
+    browser.reuse
+    browser.detail
+    browser.failed
+    unlock.installed
+    unlock.absent
+    unlock.pending
+    unlock.unavailable
+    unlock.install
+    unlock.remove
+    unlock.approve
+    unlock.detail
+    unlock.removeDetail
+    unlock.notFound
+    hub.share
+    hub.you
+    hub.direct
+    hub.refresh
+    hub.enabled
+    hub.disabled
+    hub.pending
+    hub.unknown
+    hub.enabledHelp
+    hub.disabledHelp
+    hub.pendingHelp
+    hub.unknownHelp
+    settings.appearance
+    settings.system
+    settings.light
+    settings.dark
+    hub.localUnlock
     """
 
     private static let rawTables: [(String, String)] = [
@@ -149,7 +188,7 @@ extension AppLanguage {
         My Devices
         Looking for your other Macs…
         No other devices yet
-        Open DeepTailRemote on another Mac to connect in one click, or scan the QR code above from your phone.
+        Open DeepTailRemote on another device, or share this Mac to connect from your phone.
         Controlling this Mac
         Online
         Offline
@@ -175,6 +214,45 @@ extension AppLanguage {
         {n}m ago
         {n}h ago
         {n}d ago
+        Settings
+        This Mac
+        Viewer
+        General
+        Browser
+        Cancel
+        Open in
+        System Default
+        Browser unavailable
+        Reuse an existing viewer window
+        Applies to all devices on this Mac. Reuse requires Accessibility access and a matching window in the selected browser.
+        Choose an available browser in Settings and try again.
+        Service installed
+        Service not installed
+        Approval required
+        Service unavailable
+        Install Service
+        Remove Service
+        Open Login Items
+        Install a privileged background service on this Mac to enter your password remotely at the lock screen. Administrator approval is required.
+        Removing the service stops remote password entry at the lock screen on this Mac.
+        Service not found
+        Share {name}
+        {name} (you)
+        Direct
+        Refresh devices
+        On
+        Off
+        Approval required
+        Unknown
+        The remote Mac reports its service is enabled. You still need your password at the lock screen.
+        The service is off. Install it in Remote Unlock settings on the remote Mac.
+        Approve the service in Login Items on the remote Mac.
+        No current status is available. Older versions don’t report Remote Unlock.
+        Appearance
+        System
+        Light
+        Dark
+        Remote Unlock on this Mac
         """),
         ("zh-Hans", """
         DeepTailRemote · 仅本地
@@ -218,7 +296,7 @@ extension AppLanguage {
         我的设备
         正在查找其他设备…
         暂无其他设备
-        在另一台电脑打开 DeepTailRemote 即可一键连接，或用手机扫描上方二维码。
+        在其他设备打开 DeepTailRemote，或共享这台 Mac 以便从手机连接。
         正在控制此 Mac
         在线
         离线
@@ -244,6 +322,45 @@ extension AppLanguage {
         {n} 分钟前
         {n} 小时前
         {n} 天前
+        设置
+        这台 Mac
+        查看器
+        通用
+        浏览器
+        取消
+        打开方式
+        系统默认
+        浏览器不可用
+        复用现有查看器窗口
+        适用于这台 Mac 上的所有设备。复用窗口需要辅助功能权限和所选浏览器中的匹配窗口。
+        请在设置中选择可用的浏览器后重试。
+        服务已安装
+        服务未安装
+        需要批准
+        服务不可用
+        安装服务
+        移除服务
+        打开登录项
+        在这台 Mac 上安装具有特权的后台服务，以便在锁定屏幕上远程输入密码。需要管理员批准。
+        移除服务后，将无法在这台 Mac 的锁定屏幕上远程输入密码。
+        未找到服务
+        共享 {name}
+        {name}（本机）
+        直连
+        刷新设备
+        已开启
+        已关闭
+        需要批准
+        未知
+        远程 Mac 的服务已启用。仍需在锁定屏幕输入密码。
+        服务已关闭。请在远程 Mac 的远程解锁设置中安装。
+        请在远程 Mac 的登录项中批准该服务。
+        暂无状态。旧版本不报告远程解锁状态。
+        外观
+        跟随系统
+        浅色
+        深色
+        此 Mac 的远程解锁
         """),
         ("zh-Hant", """
         DeepTailRemote · 僅本機
@@ -287,7 +404,7 @@ extension AppLanguage {
         我的裝置
         正在搜尋其他裝置…
         尚無其他裝置
-        在另一台電腦開啟 DeepTailRemote 即可一鍵連線，或用手機掃描上方 QR 碼。
+        在其他裝置開啟 DeepTailRemote，或共享這台 Mac 以便從手機連線。
         正在控制此 Mac
         線上
         離線
@@ -313,6 +430,45 @@ extension AppLanguage {
         {n} 分鐘前
         {n} 小時前
         {n} 天前
+        設定
+        這台 Mac
+        檢視器
+        一般
+        瀏覽器
+        取消
+        開啟方式
+        系統預設
+        瀏覽器無法使用
+        重複使用現有檢視器視窗
+        適用於這台 Mac 上的所有裝置。重複使用視窗需要輔助使用權限和所選瀏覽器中相符的視窗。
+        請在設定中選擇可用的瀏覽器後再試一次。
+        服務已安裝
+        服務未安裝
+        需要核准
+        服務無法使用
+        安裝服務
+        移除服務
+        開啟登入項目
+        在這台 Mac 上安裝具有特殊權限的背景服務，即可在鎖定畫面遠端輸入密碼。需要管理員核准。
+        移除服務後，將無法在這台 Mac 的鎖定畫面遠端輸入密碼。
+        找不到服務
+        共享 {name}
+        {name}（本機）
+        直連
+        重新整理裝置
+        已開啟
+        已關閉
+        需要核准
+        未知
+        遠端 Mac 的服務已啟用。仍需在鎖定畫面輸入密碼。
+        服務已關閉。請在遠端 Mac 的遠端解鎖設定中安裝。
+        請在遠端 Mac 的登入項目中核准此服務。
+        目前沒有狀態。舊版不會回報遠端解鎖狀態。
+        外觀
+        跟隨系統
+        淺色
+        深色
+        此 Mac 的遠端解鎖
         """),
         ("ja", """
         DeepTailRemote · ローカル
@@ -356,7 +512,7 @@ extension AppLanguage {
         マイデバイス
         他のデバイスを検索中…
         他のデバイスがまだありません
-        別の Mac で DeepTailRemote を開いてワンクリック接続するか、上の QR コードをスキャンしてください。
+        別のデバイスで DeepTailRemote を開くか、この Mac を共有してスマートフォンから接続します。
         この Mac を操作中
         オンライン
         オフライン
@@ -382,6 +538,45 @@ extension AppLanguage {
         {n}分前
         {n}時間前
         {n}日前
+        設定
+        この Mac
+        ビューア
+        一般
+        ブラウザ
+        キャンセル
+        開くブラウザ
+        システムのデフォルト
+        ブラウザを利用できません
+        既存のビューアウインドウを再利用
+        この Mac のすべての接続先に適用します。再利用にはアクセシビリティの許可と、選択したブラウザで一致するウインドウが必要です。
+        設定で利用可能なブラウザを選んで再試行してください。
+        インストール済み
+        未インストール
+        承認が必要
+        サービスを利用できません
+        サービスをインストール
+        サービスを削除
+        ログイン項目を開く
+        この Mac のロック画面でパスワードをリモート入力するために、特権バックグラウンドサービスをインストールします。管理者の承認が必要です。
+        サービスを削除すると、この Mac のロック画面でパスワードをリモート入力できなくなります。
+        サービスが見つかりません
+        {name} を共有
+        {name}（自分）
+        直接接続
+        デバイスを更新
+        オン
+        オフ
+        承認が必要
+        不明
+        リモート Mac のサービスは有効です。ロック画面ではパスワードが必要です。
+        サービスはオフです。リモート Mac のリモートロック解除設定でインストールしてください。
+        リモート Mac のログイン項目でサービスを承認してください。
+        現在の状態は不明です。旧バージョンは状態を報告しません。
+        外観
+        システム
+        ライト
+        ダーク
+        このMacのリモートロック解除
         """),
         ("ko", """
         DeepTailRemote · 로컬
@@ -425,7 +620,7 @@ extension AppLanguage {
         내 기기
         다른 Mac 검색 중…
         다른 기기가 아직 없습니다
-        다른 Mac에서 DeepTailRemote를 열어 원클릭으로 연결하거나 위 QR 코드를 스캔하세요.
+        다른 기기에서 DeepTailRemote를 열거나 이 Mac을 공유하여 휴대폰에서 연결하세요.
         이 Mac 제어 중
         온라인
         오프라인
@@ -451,6 +646,45 @@ extension AppLanguage {
         {n}분 전
         {n}시간 전
         {n}일 전
+        설정
+        이 Mac
+        뷰어
+        일반
+        브라우저
+        취소
+        다음으로 열기
+        시스템 기본값
+        브라우저 사용 불가
+        기존 뷰어 윈도우 재사용
+        이 Mac의 모든 기기에 적용됩니다. 재사용하려면 손쉬운 사용 권한과 선택한 브라우저에 일치하는 윈도우가 필요합니다.
+        설정에서 사용 가능한 브라우저를 선택하고 다시 시도하세요.
+        서비스 설치됨
+        서비스 미설치
+        승인 필요
+        서비스 사용 불가
+        서비스 설치
+        서비스 제거
+        로그인 항목 열기
+        이 Mac의 잠금 화면에서 원격으로 암호를 입력하려면 관리자 권한이 있는 백그라운드 서비스를 설치하세요. 관리자 승인이 필요합니다.
+        서비스를 제거하면 이 Mac의 잠금 화면에서 원격으로 암호를 입력할 수 없습니다.
+        서비스를 찾을 수 없음
+        {name} 공유
+        {name}(나)
+        직접 연결
+        기기 새로 고침
+        켬
+        끔
+        승인 필요
+        알 수 없음
+        원격 Mac에서 서비스가 활성화되어 있습니다. 잠금 화면에서 암호가 필요합니다.
+        서비스가 꺼져 있습니다. 원격 Mac의 원격 잠금 해제 설정에서 설치하세요.
+        원격 Mac의 로그인 항목에서 서비스를 승인하세요.
+        현재 상태를 알 수 없습니다. 이전 버전에서는 상태를 알리지 않습니다.
+        화면 모드
+        시스템
+        라이트
+        다크
+        이 Mac 원격 잠금 해제
         """),
         ("de", """
         DeepTailRemote · Lokal
@@ -494,7 +728,7 @@ extension AppLanguage {
         Meine Geräte
         Suche nach anderen Macs…
         Noch keine anderen Geräte
-        Öffnen Sie DeepTailRemote auf einem anderen Mac oder scannen Sie den QR-Code oben.
+        Öffne DeepTailRemote auf einem anderen Gerät oder teile diesen Mac für den Zugriff per Smartphone.
         Steuert diesen Mac
         Online
         Offline
@@ -520,6 +754,45 @@ extension AppLanguage {
         vor {n} Min.
         vor {n} Std.
         vor {n} T.
+        Einstellungen
+        Dieser Mac
+        Viewer
+        Allgemein
+        Browser
+        Abbrechen
+        Öffnen mit
+        Systemstandard
+        Browser nicht verfügbar
+        Vorhandenes Viewer-Fenster verwenden
+        Gilt für alle Geräte auf diesem Mac. Erfordert die Freigabe der Bedienungshilfen und ein passendes Fenster im gewählten Browser.
+        Bitte in den Einstellungen einen verfügbaren Browser wählen und erneut versuchen.
+        Dienst installiert
+        Dienst nicht installiert
+        Genehmigung nötig
+        Dienst nicht verfügbar
+        Dienst installieren
+        Dienst entfernen
+        Anmeldeobjekte öffnen
+        Ein Hintergrunddienst mit erhöhten Rechten ermöglicht die Passworteingabe aus der Ferne am Sperrbildschirm dieses Mac. Die Installation erfordert die Zustimmung eines Administrators.
+        Nach dem Entfernen ist die Passworteingabe aus der Ferne am Sperrbildschirm dieses Mac nicht mehr möglich.
+        Dienst nicht gefunden
+        {name} teilen
+        {name} (hier)
+        Direkt
+        Geräte aktualisieren
+        Ein
+        Aus
+        Freigabe nötig
+        Unbekannt
+        Der Dienst ist auf dem entfernten Mac aktiviert. Das Passwort ist weiterhin erforderlich.
+        Der Dienst ist aus. Installiere ihn auf dem entfernten Mac in den Einstellungen für die Fernentsperrung.
+        Gib den Dienst auf dem entfernten Mac unter Anmeldeobjekte frei.
+        Kein aktueller Status verfügbar. Ältere Versionen melden die Fernentsperrung nicht.
+        Erscheinungsbild
+        System
+        Hell
+        Dunkel
+        Fernentsperrung auf diesem Mac
         """),
         ("fr", """
         DeepTailRemote · Local
@@ -563,7 +836,7 @@ extension AppLanguage {
         Mes appareils
         Recherche d’autres Mac…
         Aucun autre appareil
-        Ouvrez DeepTailRemote sur un autre Mac ou scannez le QR code ci-dessus.
+        Ouvrez DeepTailRemote sur un autre appareil ou partagez ce Mac pour vous connecter depuis votre téléphone.
         Contrôle ce Mac
         En ligne
         Hors ligne
@@ -589,6 +862,45 @@ extension AppLanguage {
         il y a {n} min
         il y a {n} h
         il y a {n} j
+        Réglages
+        Ce Mac
+        Visionneuse
+        Général
+        Navigateur
+        Annuler
+        Ouvrir avec
+        Défaut du système
+        Navigateur indisponible
+        Réutiliser la fenêtre de la visionneuse
+        Ce choix vaut pour tous les appareils sur ce Mac. La réutilisation nécessite un accès à l’accessibilité et une fenêtre correspondante dans le navigateur choisi.
+        Sélectionnez un navigateur disponible dans les réglages et réessayez.
+        Service installé
+        Service non installé
+        Autorisation requise
+        Service indisponible
+        Installer le service
+        Supprimer le service
+        Ouvrir les éléments d’ouverture
+        Installez un service en arrière-plan avec des privilèges élevés pour saisir votre mot de passe à distance sur l’écran verrouillé de ce Mac. Un administrateur doit approuver cette opération.
+        Supprimer le service désactive la saisie à distance du mot de passe sur l’écran verrouillé de ce Mac.
+        Service introuvable
+        Partager {name}
+        {name} (vous)
+        Direct
+        Actualiser les appareils
+        Activé
+        Désactivé
+        Autorisation requise
+        Inconnu
+        Le service est activé sur le Mac distant. Le mot de passe reste nécessaire.
+        Installez le service dans les réglages de déverrouillage du Mac distant.
+        Autorisez le service dans les éléments d’ouverture du Mac distant.
+        État indisponible. Les anciennes versions ne signalent pas le déverrouillage à distance.
+        Apparence
+        Système
+        Clair
+        Sombre
+        Déverrouillage à distance sur ce Mac
         """),
         ("es", """
         DeepTailRemote · Local
@@ -632,7 +944,7 @@ extension AppLanguage {
         Mis dispositivos
         Buscando otros Mac…
         Aún no hay otros dispositivos
-        Abre DeepTailRemote en otro Mac o escanea el código QR de arriba con tu teléfono.
+        Abre DeepTailRemote en otro dispositivo o comparte este Mac para conectarte desde el teléfono.
         Controlando este Mac
         En línea
         Sin conexión
@@ -658,6 +970,45 @@ extension AppLanguage {
         hace {n} min
         hace {n} h
         hace {n} d
+        Ajustes
+        Este Mac
+        Visor
+        General
+        Navegador
+        Cancelar
+        Abrir con
+        Predeterminado del sistema
+        Navegador no disponible
+        Reutilizar la ventana del visor
+        Se aplica a todos los dispositivos de este Mac. Para reutilizar una ventana se requiere permiso de accesibilidad y una ventana coincidente en el navegador elegido.
+        Elige un navegador disponible en Ajustes y vuelve a intentarlo.
+        Servicio instalado
+        Servicio no instalado
+        Requiere aprobación
+        Servicio no disponible
+        Instalar servicio
+        Eliminar servicio
+        Abrir ítems de inicio
+        Instala un servicio en segundo plano con privilegios elevados para introducir la contraseña a distancia en la pantalla de bloqueo de este Mac. Se requiere la aprobación de un administrador.
+        Si eliminas el servicio, ya no podrás introducir la contraseña a distancia en la pantalla de bloqueo de este Mac.
+        Servicio no encontrado
+        Compartir {name}
+        {name} (tú)
+        Directa
+        Actualizar dispositivos
+        Activado
+        Desactivado
+        Requiere aprobación
+        Desconocido
+        El servicio está activado en el Mac remoto. Todavía necesitas la contraseña.
+        Instala el servicio en los ajustes de desbloqueo remoto del Mac remoto.
+        Aprueba el servicio en los ítems de inicio del Mac remoto.
+        Estado no disponible. Las versiones anteriores no indican el desbloqueo remoto.
+        Apariencia
+        Sistema
+        Claro
+        Oscuro
+        Desbloqueo remoto en este Mac
         """),
         ("pt", """
         DeepTailRemote · Local
@@ -701,7 +1052,7 @@ extension AppLanguage {
         Meus dispositivos
         Procurando seus outros Macs…
         Nenhum outro dispositivo ainda
-        Abra o DeepTailRemote em outro Mac para conectar com um clique, ou escaneie o código QR acima.
+        Abra o DeepTailRemote em outro dispositivo ou compartilhe este Mac para conectar pelo celular.
         Controlando este Mac
         Online
         Offline
@@ -727,6 +1078,45 @@ extension AppLanguage {
         há {n} min
         há {n} h
         há {n} d
+        Ajustes
+        Este Mac
+        Visualizador
+        Geral
+        Navegador
+        Cancelar
+        Abrir com
+        Padrão do sistema
+        Navegador indisponível
+        Reutilizar janela do visualizador
+        Aplica-se a todos os dispositivos neste Mac. A reutilização exige permissão de acessibilidade e uma janela correspondente no navegador escolhido.
+        Escolha um navegador disponível nos ajustes e tente novamente.
+        Serviço instalado
+        Serviço não instalado
+        Aprovação necessária
+        Serviço indisponível
+        Instalar serviço
+        Remover serviço
+        Abrir itens de início
+        Instale um serviço privilegiado em segundo plano para digitar sua senha remotamente na tela bloqueada deste Mac. É necessária a aprovação de um administrador.
+        Remover o serviço impede a digitação remota da senha na tela bloqueada deste Mac.
+        Serviço não encontrado
+        Compartilhar {name}
+        {name} (você)
+        Direta
+        Atualizar dispositivos
+        Ativado
+        Desativado
+        Aprovação necessária
+        Desconhecido
+        O serviço está ativado no Mac remoto. A senha ainda é necessária.
+        Instale o serviço nos ajustes de desbloqueio remoto do Mac remoto.
+        Aprove o serviço nos itens de início do Mac remoto.
+        Estado indisponível. Versões antigas não informam o desbloqueio remoto.
+        Aparência
+        Sistema
+        Claro
+        Escuro
+        Desbloqueio remoto neste Mac
         """),
     ]
 }

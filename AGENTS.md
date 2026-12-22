@@ -24,6 +24,14 @@ review separate from DeepTech packaging, identity, and distribution changes.
 - Keep fork-specific files and changes out of upstream contributions.
   Never record signing secrets or credentials in the registry.
 
+## macOS interface
+
+Use [layout B](docs/main-page-wireframes.html) for the Mac home screen and
+the [Settings design](docs/mac-redesign-wireframe.html) for preferences.
+Follow the placement and testing guidance in the [UX log](docs/VIEWER-PROPOSALS.md).
+Track proposals and local review there. Move accepted UX changes into the
+downstream registry after user testing and approval.
+
 ## Local development and distribution
 
 - Use `mise run test` for local checks. `mise run dev` builds and launches

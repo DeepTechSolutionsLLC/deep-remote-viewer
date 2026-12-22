@@ -1,109 +1,80 @@
-import Foundation
+import AppKit
 import XCTest
 @testable import TailRemote
 
 final class ViewerBrowserTests: XCTestCase {
     private let testURL = URL(string: "https://peer.tailnet.ts.net:7443")!
+    private let safari = URL(fileURLWithPath: "/Applications/Safari.app")
+    private let chrome = ViewerBrowser(id: "com.google.Chrome", name: "Chrome",
+                                       appURL: URL(fileURLWithPath: "/Applications/Google Chrome.app"))
+    private let suite = "ViewerBrowserTests." + UUID().uuidString
+    private var preferences: ViewerPreferences { ViewerPreferences(defaults: UserDefaults(suiteName: suite)!) }
 
-    private func appURL(_ name: String) -> URL {
-        URL(fileURLWithPath: "/Applications/\(name).app")
+    override func tearDown() {
+        preferences.defaults.removePersistentDomain(forName: suite)
+        super.tearDown()
     }
 
-    private func resolve(
-        defaultBundleID: String?,
-        installed: [String: URL]
-    ) -> (appURL: URL, bundleID: String)? {
-        let defaultURL = defaultBundleID.map { appURL("Default-\($0)") }
-        var urlToID: [URL: String] = [:]
-        for (bid, url) in installed {
-            urlToID[url] = bid
-        }
-        if let defaultURL, let defaultBundleID {
-            urlToID[defaultURL] = defaultBundleID
-        }
-        return AppDelegate.resolveViewerAppModeTarget(
-            for: testURL,
-            appURLForBundleID: { installed[$0] },
-            defaultAppURL: { _ in defaultURL },
-            bundleIDForAppURL: { urlToID[$0] }
-        )
+    func testSystemDefaultFollowsHandlerEvenWithChromiumInstalled() {
+        XCTAssertEqual(preferences.target(for: testURL, installed: { [chrome] }, systemDefault: {
+            XCTAssertEqual($0, testURL)
+            return safari
+        }), safari)
+        XCTAssertEqual(preferences.target(for: testURL, systemDefault: { _ in chrome.appURL }), chrome.appURL)
+        XCTAssertNil(preferences.target(for: testURL, installed: { [chrome] }, systemDefault: { _ in nil }))
     }
 
-    func testRecognizedDefaultBrowserWinsOverInstalledChrome() {
-        let installed: [String: URL] = [
-            "com.google.Chrome": appURL("Google Chrome"),
-            "com.microsoft.edgemac": appURL("Microsoft Edge"),
-            "com.brave.Browser": appURL("Brave Browser"),
-            "org.chromium.Chromium": appURL("Chromium"),
-            "net.imput.helium": appURL("Helium"),
-            "com.vivaldi.Vivaldi": appURL("Vivaldi")
-        ]
-
-        let recognizedDefaults = [
-            "net.imput.helium",
-            "com.vivaldi.Vivaldi",
-            "com.vivaldi.Vivaldi.snapshot",
-            "com.microsoft.edgemac",
-            "com.microsoft.edgemac.Beta",
-            "com.brave.Browser",
-            "com.brave.Browser.nightly",
-            "org.chromium.Chromium",
-            "com.google.Chrome.beta",
-            "NET.IMPUT.HELIUM"
-        ]
-
-        for bid in recognizedDefaults {
-            let target = resolve(defaultBundleID: bid, installed: installed)
-            XCTAssertEqual(target?.bundleID, bid, "Expected default browser \(bid) to win over Chrome")
-        }
+    @MainActor
+    func testBrowserAndReusePersistAcrossModelsAndReturnToSystemDefault() {
+        let settings = SettingsModel(preferences: preferences)
+        XCTAssertTrue(settings.reuseWindow)
+        settings.browserID = chrome.id
+        settings.reuseWindow = false
+        let reopened = SettingsModel(preferences: preferences)
+        XCTAssertEqual(reopened.browserID, chrome.id)
+        XCTAssertFalse(reopened.reuseWindow)
+        XCTAssertEqual(preferences.target(for: testURL, installed: { [chrome] }, systemDefault: { _ in safari }), chrome.appURL)
+        reopened.browserID = nil
+        XCTAssertEqual(preferences.target(for: testURL, systemDefault: { _ in safari }), safari)
     }
 
-    func testUnrecognizedDefaultsFallBackInPriorityOrder() {
-        let excludedDefaults = [
-            "com.apple.Safari",
-            "org.mozilla.firefox",
-            "com.operasoftware.Opera",
-            "com.operasoftware.OperaGX",
-            "company.thebrowser.Browser",
-            "company.thebrowser.dia",
-            "app.zen-browser.zen"
-        ]
-
-        let allInstalled: [String: URL] = [
-            "com.google.Chrome": appURL("Google Chrome"),
-            "com.microsoft.edgemac": appURL("Microsoft Edge"),
-            "com.brave.Browser": appURL("Brave Browser"),
-            "org.chromium.Chromium": appURL("Chromium"),
-            "net.imput.helium": appURL("Helium"),
-            "com.vivaldi.Vivaldi": appURL("Vivaldi")
-        ]
-
-        for bid in excludedDefaults {
-            let target = resolve(defaultBundleID: bid, installed: allInstalled)
-            XCTAssertEqual(target?.bundleID, "com.google.Chrome", "Expected excluded default \(bid) to fall back to Chrome")
-        }
-
-        let orderedFallbacks: [(String, URL)] = [
-            ("com.google.Chrome", appURL("Google Chrome")),
-            ("com.microsoft.edgemac", appURL("Microsoft Edge")),
-            ("com.brave.Browser", appURL("Brave Browser")),
-            ("org.chromium.Chromium", appURL("Chromium")),
-            ("net.imput.helium", appURL("Helium")),
-            ("com.vivaldi.Vivaldi", appURL("Vivaldi"))
-        ]
-
-        for startIndex in orderedFallbacks.indices {
-            let subset = Dictionary(uniqueKeysWithValues: orderedFallbacks[startIndex...])
-            let target = resolve(defaultBundleID: "com.apple.Safari", installed: subset)
-            XCTAssertEqual(target?.bundleID, orderedFallbacks[startIndex].0)
-        }
+    @MainActor
+    func testHubAndSettingsShareBrowserSelection() throws {
+        _ = NSApplication.shared
+        let model = SettingsModel(preferences: preferences)
+        let hub = HubViewModel(host: HostController(), settings: model, onSyncTailnet: { $0() },
+                               onOpenPeer: { _ in XCTFail() }, onPeersUpdated: { _ in }, readRecent: { [:] })
+        let controller = HubViewController(model: hub)
+        _ = controller.view
+        let popup = controller.browserPopup
+        XCTAssertEqual(popup.indexOfSelectedItem, 0)
+        model.browserID = "example.uninstalled.browser"
+        XCTAssertEqual(popup.selectedItem?.representedObject as? String, model.browserID)
+        popup.selectItem(at: 0)
+        XCTAssertTrue(popup.sendAction(popup.action, to: popup.target))
+        XCTAssertNil(preferences.browserID)
+        let browser = try XCTUnwrap(model.browsers.first)
+        popup.selectItem(at: 1)
+        XCTAssertTrue(popup.sendAction(popup.action, to: popup.target))
+        XCTAssertEqual(model.browserID, browser.id)
+        XCTAssertEqual(preferences.browserID, browser.id)
+        XCTAssertEqual(popup.selectedItem?.representedObject as? String, browser.id)
     }
 
-    func testNoRecognizedBrowserInstalledReturnsNil() {
-        let target = resolve(defaultBundleID: "com.apple.Safari", installed: [:])
-        XCTAssertNil(target)
+    func testMissingSelectionDoesNotSendLinkToAnotherBrowserOrForgetChoice() {
+        preferences.browserID = chrome.id
+        XCTAssertNil(preferences.target(for: testURL, installed: { [] }, systemDefault: { _ in safari }))
+        XCTAssertEqual(preferences.browserID, chrome.id)
+        XCTAssertEqual(preferences.target(for: testURL, installed: { [chrome] }), chrome.appURL)
+    }
 
-        let excludedTarget = resolve(defaultBundleID: "company.thebrowser.Browser", installed: [:])
-        XCTAssertNil(excludedTarget)
+    func testChromiumAppModeSupport() {
+        for id in ["com.google.Chrome.beta", "com.microsoft.edgemac", "com.brave.Browser.nightly",
+                   "org.chromium.Chromium", "NET.IMPUT.HELIUM", "com.vivaldi.Vivaldi.snapshot"] {
+            XCTAssertTrue(AppDelegate.isRecognizedChromiumAppModeBundleID(id))
+        }
+        for id in ["com.apple.Safari", "org.mozilla.firefox", "company.thebrowser.Browser"] {
+            XCTAssertFalse(AppDelegate.isRecognizedChromiumAppModeBundleID(id))
+        }
     }
 }

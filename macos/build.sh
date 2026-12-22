@@ -48,7 +48,7 @@ while IFS= read -r line; do
 done < <(security find-certificate -a -c "$kind" -p)
 [[ -n "$identity" ]] || { echo "No matching $kind identity for team $team" >&2; exit 1; }
 
-sdk_version=$(xcrun --show-sdk-version)
+sdk_version=$(xcrun --sdk macosx --show-sdk-version)
 arch=${ARCH:-$(uname -m)}
 build_flags=(
   -Xlinker -platform_version -Xlinker macos -Xlinker 13.0 -Xlinker "$sdk_version"
